@@ -1,0 +1,6 @@
+{
+  "name": "Somos Cuencas — Visor de Cuencas Hidrográficas",
+  "description": "Cartografía interactiva con relieve topográfico para ubicar tu cuenca hidrográfica, quebradas cercanas y recorrido del agua en Colombia.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

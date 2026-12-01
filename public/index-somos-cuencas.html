@@ -1,0 +1,2561 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Somos Cuencas — Comunidad, agua y territorio</title>
+  <meta name="description" content="Iniciativa ciudadana independiente dedicada a la defensa territorial, cartografía social y control social en torno al agua.">
+
+  <!-- Tipografías editoriales: Outfit, Plus Jakarta Sans e IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Motor cartográfico abierto MapLibre GL JS (v4.7.1 UMD · worker integrado, sin build) -->
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+
+  <style>
+    /* ==========================================================================
+       SISTEMA VISUAL SOMOS CUENCAS
+       Estilo editorial suizo + identidad cartográfica de curvas de nivel
+       ========================================================================== */
+    :root {
+      --negro-pizarra: #1C1E1D;
+      --gris-grafito: #3A3F3D;
+      --gris-suave: #5E6560;
+      --gris-linea: #D4D7D0;
+      --blanco-hueso: #F8F9F6;
+      --header-bg: #F9F9F7;
+      --marco-visor: #DCE8EC;
+      --verde-bosque: #647759;
+      --verde-bosque-oscuro: #4F6045;
+      --ocre-arcilla: #9E6630;
+      --azul-rio: #2F82A3;
+      --azul-rio-profundo: #216C8A;
+      --azul-destacado: #0E7490;
+      --blanco-puro: #FFFFFF;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      background-color: var(--blanco-hueso);
+      color: var(--negro-pizarra);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    body.scroll-bloqueado { overflow: hidden; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; }
+
+    .mono {
+      font-family: 'IBM Plex Mono', ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .contenedor {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 clamp(1.5rem, 5vw, 4rem);
+    }
+
+    /* ==========================================================================
+       ENCABEZADO DEDICADO (#F9F9F7 · 76PX) + MENÚ MÓVIL
+       ========================================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 1100;
+      width: 100%;
+      height: 76px;
+      background-color: rgba(249, 249, 247, 0.96);
+      backdrop-filter: blur(6px);
+      border-bottom: 1px solid var(--gris-linea);
+      display: flex;
+      align-items: center;
+    }
+
+    .header-inner {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 clamp(1.5rem, 5vw, 4rem);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+
+    .logo-link { display: inline-flex; align-items: center; height: 44px; flex-shrink: 0; }
+    .logo-link img { height: 100%; width: auto; display: block; }
+
+    .nav-principal { display: flex; align-items: center; gap: 2rem; }
+    .nav-principal a {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      font-size: 0.96rem;
+      letter-spacing: 0.01em;
+      color: var(--negro-pizarra);
+      padding-bottom: 2px;
+      border-bottom: 2px solid transparent;
+      transition: color 0.2s ease, border-color 0.2s ease;
+      white-space: nowrap;
+    }
+    .nav-principal a:hover { color: var(--verde-bosque); border-bottom-color: var(--verde-bosque); }
+
+    .btn-menu-movil {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      margin-right: -10px;
+      background: transparent;
+      border: none;
+      color: var(--negro-pizarra);
+      cursor: pointer;
+    }
+    .btn-menu-movil svg { width: 24px; height: 24px; display: block; }
+    .btn-menu-movil .icono-cerrar { display: none; }
+    .btn-menu-movil[aria-expanded="true"] .icono-abrir { display: none; }
+    .btn-menu-movil[aria-expanded="true"] .icono-cerrar { display: block; }
+
+    /* ==========================================================================
+       CURVAS DE NIVEL (curvas-nivel.svg + MÁSCARA RADIAL AMPLIA)
+       ========================================================================== */
+    .curvas-capa {
+      position: absolute;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+    .curvas-capa img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      opacity: 0.48;
+    }
+    .curvas-esquina-sup-der {
+      top: 0; right: 0;
+      width: clamp(420px, 66vw, 940px);
+      height: clamp(380px, 58vw, 760px);
+      -webkit-mask-image: radial-gradient(ellipse at 92% 10%, rgba(0,0,0,1) 42%, rgba(0,0,0,0.55) 68%, rgba(0,0,0,0) 90%);
+      mask-image: radial-gradient(ellipse at 92% 10%, rgba(0,0,0,1) 42%, rgba(0,0,0,0.55) 68%, rgba(0,0,0,0) 90%);
+    }
+    .curvas-esquina-inf-izq {
+      bottom: 0; left: 0;
+      width: clamp(400px, 62vw, 880px);
+      height: clamp(340px, 50vw, 640px);
+      -webkit-mask-image: radial-gradient(ellipse at 8% 92%, rgba(0,0,0,1) 42%, rgba(0,0,0,0.55) 68%, rgba(0,0,0,0) 90%);
+      mask-image: radial-gradient(ellipse at 8% 92%, rgba(0,0,0,1) 42%, rgba(0,0,0,0.55) 68%, rgba(0,0,0,0) 90%);
+    }
+
+    /* ==========================================================================
+       PORTADA INMERSIVA (hero-rio.jpg · RÍO MOCOA)
+       ========================================================================== */
+    .hero {
+      position: relative;
+      width: 100%;
+      height: calc(88vh - 76px);
+      min-height: 500px;
+      max-height: 820px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      background-color: #263128;
+      background-image:
+        linear-gradient(
+          to bottom,
+          rgba(28, 30, 29, 0.04) 0%,
+          rgba(28, 30, 29, 0.14) 48%,
+          rgba(28, 30, 29, 0.56) 75%,
+          rgba(28, 30, 29, 0.90) 100%
+        ),
+        url('hero-rio.jpg');
+      background-size: cover;
+      background-position: center center;
+      color: var(--blanco-puro);
+    }
+
+    .hero-contenido {
+      padding: 0 clamp(1.5rem, 5vw, 4rem) clamp(2.75rem, 6vh, 4.5rem);
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 2rem;
+    }
+
+    .hero-titulo {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: clamp(2rem, 4.3vw, 3.65rem);
+      line-height: 1.09;
+      letter-spacing: -0.025em;
+      max-width: 24ch;
+      color: var(--blanco-puro);
+      text-wrap: balance;
+    }
+
+    .hero-cta-visor {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin-top: 1.35rem;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--blanco-puro);
+      border-bottom: 1.5px solid rgba(255,255,255,0.72);
+      padding-bottom: 3px;
+      transition: opacity 0.2s ease, border-color 0.2s ease;
+    }
+    .hero-cta-visor:hover { border-bottom-color: #FFFFFF; opacity: 0.9; }
+
+    .hero-ubicacion {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 500;
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.82);
+      white-space: nowrap;
+      padding-bottom: 0.2rem;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+    }
+    .hero-ubicacion:hover { color: #FFFFFF; }
+
+    /* ==========================================================================
+       SECCIÓN VISOR CARTOGRÁFICO (MAPLIBRE GL JS + RELIEVE)
+       ========================================================================== */
+    .seccion-visor {
+      position: relative;
+      background-color: var(--blanco-hueso);
+      padding: clamp(4.25rem, 8.5vh, 7rem) 0;
+      overflow: hidden;
+    }
+
+    .visor-cabecera { margin-bottom: 1.85rem; max-width: 760px; }
+    .visor-kicker {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--verde-bosque);
+      margin-bottom: 0.55rem;
+    }
+    .visor-titulo {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: clamp(2rem, 3.8vw, 3rem);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: var(--negro-pizarra);
+      margin-bottom: 0.85rem;
+    }
+    .visor-descripcion {
+      font-size: 1.04rem;
+      line-height: 1.68;
+      color: var(--gris-grafito);
+      max-width: 66ch;
+    }
+
+    /* Aviso inline (reemplaza alert() nativos) */
+    .aviso-inline {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      padding: 0.7rem 1rem;
+      border: 1px solid #DFC7AE;
+      background-color: #FBF4EC;
+      color: #6E451B;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 500;
+    }
+    .aviso-inline.visible { display: flex; }
+    .aviso-inline button {
+      background: transparent;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+      font-size: 1rem;
+      line-height: 1;
+      padding: 0.15rem 0.35rem;
+    }
+
+    /* Contenedor del visor interactivo */
+    .visor-contenedor {
+      position: relative;
+      width: 100%;
+      background-color: var(--header-bg);
+      border: 1px solid var(--gris-linea);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 12px 32px rgba(28, 30, 29, 0.06);
+    }
+
+    .visor-contenedor.visor-expandido {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      z-index: 2500;
+      border-radius: 0;
+      border: none;
+      box-shadow: none;
+    }
+
+    /* Barra superior del visor: buscador híbrido + botones de mapa */
+    .visor-barra-superior {
+      position: relative;
+      z-index: 40;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      padding: 0.75rem 0.9rem;
+      background-color: var(--header-bg);
+      border-bottom: 1px solid var(--gris-linea);
+    }
+
+    .buscador-wrap {
+      position: relative;
+      flex: 1 1 260px;
+      max-width: 380px;
+    }
+    .buscador-input {
+      width: 100%;
+      height: 38px;
+      padding: 0 2.1rem 0 2.25rem;
+      border: 1px solid var(--gris-linea);
+      border-radius: 8px;
+      background-color: var(--blanco-puro);
+      font-family: inherit;
+      font-size: 0.85rem;
+      color: var(--negro-pizarra);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .buscador-input:focus {
+      outline: none;
+      border-color: var(--verde-bosque);
+      box-shadow: 0 0 0 3px rgba(100, 119, 89, 0.14);
+    }
+    .buscador-icono {
+      position: absolute;
+      left: 0.7rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 15px;
+      height: 15px;
+      color: var(--gris-suave);
+      pointer-events: none;
+    }
+    .buscador-limpiar {
+      position: absolute;
+      right: 0.45rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      border: none;
+      background: transparent;
+      color: var(--gris-suave);
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .buscador-limpiar.visible { display: inline-flex; }
+    .buscador-lista {
+      position: absolute;
+      left: 0; right: 0; top: calc(100% + 4px);
+      z-index: 80;
+      max-height: 290px;
+      overflow-y: auto;
+      background-color: var(--blanco-puro);
+      border: 1px solid var(--gris-linea);
+      border-radius: 8px;
+      box-shadow: 0 12px 28px rgba(28, 30, 29, 0.12);
+      display: none;
+    }
+    .buscador-lista.abierto { display: block; }
+    .buscador-item {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1px;
+      padding: 0.6rem 0.85rem;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid #ECEEE9;
+      text-align: left;
+      cursor: pointer;
+    }
+    .buscador-item:last-child { border-bottom: none; }
+    .buscador-item:hover { background-color: #F3F5F0; }
+    .buscador-item-titulo { font-size: 0.85rem; font-weight: 600; color: var(--negro-pizarra); }
+    .buscador-item-sub { font-size: 0.74rem; color: var(--gris-suave); }
+
+    .visor-acciones-barra {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .btn-herramienta-mapa {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.36rem;
+      height: 36px;
+      padding: 0 0.78rem;
+      background-color: var(--blanco-puro);
+      border: 1px solid var(--gris-linea);
+      border-radius: 7px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      font-size: 0.8rem;
+      color: var(--negro-pizarra);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+    }
+    .btn-herramienta-mapa:hover { border-color: var(--verde-bosque); color: var(--verde-bosque-oscuro); }
+    .btn-herramienta-mapa svg { width: 14px; height: 14px; flex-shrink: 0; }
+    .btn-herramienta-mapa.primario {
+      background-color: var(--verde-bosque);
+      border-color: var(--verde-bosque);
+      color: var(--blanco-puro);
+    }
+    .btn-herramienta-mapa.primario:hover {
+      background-color: var(--verde-bosque-oscuro);
+      border-color: var(--verde-bosque-oscuro);
+      color: var(--blanco-puro);
+    }
+    .btn-herramienta-mapa.activo-verde {
+      background-color: #EDF2EA;
+      border-color: var(--verde-bosque);
+      color: var(--verde-bosque-oscuro);
+    }
+    .btn-herramienta-mapa.activo-oscuro {
+      background-color: var(--negro-pizarra);
+      border-color: var(--negro-pizarra);
+      color: var(--blanco-puro);
+    }
+    .btn-herramienta-mapa.activo-azul {
+      background-color: var(--azul-rio-profundo);
+      border-color: var(--azul-rio-profundo);
+      color: var(--blanco-puro);
+    }
+
+    /* Barra desplegable de las 5 grandes vertientes */
+    .barra-vertientes {
+      display: none;
+      padding: 0.85rem 0.9rem;
+      background-color: #F3F4EF;
+      border-bottom: 1px solid var(--gris-linea);
+    }
+    .barra-vertientes.visible { display: block; }
+    .vertientes-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.6rem;
+      font-size: 0.78rem;
+      color: var(--gris-suave);
+    }
+    .vertientes-top strong { font-family: 'Outfit', sans-serif; color: var(--negro-pizarra); font-size: 0.84rem; }
+    .vertientes-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+    .btn-vertiente {
+      padding: 0.55rem 0.7rem;
+      background-color: var(--blanco-hueso);
+      border: 1px solid var(--gris-linea);
+      border-radius: 8px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .btn-vertiente:hover { background-color: var(--blanco-puro); border-color: #A7AFA2; }
+    .btn-vertiente.seleccionada { background-color: var(--blanco-puro); border-color: var(--negro-pizarra); }
+    .btn-vertiente-cab {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      font-size: 0.84rem;
+      color: var(--negro-pizarra);
+    }
+    .vertiente-punto { width: 9px; height: 9px; border-radius: 2px; flex-shrink: 0; }
+    .btn-vertiente-meta {
+      margin-top: 0.2rem;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.68rem;
+      color: var(--gris-suave);
+    }
+
+    /* Lienzo cartográfico con proporción vertical generosa para Colombia */
+    .mapa-wrap {
+      position: relative;
+      width: 100%;
+      height: 620px;
+      background-color: var(--marco-visor);
+    }
+    .visor-contenedor.visor-expandido .mapa-wrap {
+      flex: 1;
+      height: auto;
+      min-height: 0;
+    }
+    #mapa-cuencas { width: 100%; height: 100%; }
+
+    .estado-capa-local {
+      position: absolute;
+      top: 12px; left: 12px;
+      z-index: 25;
+      background-color: rgba(255, 255, 255, 0.95);
+      border: 1px solid var(--gris-linea);
+      border-radius: 6px;
+      padding: 0.35rem 0.75rem;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      font-size: 0.76rem;
+      color: var(--verde-bosque-oscuro);
+      box-shadow: 0 4px 12px rgba(28, 30, 29, 0.08);
+      display: none;
+    }
+    .estado-capa-local.visible { display: inline-flex; align-items: center; gap: 0.45rem; }
+
+    .hover-cuenca-badge {
+      position: absolute;
+      bottom: 12px; left: 12px;
+      z-index: 25;
+      background-color: rgba(248, 249, 246, 0.95);
+      border: 1px solid var(--gris-linea);
+      border-radius: 6px;
+      padding: 0.3rem 0.7rem;
+      font-size: 0.76rem;
+      color: var(--negro-pizarra);
+      box-shadow: 0 4px 12px rgba(28, 30, 29, 0.08);
+      pointer-events: none;
+      display: none;
+    }
+    .hover-cuenca-badge.visible { display: inline-block; }
+    .hover-cuenca-badge strong { font-family: 'Outfit', sans-serif; }
+    .hover-cuenca-badge span { color: var(--gris-suave); }
+
+    /* Leyenda inferior */
+    .visor-leyenda-barra {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem 1.25rem;
+      padding: 0.65rem 0.95rem;
+      background-color: var(--header-bg);
+      border-top: 1px solid var(--gris-linea);
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--gris-grafito);
+    }
+    .leyenda-grupos { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.35rem; }
+    .leyenda-item { display: inline-flex; align-items: center; gap: 0.42rem; }
+    .leyenda-linea-rio { width: 16px; height: 3px; border-radius: 2px; background-color: var(--azul-rio-profundo); }
+    .leyenda-linea-quebrada { width: 16px; height: 1.6px; background-color: var(--azul-rio); }
+    .leyenda-borde-cuenca {
+      width: 14px; height: 14px; border-radius: 3px;
+      border: 2px solid var(--ocre-arcilla);
+      background-color: rgba(100, 119, 89, 0.14);
+    }
+    .leyenda-conector { width: 16px; border-top: 2px dashed var(--azul-destacado); }
+    .leyenda-ayuda { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 400; font-size: 0.74rem; color: var(--gris-suave); }
+
+    /* Accesos rápidos discretos debajo del visor */
+    .ejemplos-fila {
+      margin-top: 0.9rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem 0.75rem;
+      font-size: 0.8rem;
+      color: var(--gris-suave);
+    }
+    .ejemplos-fila strong { font-family: 'Outfit', sans-serif; color: var(--negro-pizarra); }
+    .btn-ejemplo {
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid transparent;
+      color: var(--gris-grafito);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      padding-bottom: 1px;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-ejemplo:hover { color: var(--verde-bosque-oscuro); border-bottom-color: var(--verde-bosque); }
+
+    /* Ficha flotante compacta en modo pantalla completa */
+    .ficha-flotante-fs {
+      display: none;
+      position: fixed;
+      bottom: 16px; right: 16px;
+      z-index: 2600;
+      width: calc(100vw - 2rem);
+      max-width: 360px;
+      background-color: rgba(249, 249, 247, 0.96);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--gris-linea);
+      border-radius: 12px;
+      padding: 0.9rem 1rem;
+      box-shadow: 0 14px 32px rgba(28, 30, 29, 0.18);
+    }
+    .visor-contenedor.visor-expandido .ficha-flotante-fs.visible { display: block; }
+    .fs-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; }
+    .fs-titulo { font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 1.05rem; color: var(--negro-pizarra); }
+    .fs-meta { font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; color: var(--gris-suave); margin-top: 0.25rem; }
+    .fs-cauce {
+      margin-top: 0.65rem;
+      padding: 0.48rem 0.7rem;
+      border-radius: 7px;
+      border: 1px solid #D4E2E8;
+      background-color: #EDF5F8;
+      font-size: 0.78rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      color: #15546D;
+      font-weight: 600;
+    }
+    .fs-botones { display: flex; gap: 0.45rem; margin-top: 0.65rem; }
+    .fs-botones button {
+      flex: 1;
+      height: 32px;
+      border: 1px solid var(--gris-linea);
+      border-radius: 6px;
+      background: var(--blanco-puro);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       TARJETA EDITORIAL HORIZONTAL DE RESULTADOS AL PIE DEL VISOR
+       ========================================================================== */
+    .tarjeta-resultados {
+      display: none;
+      margin-top: 1.5rem;
+      background-color: var(--header-bg);
+      border: 1px solid var(--gris-linea);
+      border-radius: 12px;
+      padding: clamp(1.35rem, 3vw, 2rem);
+      box-shadow: 0 10px 28px rgba(28, 30, 29, 0.05);
+      animation: aparecerFicha 0.25s ease;
+    }
+    .tarjeta-resultados.visible { display: block; }
+    @keyframes aparecerFicha {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .ficha-cabecera {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 1.15rem;
+      border-bottom: 1px solid var(--gris-linea);
+    }
+    .ficha-kicker {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.74rem;
+      color: var(--gris-suave);
+    }
+    .ficha-kicker strong { color: var(--ocre-arcilla); font-weight: 600; }
+    .ficha-titulo {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.55rem, 2.8vw, 2.05rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--negro-pizarra);
+      margin-top: 0.25rem;
+    }
+    .ficha-escala-btns { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+
+    .ficha-cuerpo {
+      margin-top: 1.25rem;
+      display: grid;
+      grid-template-columns: 1.45fr 0.9fr;
+      gap: 1.75rem 2.25rem;
+      align-items: start;
+    }
+
+    .ficha-metricas {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.85rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid #E4E7DF;
+      margin-bottom: 1.1rem;
+    }
+    .metrica-etiqueta { font-size: 0.7rem; color: var(--gris-suave); }
+    .metrica-valor {
+      margin-top: 0.15rem;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.96rem;
+      font-weight: 500;
+      color: var(--negro-pizarra);
+    }
+    .metrica-sub { font-size: 0.7rem; color: var(--gris-suave); }
+
+    .ficha-relato {
+      font-size: 0.94rem;
+      line-height: 1.65;
+      color: var(--gris-grafito);
+      max-width: 66ch;
+      margin-bottom: 1.1rem;
+    }
+    .ficha-relato strong { color: var(--negro-pizarra); }
+
+    .ficha-cadena-titulo,
+    .ficha-cauces-titulo {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      font-size: 0.8rem;
+      color: var(--negro-pizarra);
+      margin-bottom: 0.45rem;
+    }
+    .ficha-cadena {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.25rem 0.5rem;
+      font-size: 0.8rem;
+      color: var(--gris-grafito);
+      margin-bottom: 1.15rem;
+    }
+    .ficha-cadena .flecha { color: #9AA098; }
+    .ficha-cadena .paso-origen { color: var(--ocre-arcilla); font-weight: 600; }
+    .ficha-cadena .paso-vertiente { color: var(--azul-rio-profundo); font-weight: 600; }
+
+    .ficha-cauces-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+    .btn-cauce-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      padding: 0.6rem 0.8rem;
+      background-color: var(--blanco-puro);
+      border: 1px solid var(--gris-linea);
+      border-radius: 8px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+    .btn-cauce-item:hover { border-color: var(--azul-rio-profundo); }
+    .btn-cauce-item.activo { border-color: var(--azul-rio-profundo); background-color: #EDF5F8; }
+    .cauce-nombre { font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 0.84rem; color: var(--negro-pizarra); }
+    .cauce-tipo { font-size: 0.7rem; color: var(--gris-suave); }
+    .cauce-dist { font-family: 'IBM Plex Mono', monospace; font-size: 0.76rem; font-weight: 500; color: var(--azul-rio-profundo); white-space: nowrap; }
+
+    /* Caja de acciones derecha */
+    .ficha-acciones {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      padding: 1.2rem;
+      background-color: var(--blanco-puro);
+      border: 1px solid #E2E5DD;
+      border-radius: 10px;
+    }
+    .ficha-acciones-titulo { font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 0.9rem; color: var(--negro-pizarra); }
+    .ficha-acciones-desc { font-size: 0.78rem; line-height: 1.5; color: var(--gris-suave); margin-bottom: 0.2rem; }
+
+    .btn-whatsapp-cuenca {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      width: 100%;
+      height: 44px;
+      padding: 0 1rem;
+      background-color: var(--verde-bosque);
+      color: var(--blanco-puro);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border-radius: 8px;
+      transition: background-color 0.2s ease;
+    }
+    .btn-whatsapp-cuenca:hover { background-color: var(--verde-bosque-oscuro); }
+    .btn-whatsapp-cuenca svg { width: 17px; height: 17px; flex-shrink: 0; }
+
+    .ficha-acciones-par { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+    .btn-secundario-ficha {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      height: 40px;
+      padding: 0 0.7rem;
+      background-color: var(--header-bg);
+      border: 1px solid var(--gris-linea);
+      border-radius: 8px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      font-size: 0.78rem;
+      color: var(--negro-pizarra);
+      cursor: pointer;
+      transition: border-color 0.2s ease;
+    }
+    .btn-secundario-ficha:hover { border-color: var(--verde-bosque); }
+
+    .enlace-salud-wrap {
+      margin-top: 0.35rem;
+      padding-top: 0.8rem;
+      border-top: 1px solid #E6E9E1;
+    }
+    .enlace-salud-cuenca {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: var(--negro-pizarra);
+      border-bottom: 1.5px solid var(--negro-pizarra);
+      padding-bottom: 2px;
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+    .enlace-salud-cuenca:hover { color: var(--verde-bosque); border-bottom-color: var(--verde-bosque); }
+
+    /* Controles MapLibre con estética editorial */
+    .maplibregl-ctrl-group {
+      background: rgba(255,255,255,0.94) !important;
+      border: 1px solid var(--gris-linea) !important;
+      border-radius: 8px !important;
+      box-shadow: 0 2px 10px rgba(28,30,29,0.08) !important;
+    }
+    .maplibregl-ctrl-scale {
+      background: rgba(248,249,246,0.88) !important;
+      border: 1px solid #8A928C !important;
+      border-top: none !important;
+      font-family: 'IBM Plex Mono', monospace !important;
+      font-size: 10px !important;
+    }
+
+    /* ==========================================================================
+       PIE DE PÁGINA MINIMALISTA COMPARTIDO
+       ========================================================================== */
+    .site-footer {
+      position: relative;
+      background-color: var(--blanco-hueso);
+      color: var(--negro-pizarra);
+      border-top: 1px solid var(--gris-linea);
+      padding: clamp(4.5rem, 8vh, 6.5rem) 0 clamp(3.5rem, 6vh, 5rem);
+      overflow: hidden;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: clamp(2.5rem, 6vw, 5rem);
+      align-items: start;
+    }
+    .footer-marca-titulo {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 1.45rem;
+      letter-spacing: -0.015em;
+      margin-bottom: 0.85rem;
+    }
+    .footer-descripcion {
+      font-size: 0.98rem;
+      line-height: 1.68;
+      color: var(--gris-grafito);
+      max-width: 44ch;
+      margin-bottom: 1.35rem;
+    }
+    .footer-correo {
+      display: inline-block;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      font-size: 0.96rem;
+      color: var(--verde-bosque);
+      border-bottom: 1px solid var(--verde-bosque);
+      padding-bottom: 2px;
+    }
+    .footer-correo:hover { color: var(--negro-pizarra); border-bottom-color: var(--negro-pizarra); }
+
+    .footer-derecha { display: flex; flex-direction: column; gap: 2rem; }
+    .redes-fila { display: flex; align-items: center; gap: 0.85rem; }
+    .redes-fila a {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 42px; height: 42px; margin-left: -9px; margin-right: 9px;
+      color: var(--negro-pizarra);
+      transition: color 0.2s ease, transform 0.15s ease;
+    }
+    .redes-fila a:hover { color: var(--verde-bosque); transform: translateY(-2px); }
+    .redes-fila svg { width: 24px; height: 24px; display: block; }
+
+    .suscripcion-caja { display: flex; flex-direction: column; gap: 0.65rem; }
+    .suscripcion-etiqueta { font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 0.94rem; }
+    .form-boletin { display: flex; width: 100%; gap: 0.6rem; }
+    .input-boletin {
+      flex: 1; min-width: 0; height: 48px; padding: 0 1rem;
+      border: 1.5px solid var(--negro-pizarra); border-radius: 8px;
+      background-color: var(--blanco-puro); font-family: inherit; font-size: 0.94rem;
+    }
+    .input-boletin:focus { outline: none; border-color: var(--verde-bosque); }
+    .btn-boletin {
+      height: 48px; padding: 0 1.4rem;
+      background-color: var(--negro-pizarra); color: var(--blanco-puro);
+      font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 0.9rem;
+      border: none; border-radius: 8px; cursor: pointer; white-space: nowrap;
+      transition: background-color 0.2s ease;
+    }
+    .btn-boletin:hover { background-color: var(--verde-bosque); }
+    .boletin-ok {
+      display: none;
+      padding: 0.75rem 1rem;
+      border: 1px solid #C8D4C2;
+      background-color: #EFF4EC;
+      color: #3F5339;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+    .boletin-ok.visible { display: block; }
+
+    @media (max-width: 960px) {
+      .vertientes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ficha-cuerpo { grid-template-columns: 1fr; }
+      .ficha-metricas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 768px) {
+      .site-header { height: 68px; }
+      .logo-link { height: 36px; }
+      .btn-menu-movil { display: inline-flex; }
+      .nav-principal {
+        display: none;
+        position: absolute; top: 68px; left: 0; width: 100%;
+        background-color: var(--header-bg);
+        border-bottom: 1px solid var(--gris-linea);
+        flex-direction: column; align-items: flex-end;
+        padding: 1.25rem 1.5rem 1.5rem; gap: 1.15rem;
+      }
+      .nav-principal.abierto { display: flex; }
+      .hero { height: calc(82vh - 68px); min-height: 440px; }
+      .hero-contenido { flex-direction: column; align-items: flex-start; gap: 1rem; }
+      .mapa-wrap { height: 480px; }
+      .ficha-cauces-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+      .form-boletin { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Franja superior dedicada al encabezado -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="logo-link" aria-label="Inicio Somos Cuencas">
+        <img src="logo-somos-cuencas-horizontal-color.svg" alt="Somos Cuencas — Comunidad, agua y territorio">
+      </a>
+
+      <button type="button" class="btn-menu-movil" id="btn-menu-movil" aria-controls="nav-principal" aria-expanded="false" aria-label="Abrir menú">
+        <svg class="icono-abrir" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line x1="4" y1="9" x2="20" y2="9"></line>
+          <line x1="4" y1="15" x2="20" y2="15"></line>
+        </svg>
+        <svg class="icono-cerrar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+          <line x1="6" y1="18" x2="18" y2="6"></line>
+        </svg>
+      </button>
+
+      <nav class="nav-principal" id="nav-principal" aria-label="Navegación principal">
+        <a href="#visor">Visor</a>
+        <a href="manifiesto.html">Manifiesto</a>
+        <a href="quienes-somos.html">Quiénes somos</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Portada inmersiva -->
+  <section class="hero" aria-label="Portada">
+    <div class="hero-contenido">
+      <div>
+        <h1 class="hero-titulo">El agua que corre por los ríos es la misma que atraviesa nuestros cuerpos: somos cuencas.</h1>
+        <a href="#visor" class="hero-cta-visor">Ubica tu cuenca en el mapa ↓</a>
+      </div>
+      <button type="button" id="btn-hero-mocoa" class="hero-ubicacion" title="Ver la cuenca del Río Mocoa en el visor">
+        Río Mocoa
+      </button>
+    </div>
+  </section>
+
+  <!-- Bloque del Visor de Cuencas -->
+  <main>
+    <section class="seccion-visor" id="visor">
+      <div class="curvas-capa curvas-esquina-sup-der" aria-hidden="true">
+        <img src="curvas-nivel.svg" alt="">
+      </div>
+
+      <div class="contenedor">
+        <header class="visor-cabecera">
+          <p class="visor-kicker">Cartografía abierta · Zonificación hidrográfica de Colombia</p>
+          <h2 class="visor-titulo">Ubica tu cuenca</h2>
+          <p class="visor-descripcion">
+            Descubre tu río más cercano, de dónde viene el agua que usas y a dónde va luego de que pasa por tu casa y por tu cuerpo. Entrega a los de abajo el agua que quieres recibir de los de arriba.
+          </p>
+        </header>
+
+        <div id="aviso-inline" class="aviso-inline" role="status" aria-live="polite">
+          <span id="aviso-inline-texto"></span>
+          <button type="button" id="btn-cerrar-aviso" aria-label="Cerrar aviso">✕</button>
+        </div>
+
+        <div class="visor-contenedor" id="visor-contenedor" role="region" aria-label="Visor nacional de cuencas, ríos y quebradas de Colombia">
+          <!-- Barra superior: buscador híbrido + controles -->
+          <div class="visor-barra-superior">
+            <div class="buscador-wrap" id="buscador-wrap">
+              <svg class="buscador-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input id="input-buscador" type="text" class="buscador-input" placeholder="Buscar municipio, cuenca o río en Colombia…" autocomplete="off" aria-label="Buscar municipio, cuenca o río en Colombia">
+              <button type="button" id="btn-limpiar-buscador" class="buscador-limpiar" aria-label="Limpiar búsqueda">✕</button>
+              <div id="buscador-lista" class="buscador-lista" role="listbox"></div>
+            </div>
+
+            <div class="visor-acciones-barra">
+              <button type="button" id="btn-geolocalizar" class="btn-herramienta-mapa primario" title="Ubicar mi posición GPS">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="3"></circle>
+                  <path d="M12 2v3m0 14v3M2 12h3m14 0h3"></path>
+                </svg>
+                <span>Mi ubicación</span>
+              </button>
+
+              <button type="button" id="btn-vertientes" class="btn-herramienta-mapa" aria-pressed="false" title="Explorar las 5 grandes vertientes de Colombia">
+                <span>Vertientes</span>
+              </button>
+
+              <button type="button" id="btn-relieve" class="btn-herramienta-mapa activo-verde" aria-pressed="true" title="Mostrar u ocultar relieve orográfico">
+                <span>Relieve</span>
+              </button>
+
+              <button type="button" id="btn-3d" class="btn-herramienta-mapa" aria-pressed="false" title="Alternar vista de terreno 3D">
+                <span>3D</span>
+              </button>
+
+              <button type="button" id="btn-vista-nacional" class="btn-herramienta-mapa" title="Volver a la vista completa de Colombia">
+                <span>Colombia</span>
+              </button>
+
+              <button type="button" id="btn-pantalla-completa" class="btn-herramienta-mapa" aria-expanded="false" title="Ampliar mapa a pantalla completa">
+                <span id="texto-btn-ampliar">Ampliar</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Desplegable de las 5 vertientes -->
+          <div id="barra-vertientes" class="barra-vertientes">
+            <div class="vertientes-top">
+              <div><strong>Cinco grandes vertientes hidrográficas</strong> · Selecciona una para enfocar sus subzonas</div>
+              <button type="button" id="btn-cerrar-vertientes" class="btn-ejemplo">Cerrar</button>
+            </div>
+            <div id="vertientes-grid" class="vertientes-grid"></div>
+          </div>
+
+          <!-- Mapa MapLibre GL JS -->
+          <div class="mapa-wrap">
+            <div id="mapa-cuencas"></div>
+            <div id="estado-capa-local" class="estado-capa-local" aria-live="polite"></div>
+            <div id="hover-cuenca-badge" class="hover-cuenca-badge"></div>
+          </div>
+
+          <!-- Ficha flotante visible solo en modo pantalla completa -->
+          <div id="ficha-flotante-fs" class="ficha-flotante-fs" aria-live="polite">
+            <div class="fs-top">
+              <div>
+                <div id="fs-titulo" class="fs-titulo"></div>
+                <div id="fs-meta" class="fs-meta"></div>
+              </div>
+              <button type="button" id="btn-fs-cerrar" style="background:none;border:none;cursor:pointer;color:#5E6560;" aria-label="Cerrar selección">✕</button>
+            </div>
+            <div id="fs-cauce" class="fs-cauce" style="display:none;"></div>
+            <div class="fs-botones">
+              <button type="button" id="btn-fs-cuenca">Toda la cuenca</button>
+              <button type="button" id="btn-fs-quebradas">Mis quebradas</button>
+            </div>
+          </div>
+
+          <!-- Leyenda inferior -->
+          <div class="visor-leyenda-barra" aria-label="Convenciones de la red hídrica">
+            <div class="leyenda-grupos">
+              <span class="leyenda-item"><span class="leyenda-linea-rio"></span>Ríos principales</span>
+              <span class="leyenda-item"><span class="leyenda-linea-quebrada"></span>Quebradas locales</span>
+              <span class="leyenda-item"><span class="leyenda-borde-cuenca"></span>Divisoria de cuenca</span>
+              <span class="leyenda-item"><span class="leyenda-conector"></span>Cauce más cercano</span>
+            </div>
+            <span class="leyenda-ayuda">Toca cualquier punto o arrastra el marcador para explorar</span>
+          </div>
+        </div>
+
+        <!-- Accesos rápidos discretos -->
+        <div id="ejemplos-fila" class="ejemplos-fila">
+          <strong>Explora un ejemplo:</strong>
+          <button type="button" class="btn-ejemplo" data-lng="-76.649" data-lat="1.152" data-label="Río Mocoa, Putumayo">Río Mocoa</button> ·
+          <button type="button" class="btn-ejemplo" data-lng="-75.5636" data-lat="6.2518" data-label="Valle de Aburrá, Antioquia">Valle de Aburrá</button> ·
+          <button type="button" class="btn-ejemplo" data-lng="-74.0721" data-lat="4.6097" data-label="Sabana de Bogotá">Sabana de Bogotá</button> ·
+          <button type="button" class="btn-ejemplo" data-lng="-75.5703" data-lat="4.6375" data-label="Salento, Quindío">Salento</button> ·
+          <button type="button" class="btn-ejemplo" data-lng="-76.532" data-lat="3.4516" data-label="Cali, Valle del Cauca">Cali</button> ·
+          <button type="button" class="btn-ejemplo" data-lng="-74.4264" data-lat="9.2414" data-label="Mompox, Bolívar">Mompox</button>
+        </div>
+
+        <!-- Tarjeta horizontal editorial de resultados al pie del visor -->
+        <article id="tarjeta-resultados" class="tarjeta-resultados" aria-live="polite">
+          <div class="ficha-cabecera">
+            <div>
+              <div id="ficha-kicker" class="ficha-kicker"></div>
+              <h3 id="ficha-titulo" class="ficha-titulo"></h3>
+            </div>
+            <div class="ficha-escala-btns">
+              <button type="button" id="btn-ver-cuenca" class="btn-herramienta-mapa">Toda la cuenca</button>
+              <button type="button" id="btn-ver-quebradas" class="btn-herramienta-mapa">Mis quebradas</button>
+              <button type="button" id="btn-ver-zona" class="btn-herramienta-mapa" aria-pressed="false">Ver zona hidrográfica</button>
+            </div>
+          </div>
+
+          <div class="ficha-cuerpo">
+            <div>
+              <div class="ficha-metricas">
+                <div>
+                  <div class="metrica-etiqueta">Área de drenaje</div>
+                  <div id="metrica-area" class="metrica-valor">—</div>
+                </div>
+                <div>
+                  <div class="metrica-etiqueta">Altitud del punto</div>
+                  <div id="metrica-altitud" class="metrica-valor">…</div>
+                  <div id="metrica-piso" class="metrica-sub"></div>
+                </div>
+                <div>
+                  <div class="metrica-etiqueta">Cauces nombrados</div>
+                  <div id="metrica-cauces" class="metrica-valor">…</div>
+                </div>
+                <div>
+                  <div class="metrica-etiqueta">Gran vertiente</div>
+                  <div id="metrica-vertiente" class="metrica-valor" style="font-family:'Outfit',sans-serif;font-weight:600;">—</div>
+                </div>
+              </div>
+
+              <p id="ficha-relato" class="ficha-relato"></p>
+
+              <div class="ficha-cadena-titulo">Recorrido del agua</div>
+              <div id="ficha-cadena" class="ficha-cadena"></div>
+
+              <div id="ficha-cauces-wrap" style="display:none;">
+                <div class="ficha-cauces-titulo">Cauces más cercanos (toca uno para resaltarlo en el mapa)</div>
+                <div id="ficha-cauces-grid" class="ficha-cauces-grid"></div>
+              </div>
+            </div>
+
+            <div class="ficha-acciones">
+              <div class="ficha-acciones-titulo">Comparte y profundiza</div>
+              <p class="ficha-acciones-desc">El enlace compartido abre exactamente este punto y su divisoria de aguas para cualquier persona que lo reciba.</p>
+
+              <a id="btn-whatsapp-cuenca" href="#" target="_blank" rel="noopener" class="btn-whatsapp-cuenca">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 1.856.001 3.598.723 4.907 2.034 1.31 1.311 2.031 3.054 2.03 4.908-.001 3.825-3.113 6.938-6.937 6.938z"/>
+                </svg>
+                <span>Compartir cuenca</span>
+              </a>
+
+              <div class="ficha-acciones-par">
+                <button type="button" id="btn-copiar-enlace" class="btn-secundario-ficha">Copiar enlace</button>
+                <button type="button" id="btn-descargar-png" class="btn-secundario-ficha">Tarjeta PNG</button>
+              </div>
+
+              <div class="enlace-salud-wrap">
+                <a id="enlace-salud-cuenca" href="visualizador.html" class="enlace-salud-cuenca">
+                  <span>Averigua la salud de tu cuenca →</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Pie de página minimalista compartido -->
+  <footer class="site-footer" id="suscripcion">
+    <div class="curvas-capa curvas-esquina-inf-izq" aria-hidden="true">
+      <img src="curvas-nivel.svg" alt="">
+    </div>
+
+    <div class="contenedor">
+      <div class="footer-grid">
+        <div>
+          <h2 class="footer-marca-titulo">Somos Cuencas</h2>
+          <p class="footer-descripcion">
+            Iniciativa ciudadana independiente dedicada a la defensa territorial, cartografía social y control social en torno al agua.
+          </p>
+          <a href="mailto:contacto@somoscuencas.com" class="footer-correo">contacto@somoscuencas.com</a>
+        </div>
+
+        <div class="footer-derecha">
+          <div class="redes-fila" aria-label="Canales de Somos Cuencas">
+            <a href="#" target="_blank" rel="noopener" aria-label="YouTube Somos Cuencas" title="YouTube">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+            </a>
+            <a href="#" target="_blank" rel="noopener" aria-label="Spotify Somos Cuencas" title="Spotify">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+            </a>
+            <a href="#" target="_blank" rel="noopener" aria-label="Instagram Somos Cuencas" title="Instagram">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+            </a>
+            <a href="#" target="_blank" rel="noopener" aria-label="Facebook Somos Cuencas" title="Facebook">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+            </a>
+          </div>
+
+          <div class="suscripcion-caja">
+            <label for="correo-boletin" class="suscripcion-etiqueta">Recibe nuevas publicaciones y actualizaciones del visor</label>
+            <form id="form-boletin" class="form-boletin" action="#" method="post">
+              <input id="correo-boletin" type="email" class="input-boletin" placeholder="Tu correo electrónico" required>
+              <button type="submit" class="btn-boletin">Suscribirme</button>
+            </form>
+            <div id="boletin-ok" class="boletin-ok" role="status">Gracias por suscribirte a Somos Cuencas.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Menú móvil y boletín -->
+  <script>
+    (function () {
+      const btnMenu = document.getElementById('btn-menu-movil');
+      const navPrincipal = document.getElementById('nav-principal');
+      if (btnMenu && navPrincipal) {
+        btnMenu.addEventListener('click', function () {
+          const abierto = navPrincipal.classList.toggle('abierto');
+          btnMenu.setAttribute('aria-expanded', abierto ? 'true' : 'false');
+          btnMenu.setAttribute('aria-label', abierto ? 'Cerrar menú' : 'Abrir menú');
+        });
+        document.addEventListener('click', function (e) {
+          if (navPrincipal.classList.contains('abierto') && !navPrincipal.contains(e.target) && !btnMenu.contains(e.target)) {
+            navPrincipal.classList.remove('abierto');
+            btnMenu.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+
+      const formBoletin = document.getElementById('form-boletin');
+      const boletinOk = document.getElementById('boletin-ok');
+      if (formBoletin && boletinOk) {
+        formBoletin.addEventListener('submit', function (e) {
+          e.preventDefault();
+          formBoletin.style.display = 'none';
+          boletinOk.classList.add('visible');
+        });
+      }
+    })();
+  </script>
+
+  <!-- Visor cartográfico Somos Cuencas (MapLibre GL JS + Relieve Terrarium + R2) -->
+  <script>
+    (function () {
+      if (typeof maplibregl === 'undefined') return;
+
+      const BASE_R2 = 'https://pub-1abdd15afd85479caca305b2856ba585.r2.dev';
+      const URLS_CUENCAS = [BASE_R2 + '/cuencas-colombia.geojson.json', BASE_R2 + '/cuencas-colombia.geojson', 'cuencas-colombia.geojson.json'];
+      const URLS_RIOS = [BASE_R2 + '/rios-principales-colombia.geojson.json', BASE_R2 + '/rios-principales-colombia.geojson', 'rios-principales-colombia.geojson.json'];
+      const BASEMAP_STYLE = 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json';
+      const TERRARIUM_DEM = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
+      const COLOMBIA_BOUNDS = [[-79.2, -4.35], [-66.7, 12.6]];
+      const EMPTY_FC = { type: 'FeatureCollection', features: [] };
+      const MACRO_COLORS = {
+        'Caribe': '#2B7A9B',
+        'Magdalena Cauca': '#647759',
+        'Orinoco': '#A67542',
+        'Amazonas': '#4B7B5B',
+        'Pacifico': '#3D6B82'
+      };
+
+      // DOM refs
+      const visorContenedor = document.getElementById('visor-contenedor');
+      const estadoEl = document.getElementById('estado-capa-local');
+      const hoverBadge = document.getElementById('hover-cuenca-badge');
+      const avisoBox = document.getElementById('aviso-inline');
+      const avisoTxt = document.getElementById('aviso-inline-texto');
+      const btnCerrarAviso = document.getElementById('btn-cerrar-aviso');
+
+      const inputBuscador = document.getElementById('input-buscador');
+      const btnLimpiarBuscador = document.getElementById('btn-limpiar-buscador');
+      const listaBuscador = document.getElementById('buscador-lista');
+
+      const btnGeo = document.getElementById('btn-geolocalizar');
+      const btnVertientes = document.getElementById('btn-vertientes');
+      const barraVertientes = document.getElementById('barra-vertientes');
+      const vertientesGrid = document.getElementById('vertientes-grid');
+      const btnCerrarVertientes = document.getElementById('btn-cerrar-vertientes');
+      const btnRelieve = document.getElementById('btn-relieve');
+      const btn3D = document.getElementById('btn-3d');
+      const btnNacional = document.getElementById('btn-vista-nacional');
+      const btnPantallaCompleta = document.getElementById('btn-pantalla-completa');
+      const textoBtnAmpliar = document.getElementById('texto-btn-ampliar');
+      const ejemplosFila = document.getElementById('ejemplos-fila');
+
+      const tarjetaResultados = document.getElementById('tarjeta-resultados');
+      const fichaKicker = document.getElementById('ficha-kicker');
+      const fichaTitulo = document.getElementById('ficha-titulo');
+      const fichaRelato = document.getElementById('ficha-relato');
+      const fichaCadena = document.getElementById('ficha-cadena');
+      const fichaCaucesWrap = document.getElementById('ficha-cauces-wrap');
+      const fichaCaucesGrid = document.getElementById('ficha-cauces-grid');
+      const metricaArea = document.getElementById('metrica-area');
+      const metricaAltitud = document.getElementById('metrica-altitud');
+      const metricaPiso = document.getElementById('metrica-piso');
+      const metricaCauces = document.getElementById('metrica-cauces');
+      const metricaVertiente = document.getElementById('metrica-vertiente');
+      const btnVerCuenca = document.getElementById('btn-ver-cuenca');
+      const btnVerQuebradas = document.getElementById('btn-ver-quebradas');
+      const btnVerZona = document.getElementById('btn-ver-zona');
+      const btnWhatsapp = document.getElementById('btn-whatsapp-cuenca');
+      const btnCopiarEnlace = document.getElementById('btn-copiar-enlace');
+      const btnDescargarPng = document.getElementById('btn-descargar-png');
+      const enlaceSalud = document.getElementById('enlace-salud-cuenca');
+
+      const fichaFs = document.getElementById('ficha-flotante-fs');
+      const fsTitulo = document.getElementById('fs-titulo');
+      const fsMeta = document.getElementById('fs-meta');
+      const fsCauce = document.getElementById('fs-cauce');
+      const btnFsCerrar = document.getElementById('btn-fs-cerrar');
+      const btnFsCuenca = document.getElementById('btn-fs-cuenca');
+      const btnFsQuebradas = document.getElementById('btn-fs-quebradas');
+
+      // Estado
+      let subzones = null;
+      let mainRivers = null;
+      let descripcionesIA = {};
+      let selection = null;
+      let activeMacroAh = null;
+      let showZhContext = false;
+      let showRelief = true;
+      let is3D = false;
+      let hoveredId = null;
+      let marker = null;
+      let requestSeq = 0;
+      let shareUrl = window.location.href;
+      let searchAbort = null;
+      let searchTimer = null;
+      let riverSearchIndex = [];
+      let macroSummaries = [];
+      const cacheQuebradas = {};
+      const cacheDemTile = {};
+
+      function mostrarEstado(txt) {
+        if (!txt) {
+          estadoEl.classList.remove('visible');
+          estadoEl.textContent = '';
+        } else {
+          estadoEl.textContent = txt;
+          estadoEl.classList.add('visible');
+        }
+      }
+
+      function mostrarAviso(txt) {
+        if (!txt) {
+          avisoBox.classList.remove('visible');
+        } else {
+          avisoTxt.textContent = txt;
+          avisoBox.classList.add('visible');
+        }
+      }
+      btnCerrarAviso.addEventListener('click', function () { mostrarAviso(''); });
+
+      function normalizar(t) {
+        return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+      }
+      function escapar(t) {
+        return String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+      function obtenerProp(props, clave) {
+        if (!props) return 'Sin dato';
+        const val = props[clave] ?? props[clave.toUpperCase()] ?? props[clave.toLowerCase()];
+        return (val !== undefined && val !== null && String(val).trim() !== '') ? String(val).trim() : 'Sin dato';
+      }
+      function nombreVertiente(ah) {
+        const n = normalizar(ah);
+        if (n === 'pacifico') return 'Pacífico';
+        if (n === 'magdalena cauca') return 'Magdalena–Cauca';
+        return ah;
+      }
+      function obtenerNombreCauce(props) {
+        if (!props) return 'Cauce sin nombre oficial';
+        const keys = ['NOMBRE_GEO', 'nombre_geo', 'NOMBRE', 'nombre', 'NOM_GEO', 'NOM_C_AGUA', 'NAME', 'name'];
+        for (let i = 0; i < keys.length; i++) {
+          const v = props[keys[i]];
+          if (v !== undefined && v !== null) {
+            const s = String(v).trim();
+            if (s && s.toLowerCase() !== 'null' && s.toLowerCase() !== 'sin dato') return s;
+          }
+        }
+        return 'Cauce sin nombre oficial';
+      }
+      function formatearDist(m) {
+        if (m < 15) return 'sobre el cauce';
+        if (m < 1000) return Math.round(m) + ' m';
+        return (m / 1000).toFixed(2).replace('.', ',') + ' km';
+      }
+      function formatearArea(km2) {
+        if (!Number.isFinite(km2) || km2 <= 0) return '—';
+        if (km2 >= 1000) return Math.round(km2).toLocaleString('es-CO') + ' km²';
+        return km2.toFixed(1).replace('.', ',') + ' km²';
+      }
+      function formatearCoords(pt) {
+        return Math.abs(pt[1]).toFixed(4) + '° ' + (pt[1] >= 0 ? 'N' : 'S') + ', ' + Math.abs(pt[0]).toFixed(4) + '° ' + (pt[0] >= 0 ? 'E' : 'O');
+      }
+      function pisoTermico(m) {
+        if (m === null) return '';
+        if (m >= 3000) return 'Páramo / alta montaña';
+        if (m >= 2000) return 'Bosque altoandino';
+        if (m >= 1000) return 'Piso templado / andino';
+        return 'Tierras bajas / cálido';
+      }
+      function areaSubzonaKm2(f) {
+        const ha = Number(f.properties && f.properties.area_ha);
+        if (Number.isFinite(ha) && ha > 0) return ha / 100;
+        const sqm = Number(f.properties && f.properties.shape_area);
+        if (Number.isFinite(sqm) && sqm > 0) return sqm / 1e6;
+        return 0;
+      }
+
+      // Geometría
+      function puntoEnAnillo(lng, lat, ring) {
+        let inside = false;
+        for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+          const xi = ring[i][0], yi = ring[i][1], xj = ring[j][0], yj = ring[j][1];
+          if (((yi > lat) !== (yj > lat)) && (lng < (xj - xi) * (lat - yi) / ((yj - yi) || 1e-12) + xi)) inside = !inside;
+        }
+        return inside;
+      }
+      function puntoEnPoligono(lng, lat, geom) {
+        if (!geom) return false;
+        if (geom.type === 'Polygon') {
+          if (!puntoEnAnillo(lng, lat, geom.coordinates[0])) return false;
+          for (let i = 1; i < geom.coordinates.length; i++) if (puntoEnAnillo(lng, lat, geom.coordinates[i])) return false;
+          return true;
+        }
+        if (geom.type === 'MultiPolygon') {
+          return geom.coordinates.some(function (poly) {
+            if (!puntoEnAnillo(lng, lat, poly[0])) return false;
+            for (let i = 1; i < poly.length; i++) if (puntoEnAnillo(lng, lat, poly[i])) return false;
+            return true;
+          });
+        }
+        return false;
+      }
+      function boundsGeometria(geom) {
+        if (!geom) return null;
+        let minLng = Infinity, minLat = Infinity, maxLng = -Infinity, maxLat = -Infinity;
+        function visit(c) {
+          if (!Array.isArray(c) || c.length === 0) return;
+          if (typeof c[0] === 'number') {
+            if (c[0] < minLng) minLng = c[0];
+            if (c[0] > maxLng) maxLng = c[0];
+            if (c[1] < minLat) minLat = c[1];
+            if (c[1] > maxLat) maxLat = c[1];
+          } else {
+            for (let i = 0; i < c.length; i++) visit(c[i]);
+          }
+        }
+        visit(geom.coordinates);
+        return Number.isFinite(minLng) ? [[minLng, minLat], [maxLng, maxLat]] : null;
+      }
+      function boundsColeccion(features) {
+        let minLng = Infinity, minLat = Infinity, maxLng = -Infinity, maxLat = -Infinity;
+        features.forEach(function (f) {
+          const b = boundsGeometria(f.geometry);
+          if (!b) return;
+          if (b[0][0] < minLng) minLng = b[0][0];
+          if (b[0][1] < minLat) minLat = b[0][1];
+          if (b[1][0] > maxLng) maxLng = b[1][0];
+          if (b[1][1] > maxLat) maxLat = b[1][1];
+        });
+        return Number.isFinite(minLng) ? [[minLng, minLat], [maxLng, maxLat]] : null;
+      }
+      function puntoInteriorSubzona(f) {
+        const b = boundsGeometria(f.geometry);
+        if (!b) return [-74.1, 4.6];
+        const c = [(b[0][0] + b[1][0]) / 2, (b[0][1] + b[1][1]) / 2];
+        if (puntoEnPoligono(c[0], c[1], f.geometry)) return c;
+        for (let r = 1; r <= 6; r++) {
+          for (let col = 1; col <= 6; col++) {
+            const lng = b[0][0] + ((b[1][0] - b[0][0]) * col) / 7;
+            const lat = b[0][1] + ((b[1][1] - b[0][1]) * r) / 7;
+            if (puntoEnPoligono(lng, lat, f.geometry)) return [lng, lat];
+          }
+        }
+        return c;
+      }
+      function puntoCercanoSegmento(lng, lat, lng1, lat1, lng2, lat2) {
+        const rad = Math.PI / 180;
+        const kx = 111320 * Math.cos(lat * rad), ky = 110540;
+        const px = lng * kx, py = lat * ky;
+        const ax = lng1 * kx, ay = lat1 * ky;
+        const bx = lng2 * kx, by = lat2 * ky;
+        const dx = bx - ax, dy = by - ay;
+        const lenSq = dx * dx + dy * dy;
+        let t = lenSq === 0 ? 0 : ((px - ax) * dx + (py - ay) * dy) / lenSq;
+        t = Math.max(0, Math.min(1, t));
+        return {
+          distance: Math.hypot(px - (ax + t * dx), py - (ay + t * dy)),
+          point: [lng1 + t * (lng2 - lng1), lat1 + t * (lat2 - lat1)]
+        };
+      }
+      function puntoCercanoGeometria(lng, lat, geom) {
+        if (!geom) return null;
+        if ((geom.type === 'Polygon' || geom.type === 'MultiPolygon') && puntoEnPoligono(lng, lat, geom)) {
+          return { distance: 0, point: [lng, lat] };
+        }
+        let bestD = Infinity, bestP = [lng, lat];
+        function scan(coords) {
+          for (let i = 0; i < coords.length - 1; i++) {
+            const r = puntoCercanoSegmento(lng, lat, coords[i][0], coords[i][1], coords[i + 1][0], coords[i + 1][1]);
+            if (r.distance < bestD) { bestD = r.distance; bestP = r.point; }
+          }
+        }
+        if (geom.type === 'LineString') scan(geom.coordinates);
+        else if (geom.type === 'MultiLineString') geom.coordinates.forEach(scan);
+        else if (geom.type === 'Polygon') geom.coordinates.forEach(scan);
+        else if (geom.type === 'MultiPolygon') geom.coordinates.forEach(function (p) { p.forEach(scan); });
+        return Number.isFinite(bestD) ? { distance: bestD, point: bestP } : null;
+      }
+      function construirMascaraSpotlight(subzone) {
+        const mundo = [[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]];
+        const huecos = [];
+        if (subzone.geometry.type === 'Polygon' && subzone.geometry.coordinates[0]) huecos.push(subzone.geometry.coordinates[0]);
+        else if (subzone.geometry.type === 'MultiPolygon') {
+          subzone.geometry.coordinates.forEach(function (p) { if (p[0]) huecos.push(p[0]); });
+        }
+        return { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [mundo].concat(huecos) } };
+      }
+      function construirEtiquetasRios(rivers) {
+        const grupos = {};
+        rivers.features.forEach(function (f) {
+          if (!f.geometry) return;
+          const nom = obtenerNombreCauce(f.properties);
+          if (nom === 'Cauce sin nombre oficial') return;
+          const b = boundsGeometria(f.geometry);
+          if (!b) return;
+          const span = Math.hypot(b[1][0] - b[0][0], b[1][1] - b[0][1]);
+          const center = [(b[0][0] + b[1][0]) / 2, (b[0][1] + b[1][1]) / 2];
+          const k = normalizar(nom);
+          if (!grupos[k]) grupos[k] = [];
+          grupos[k].push({ nombre: nom, center: center, span: span });
+        });
+        const anchors = [];
+        Object.keys(grupos).forEach(function (k) {
+          const list = grupos[k].sort(function (a, b) { return b.span - a.span; });
+          const elegidos = [];
+          list.forEach(function (item) {
+            if (elegidos.length >= 2) return;
+            const cerca = elegidos.some(function (p) { return Math.hypot(p.center[0] - item.center[0], p.center[1] - item.center[1]) < 0.75; });
+            if (!cerca) elegidos.push(item);
+          });
+          elegidos.forEach(function (e) { anchors.push(e); });
+        });
+        anchors.sort(function (a, b) { return b.span - a.span; });
+        riverSearchIndex = anchors;
+        return {
+          type: 'FeatureCollection',
+          features: anchors.map(function (a, i) {
+            return {
+              type: 'Feature',
+              properties: { nombre: a.nombre, rank: i < 22 ? 1 : i < 70 ? 2 : 3 },
+              geometry: { type: 'Point', coordinates: a.center }
+            };
+          })
+        };
+      }
+
+      // Elevación real desde teselas Terrarium DEM
+      function cargarTileDem(url) {
+        if (cacheDemTile[url]) return cacheDemTile[url];
+        cacheDemTile[url] = new Promise(function (resolve) {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = function () {
+            try {
+              const c = document.createElement('canvas');
+              c.width = 256; c.height = 256;
+              const ctx = c.getContext('2d', { willReadFrequently: true });
+              ctx.drawImage(img, 0, 0, 256, 256);
+              resolve(ctx.getImageData(0, 0, 256, 256));
+            } catch (e) { resolve(null); }
+          };
+          img.onerror = function () { resolve(null); };
+          img.src = url;
+        });
+        return cacheDemTile[url];
+      }
+      async function obtenerAltitudMetros(lng, lat) {
+        const z = 11, n = Math.pow(2, z);
+        const rad = lat * Math.PI / 180;
+        const ex = ((lng + 180) / 360) * n;
+        const ey = ((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2) * n;
+        const tx = Math.floor(ex), ty = Math.floor(ey);
+        const px = Math.min(255, Math.max(0, Math.floor((ex - tx) * 256)));
+        const py = Math.min(255, Math.max(0, Math.floor((ey - ty) * 256)));
+        const data = await cargarTileDem('https://s3.amazonaws.com/elevation-tiles-prod/terrarium/' + z + '/' + tx + '/' + ty + '.png');
+        if (!data) return null;
+        const i = (py * 256 + px) * 4;
+        const m = data.data[i] * 256 + data.data[i + 1] + data.data[i + 2] / 256 - 32768;
+        return (Number.isFinite(m) && m > -500 && m < 6500) ? Math.max(0, Math.round(m)) : null;
+      }
+
+      // Análisis hidrográfico local (quebradas LineString + ríos Polygon)
+      function analizarRedLocal(point, subzone, quebradas) {
+        const lng = point[0], lat = point[1];
+        const byName = {};
+        function reg(f, tipo, idx) {
+          if (!f.geometry) return;
+          const r = puntoCercanoGeometria(lng, lat, f.geometry);
+          if (!r) return;
+          const nom = obtenerNombreCauce(f.properties);
+          const key = nom === 'Cauce sin nombre oficial' ? ('sn-' + tipo + '-' + idx) : normalizar(nom);
+          if (!byName[key] || r.distance < byName[key].distancia) {
+            byName[key] = { id: tipo + '-' + key, nombre: nom, tipo: tipo, distancia: r.distance, puntoCercano: r.point, feature: f };
+          }
+        }
+        if (quebradas && Array.isArray(quebradas.features)) {
+          quebradas.features.forEach(function (f, i) { reg(f, 'quebrada', i); });
+        }
+        const sb = boundsGeometria(subzone.geometry);
+        if (mainRivers && sb) {
+          mainRivers.features.forEach(function (f, i) {
+            const rb = boundsGeometria(f.geometry);
+            if (!rb) return;
+            if (!(sb[1][0] + 0.12 < rb[0][0] || sb[0][0] - 0.12 > rb[1][0] || sb[1][1] + 0.12 < rb[0][1] || sb[0][1] - 0.12 > rb[1][1])) {
+              reg(f, 'rio', i);
+            }
+          });
+        }
+        const all = Object.values(byName).sort(function (a, b) { return a.distancia - b.distancia; });
+        const named = all.filter(function (c) { return c.nombre !== 'Cauce sin nombre oficial'; });
+        return {
+          caucesOrdenados: named.length > 0 ? named : all,
+          totalNombrados: named.length,
+          enRadio1Km: named.filter(function (c) { return c.distancia <= 1000; })
+        };
+      }
+
+      // Inicializar MapLibre GL JS
+      const mapa = new maplibregl.Map({
+        container: 'mapa-cuencas',
+        style: BASEMAP_STYLE,
+        bounds: COLOMBIA_BOUNDS,
+        fitBoundsOptions: { padding: 36 },
+        minZoom: 4,
+        maxZoom: 17,
+        maxPitch: 68,
+        attributionControl: false
+      });
+
+      mapa.addControl(new maplibregl.NavigationControl({ showCompass: true }), 'top-right');
+      mapa.addControl(new maplibregl.ScaleControl({ maxWidth: 110, unit: 'metric' }), 'bottom-right');
+      mapa.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: 'IDEAM · IGAC · Terrarium DEM' }), 'bottom-right');
+
+      let estiloListo = false;
+
+      mapa.on('style.load', function () {
+        const layers = (mapa.getStyle() && mapa.getStyle().layers) || [];
+        let firstSymbol = undefined, firstWater = undefined;
+        layers.forEach(function (l) {
+          if (!firstSymbol && l.type === 'symbol') firstSymbol = l.id;
+          if (!firstWater && l.id.toLowerCase().indexOf('water') !== -1) firstWater = l.id;
+          try {
+            if (l.type === 'background') mapa.setPaintProperty(l.id, 'background-color', '#F4F4EF');
+            else if (l.id === 'water' && l.type === 'fill') mapa.setPaintProperty(l.id, 'fill-color', '#DCE8EC');
+            else if (l.id.indexOf('waterway') !== -1 && l.type === 'line') mapa.setPaintProperty(l.id, 'line-color', '#C3D7DF');
+          } catch (e) {}
+        });
+
+        mapa.addSource('dem-hillshade', { type: 'raster-dem', tiles: [TERRARIUM_DEM], tileSize: 256, maxzoom: 14, encoding: 'terrarium' });
+        mapa.addSource('dem-terrain', { type: 'raster-dem', tiles: [TERRARIUM_DEM], tileSize: 256, maxzoom: 14, encoding: 'terrarium' });
+
+        mapa.addLayer({
+          id: 'andina-hillshade',
+          type: 'hillshade',
+          source: 'dem-hillshade',
+          paint: {
+            'hillshade-illumination-direction': 315,
+            'hillshade-exaggeration': 0.44,
+            'hillshade-shadow-color': '#5C6659',
+            'hillshade-highlight-color': '#FFFFFF',
+            'hillshade-accent-color': '#7A8375'
+          }
+        }, firstWater || firstSymbol);
+
+        ['subzones', 'zh-context', 'main-rivers', 'river-labels', 'spotlight-mask', 'selected-subzone', 'quebradas', 'highlighted-stream', 'connector-line']
+          .forEach(function (id) { mapa.addSource(id, { type: 'geojson', data: EMPTY_FC }); });
+
+        mapa.addLayer({
+          id: 'subzones-fill', type: 'fill', source: 'subzones',
+          paint: { 'fill-color': '#647759', 'fill-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 0.13, 0] }
+        }, firstSymbol);
+
+        mapa.addLayer({
+          id: 'subzones-outline', type: 'line', source: 'subzones',
+          paint: {
+            'line-color': '#5F6C5D',
+            'line-width': ['interpolate', ['linear'], ['zoom'], 4.5, 0.45, 8, 0.8, 12, 1.15],
+            'line-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0.24, 8, 0.36, 12, 0.45]
+          }
+        }, firstSymbol);
+
+        mapa.addLayer({
+          id: 'main-rivers-fill', type: 'fill', source: 'main-rivers',
+          paint: { 'fill-color': '#216C8A', 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0.55, 8, 0.78, 12, 0.88] }
+        }, firstSymbol);
+
+        mapa.addLayer({
+          id: 'main-rivers-outline', type: 'line', source: 'main-rivers',
+          paint: {
+            'line-color': '#1D627E',
+            'line-width': ['interpolate', ['linear'], ['zoom'], 4.5, 0.5, 8, 0.85, 13, 1.1],
+            'line-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0.48, 8, 0.65, 13, 0.75]
+          }
+        }, firstSymbol);
+
+        mapa.addLayer({
+          id: 'spotlight-mask-fill', type: 'fill', source: 'spotlight-mask',
+          paint: { 'fill-color': '#F4F4EF', 'fill-opacity': 0.68 }
+        }, firstSymbol);
+
+        mapa.addLayer({
+          id: 'zh-context-fill', type: 'fill', source: 'zh-context',
+          paint: { 'fill-color': '#2B7A9B', 'fill-opacity': 0.06 }
+        }, firstSymbol);
+        mapa.addLayer({
+          id: 'zh-context-outline', type: 'line', source: 'zh-context',
+          paint: { 'line-color': '#246E8C', 'line-width': 1.4, 'line-dasharray': [4, 3], 'line-opacity': 0.72 }
+        }, firstSymbol);
+
+        mapa.addLayer({
+          id: 'selected-subzone-fill', type: 'fill', source: 'selected-subzone',
+          paint: { 'fill-color': '#647759', 'fill-opacity': 0.08 }
+        }, firstSymbol);
+        mapa.addLayer({
+          id: 'selected-subzone-casing', type: 'line', source: 'selected-subzone',
+          paint: { 'line-color': '#9E6630', 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 5, 12, 7], 'line-opacity': 0.18 }
+        }, firstSymbol);
+        mapa.addLayer({
+          id: 'selected-subzone-outline', type: 'line', source: 'selected-subzone',
+          paint: { 'line-color': '#9E6630', 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 2.0, 10, 2.6, 14, 3.2], 'line-opacity': 0.96 }
+        }, firstSymbol);
+
+        mapa.addLayer({
+          id: 'quebradas-line', type: 'line', source: 'quebradas',
+          layout: { 'line-cap': 'round', 'line-join': 'round' },
+          paint: {
+            'line-color': '#2F82A3',
+            'line-width': ['interpolate', ['linear'], ['zoom'], 7.5, 0.9, 10.5, 1.5, 14, 2.3],
+            'line-opacity': ['interpolate', ['linear'], ['zoom'], 7, 0.55, 10, 0.85, 14, 0.94]
+          }
+        }, firstSymbol);
+
+        mapa.addLayer({
+          id: 'highlighted-stream-fill', type: 'fill', source: 'highlighted-stream',
+          filter: ['==', ['geometry-type'], 'Polygon'],
+          paint: { 'fill-color': '#0E7490', 'fill-opacity': 0.88 }
+        }, firstSymbol);
+        mapa.addLayer({
+          id: 'highlighted-stream-casing', type: 'line', source: 'highlighted-stream',
+          layout: { 'line-cap': 'round', 'line-join': 'round' },
+          paint: { 'line-color': '#FFFFFF', 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 5, 14, 7.5], 'line-opacity': 0.9 }
+        }, firstSymbol);
+        mapa.addLayer({
+          id: 'highlighted-stream-line', type: 'line', source: 'highlighted-stream',
+          layout: { 'line-cap': 'round', 'line-join': 'round' },
+          paint: { 'line-color': '#0E7490', 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 2.6, 14, 4.2], 'line-opacity': 1 }
+        }, firstSymbol);
+
+        mapa.addLayer({
+          id: 'connector-line-layer', type: 'line', source: 'connector-line',
+          filter: ['==', ['geometry-type'], 'LineString'],
+          layout: { 'line-cap': 'round' },
+          paint: { 'line-color': '#0E7490', 'line-width': 2, 'line-dasharray': [2.2, 2.2], 'line-opacity': 0.92 }
+        });
+        mapa.addLayer({
+          id: 'connector-target-dot', type: 'circle', source: 'connector-line',
+          filter: ['==', ['geometry-type'], 'Point'],
+          paint: { 'circle-radius': 4.5, 'circle-color': '#0E7490', 'circle-stroke-width': 2, 'circle-stroke-color': '#FFFFFF' }
+        });
+
+        mapa.addLayer({
+          id: 'quebradas-labels', type: 'symbol', source: 'quebradas', minzoom: 10.2,
+          layout: {
+            'symbol-placement': 'line', 'symbol-spacing': 260,
+            'text-field': ['get', 'NOMBRE_GEO'],
+            'text-font': ['Montserrat Regular Italic', 'Open Sans Italic'],
+            'text-size': ['interpolate', ['linear'], ['zoom'], 10.2, 10.5, 14, 12.5],
+            'text-max-angle': 32, 'text-padding': 6
+          },
+          paint: { 'text-color': '#185A74', 'text-halo-color': 'rgba(248,249,246,0.96)', 'text-halo-width': 1.6 }
+        });
+
+        mapa.addLayer({
+          id: 'river-labels-layer', type: 'symbol', source: 'river-labels', minzoom: 5.3,
+          filter: ['any', ['==', ['get', 'rank'], 1], ['all', ['==', ['get', 'rank'], 2], ['>=', ['zoom'], 7.2]], ['>=', ['zoom'], 8.8]],
+          layout: {
+            'text-field': ['get', 'nombre'],
+            'text-font': ['Montserrat SemiBold Italic', 'Open Sans Bold'],
+            'text-size': ['interpolate', ['linear'], ['zoom'], 5.3, 10.5, 10, 12.5],
+            'text-padding': 8, 'text-optional': true
+          },
+          paint: { 'text-color': '#15546D', 'text-halo-color': 'rgba(248,249,246,0.94)', 'text-halo-width': 1.8 }
+        });
+
+        mapa.on('mousemove', 'subzones-fill', function (e) {
+          mapa.getCanvas().style.cursor = 'pointer';
+          const f = e.features && e.features[0];
+          if (!f || f.id === undefined) return;
+          if (hoveredId !== null && hoveredId !== f.id) mapa.setFeatureState({ source: 'subzones', id: hoveredId }, { hover: false });
+          hoveredId = f.id;
+          mapa.setFeatureState({ source: 'subzones', id: f.id }, { hover: true });
+          hoverBadge.innerHTML = '<strong>' + escapar(obtenerProp(f.properties, 'nom_szh')) + '</strong> · <span>' + escapar(nombreVertiente(obtenerProp(f.properties, 'nom_ah'))) + '</span>';
+          hoverBadge.classList.add('visible');
+        });
+        mapa.on('mouseleave', 'subzones-fill', function () {
+          mapa.getCanvas().style.cursor = '';
+          if (hoveredId !== null) {
+            mapa.setFeatureState({ source: 'subzones', id: hoveredId }, { hover: false });
+            hoveredId = null;
+          }
+          hoverBadge.classList.remove('visible');
+        });
+        mapa.on('click', function (e) {
+          seleccionarEnPunto([e.lngLat.lng, e.lngLat.lat], 'clic');
+        });
+
+        estiloListo = true;
+        sincronizarFuentesBase();
+      });
+
+      function sincronizarFuentesBase() {
+        if (!estiloListo) return;
+        if (subzones) mapa.getSource('subzones').setData(subzones);
+        if (mainRivers) {
+          mapa.getSource('main-rivers').setData(mainRivers);
+          mapa.getSource('river-labels').setData(construirEtiquetasRios(mainRivers));
+        }
+      }
+
+      function actualizarEstiloVertiente() {
+        if (!estiloListo) return;
+        if (activeMacroAh) {
+          const color = MACRO_COLORS[activeMacroAh] || '#647759';
+          mapa.setPaintProperty('subzones-fill', 'fill-color', ['case', ['==', ['get', 'nom_ah'], activeMacroAh], color, '#9AA098']);
+          mapa.setPaintProperty('subzones-fill', 'fill-opacity', ['case', ['==', ['get', 'nom_ah'], activeMacroAh], ['case', ['boolean', ['feature-state', 'hover'], false], 0.34, 0.2], 0.04]);
+          mapa.setPaintProperty('subzones-outline', 'line-opacity', ['case', ['==', ['get', 'nom_ah'], activeMacroAh], 0.55, 0.15]);
+        } else {
+          mapa.setPaintProperty('subzones-fill', 'fill-color', '#647759');
+          mapa.setPaintProperty('subzones-fill', 'fill-opacity', ['case', ['boolean', ['feature-state', 'hover'], false], 0.13, 0]);
+          mapa.setPaintProperty('subzones-outline', 'line-opacity', ['interpolate', ['linear'], ['zoom'], 4.5, 0.24, 8, 0.36, 12, 0.45]);
+        }
+      }
+
+      function actualizarCapasSeleccion() {
+        if (!estiloListo) return;
+        if (!selection) {
+          ['spotlight-mask', 'selected-subzone', 'zh-context', 'quebradas', 'highlighted-stream', 'connector-line']
+            .forEach(function (id) { mapa.getSource(id).setData(EMPTY_FC); });
+          if (marker) { marker.remove(); marker = null; }
+          return;
+        }
+        mapa.getSource('spotlight-mask').setData(construirMascaraSpotlight(selection.subzone));
+        mapa.getSource('selected-subzone').setData({ type: 'FeatureCollection', features: [selection.subzone] });
+        if (showZhContext && subzones) {
+          const siblings = subzones.features.filter(function (f) {
+            return obtenerProp(f.properties, 'nom_zh') === selection.nomZh && obtenerProp(f.properties, 'cod_szh').replace(/\.0$/, '') !== selection.codSzh;
+          });
+          mapa.getSource('zh-context').setData({ type: 'FeatureCollection', features: siblings });
+        } else {
+          mapa.getSource('zh-context').setData(EMPTY_FC);
+        }
+        mapa.getSource('quebradas').setData(selection.quebradas || EMPTY_FC);
+
+        const target = selection.analysis.caucesOrdenados.find(function (c) { return c.id === selection.highlightedId; }) || selection.analysis.caucesOrdenados[0];
+        if (target) {
+          mapa.getSource('highlighted-stream').setData({ type: 'FeatureCollection', features: [target.feature] });
+          mapa.getSource('connector-line').setData({
+            type: 'FeatureCollection',
+            features: [
+              { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [selection.point, target.puntoCercano] } },
+              { type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: target.puntoCercano } }
+            ]
+          });
+        } else {
+          mapa.getSource('highlighted-stream').setData(EMPTY_FC);
+          mapa.getSource('connector-line').setData(EMPTY_FC);
+        }
+
+        if (!marker) {
+          const el = document.createElement('div');
+          el.style.cssText = 'width:26px;height:26px;border-radius:999px;background:rgba(158,102,48,0.22);display:flex;align-items:center;justify-content:center;cursor:grab;box-shadow:0 2px 8px rgba(28,30,29,0.25);';
+          el.innerHTML = '<span style="width:13px;height:13px;border-radius:999px;background:#9E6630;border:2.5px solid #FFFFFF;display:block;"></span>';
+          marker = new maplibregl.Marker({ element: el, draggable: true, anchor: 'center' })
+            .setLngLat(selection.point)
+            .addTo(mapa);
+          marker.on('dragend', function () {
+            const p = marker.getLngLat();
+            seleccionarEnPunto([p.lng, p.lat], 'arrastre');
+          });
+        } else {
+          marker.setLngLat(selection.point);
+        }
+      }
+
+      function renderizarFicha() {
+        if (!selection) {
+          tarjetaResultados.classList.remove('visible');
+          fichaFs.classList.remove('visible');
+          ejemplosFila.style.display = 'flex';
+          return;
+        }
+        ejemplosFila.style.display = 'none';
+        const ahDisp = nombreVertiente(selection.nomAh);
+        const nearest = selection.analysis.caucesOrdenados[0];
+
+        fichaKicker.innerHTML = '<strong>' + (selection.origin === 'gps' ? 'Estás en la cuenca del' : 'Cuenca hidrográfica') + '</strong> · Subzona ' + escapar(selection.codSzh) + ' · ' + escapar(formatearCoords(selection.point));
+        fichaTitulo.textContent = selection.nomSzh;
+        metricaArea.textContent = formatearArea(selection.areaKm2);
+        metricaAltitud.textContent = selection.loadingElev ? '…' : (selection.elevation !== null ? selection.elevation.toLocaleString('es-CO') + ' m' : '—');
+        metricaPiso.textContent = pisoTermico(selection.elevation);
+        metricaCauces.textContent = selection.loadingQ ? '…' : (selection.analysis.totalNombrados > 0 ? String(selection.analysis.totalNombrados) : '—');
+        metricaVertiente.textContent = ahDisp;
+
+        let relato = descripcionesIA[selection.codSzh] ? escapar(descripcionesIA[selection.codSzh]) : '';
+        if (!relato) {
+          const tot = selection.analysis.totalNombrados;
+          const conteo = tot > 1 ? ('donde convergen <strong>' + tot + ' quebradas y ríos nombrados</strong>') : 'que recoge las aguas de lluvia y nacimientos de estas laderas';
+          const misma = normalizar(selection.nomZh) === normalizar(selection.nomAh);
+          if (selection.nomZh !== 'Sin dato' && !misma) {
+            relato = 'Territorio hídrico ' + conteo + ' y desciende hacia el sistema de <strong>' + escapar(selection.nomZh) + '</strong> y la gran vertiente <strong>' + escapar(ahDisp) + '</strong>, conectando comunidades aguas arriba y aguas abajo.';
+          } else {
+            relato = 'Territorio hídrico ' + conteo + ' y alimenta la gran vertiente <strong>' + escapar(ahDisp) + '</strong>, uniendo territorios aguas arriba y aguas abajo.';
+          }
+        }
+        if (selection.analysis.enRadio1Km.length > 0) {
+          const n = selection.analysis.enRadio1Km.length;
+          relato += ' A 1 km a la redonda fluyen <strong>' + n + ' ' + (n === 1 ? 'corriente nombrada' : 'quebradas y ríos nombrados') + '</strong>.';
+        }
+        fichaRelato.innerHTML = relato;
+
+        // Cadena hídrica
+        const pasos = [
+          '<span class="paso-origen">' + escapar(selection.placeLabel || 'Punto consultado') + '</span>'
+        ];
+        if (nearest) pasos.push('<span>' + escapar(nearest.nombre) + '</span>');
+        pasos.push('<span>' + escapar(selection.nomSzh) + '</span>');
+        if (selection.nomZh !== 'Sin dato' && normalizar(selection.nomZh) !== normalizar(selection.nomSzh)) {
+          pasos.push('<span>' + escapar(selection.nomZh) + '</span>');
+        }
+        pasos.push('<span class="paso-vertiente">Vertiente ' + escapar(ahDisp) + '</span>');
+        fichaCadena.innerHTML = pasos.join(' <span class="flecha" aria-hidden="true">→</span> ');
+
+        // Lista interactiva de cauces cercanos
+        const lista = selection.analysis.caucesOrdenados.slice(0, 4);
+        const activeId = selection.highlightedId || (nearest ? nearest.id : null);
+        if (lista.length > 0) {
+          fichaCaucesWrap.style.display = 'block';
+          fichaCaucesGrid.innerHTML = '';
+          lista.forEach(function (c, idx) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn-cauce-item' + (c.id === activeId ? ' activo' : '');
+            btn.innerHTML = '<div><div class="cauce-nombre">' + escapar(c.nombre) + '</div><div class="cauce-tipo">' + (c.tipo === 'rio' ? 'Río principal' : 'Quebrada local') + (idx === 0 ? ' · Más cercano' : '') + '</div></div><span class="cauce-dist">' + escapar(formatearDist(c.distancia)) + '</span>';
+            btn.addEventListener('click', function () {
+              selection.highlightedId = c.id;
+              actualizarCapasSeleccion();
+              renderizarFicha();
+              const mid = [(selection.point[0] + c.puntoCercano[0]) / 2, (selection.point[1] + c.puntoCercano[1]) / 2];
+              mapa.flyTo({ center: mid, zoom: 13.1, duration: 850 });
+            });
+            fichaCaucesGrid.appendChild(btn);
+          });
+        } else {
+          fichaCaucesWrap.style.display = 'none';
+        }
+
+        // Enlaces compartibles con deep-link real
+        const waCauce = nearest ? (' Mi cauce más cercano es *' + nearest.nombre + '* (' + formatearDist(nearest.distancia) + ').') : '';
+        const msgWa = 'Estoy en la cuenca del *' + selection.nomSzh + '* (vertiente ' + ahDisp + ').' + waCauce + ' Descubre tu cuenca y quiénes se conectan con tu agua en Somos Cuencas: ' + shareUrl;
+        btnWhatsapp.href = 'https://wa.me/?text=' + encodeURIComponent(msgWa);
+        enlaceSalud.href = selection.codSzh !== 'Sin dato' ? ('visualizador.html?cuenca=' + encodeURIComponent(selection.codSzh)) : 'visualizador.html';
+
+        tarjetaResultados.classList.add('visible');
+
+        // Ficha flotante pantalla completa
+        fsTitulo.textContent = selection.nomSzh;
+        fsMeta.textContent = formatearArea(selection.areaKm2) + ' · ' + (selection.elevation !== null ? (selection.elevation.toLocaleString('es-CO') + ' m s.n.m.') : ahDisp);
+        if (nearest) {
+          fsCauce.style.display = 'flex';
+          fsCauce.innerHTML = '<span>' + escapar(nearest.nombre) + '</span><span class="mono">' + escapar(formatearDist(nearest.distancia)) + '</span>';
+        } else {
+          fsCauce.style.display = 'none';
+        }
+        fichaFs.classList.add('visible');
+      }
+
+      function actualizarUrl(point, codSzh) {
+        try {
+          const url = new URL(window.location.href);
+          if (point && codSzh) {
+            url.searchParams.set('lat', point[1].toFixed(5));
+            url.searchParams.set('lng', point[0].toFixed(5));
+            url.searchParams.set('szh', codSzh);
+          } else {
+            url.searchParams.delete('lat');
+            url.searchParams.delete('lng');
+            url.searchParams.delete('szh');
+          }
+          window.history.replaceState({}, '', url.toString());
+          return url.toString();
+        } catch (e) {
+          return window.location.href;
+        }
+      }
+
+      async function obtenerQuebradas(codSzh) {
+        const code = String(codSzh).trim().replace(/\.0$/, '');
+        if (!code || code === 'Sin dato') return null;
+        if (code in cacheQuebradas) return cacheQuebradas[code];
+        mostrarEstado('Cargando quebradas locales de la cuenca…');
+        try {
+          const resp = await fetch(BASE_R2 + '/quebradas/' + encodeURIComponent(code) + '.json');
+          if (!resp.ok) throw new Error('sin archivo');
+          const raw = await resp.json();
+          const clean = { type: 'FeatureCollection', features: (raw.features || []).filter(function (f) { return Boolean(f && f.geometry); }) };
+          cacheQuebradas[code] = clean;
+          mostrarEstado('');
+          return clean;
+        } catch (e) {
+          cacheQuebradas[code] = null;
+          mostrarEstado('');
+          return null;
+        }
+      }
+
+      async function seleccionarEnPunto(point, origin, opts) {
+        opts = opts || {};
+        if (!subzones) return;
+        const found = opts.explicitSubzone || subzones.features.find(function (f) { return puntoEnPoligono(point[0], point[1], f.geometry); });
+        if (!found) {
+          mostrarAviso('El punto elegido está fuera de las cuencas hidrográficas registradas para Colombia.');
+          return;
+        }
+        mostrarAviso('');
+        activeMacroAh = null;
+        showZhContext = false;
+        btnVerZona.setAttribute('aria-pressed', 'false');
+        btnVerZona.classList.remove('activo-azul');
+        actualizarEstiloVertiente();
+
+        const p = found.properties;
+        const codSzh = obtenerProp(p, 'cod_szh').replace(/\.0$/, '');
+        shareUrl = actualizarUrl(point, codSzh);
+        const seq = ++requestSeq;
+        const initAn = analizarRedLocal(point, found, null);
+
+        selection = {
+          point: point,
+          origin: origin,
+          placeLabel: opts.placeLabel || '',
+          subzone: found,
+          codSzh: codSzh,
+          nomSzh: obtenerProp(p, 'nom_szh'),
+          nomZh: obtenerProp(p, 'nom_zh'),
+          nomAh: obtenerProp(p, 'nom_ah'),
+          areaKm2: areaSubzonaKm2(found),
+          elevation: null,
+          loadingElev: true,
+          loadingQ: true,
+          quebradas: null,
+          analysis: initAn,
+          highlightedId: initAn.caucesOrdenados[0] ? initAn.caucesOrdenados[0].id : null
+        };
+
+        actualizarCapasSeleccion();
+        renderizarFicha();
+
+        if (origin !== 'arrastre') {
+          const b = boundsGeometria(found.geometry);
+          if (b) mapa.fitBounds(b, { padding: 56, maxZoom: 12.2, duration: 900 });
+        }
+
+        obtenerAltitudMetros(point[0], point[1]).then(function (m) {
+          if (requestSeq !== seq || !selection) return;
+          selection.elevation = m;
+          selection.loadingElev = false;
+          renderizarFicha();
+        });
+
+        obtenerQuebradas(codSzh).then(function (q) {
+          if (requestSeq !== seq || !selection) return;
+          selection.quebradas = q;
+          selection.loadingQ = false;
+          selection.analysis = analizarRedLocal(point, found, q);
+          selection.highlightedId = selection.analysis.caucesOrdenados[0] ? selection.analysis.caucesOrdenados[0].id : null;
+          actualizarCapasSeleccion();
+          renderizarFicha();
+        });
+      }
+
+      // Generador de tarjeta PNG editorial 4:5
+      function descargarTarjetaPng() {
+        if (!selection) return;
+        const w = 1080, h = 1350, pad = 76;
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#F8F9F6';
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = '#D4D7D0';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(40, 40, w - 80, h - 80);
+
+        ctx.fillStyle = '#647759';
+        ctx.font = '700 26px Outfit, sans-serif';
+        ctx.fillText('SOMOS CUENCAS', pad, 126);
+        ctx.fillStyle = '#5E6560';
+        ctx.font = '500 20px "IBM Plex Mono", monospace';
+        const codeTxt = 'SZH ' + selection.codSzh;
+        ctx.fillText(codeTxt, w - pad - ctx.measureText(codeTxt).width, 126);
+
+        ctx.fillStyle = '#9E6630';
+        ctx.font = '600 22px Outfit, sans-serif';
+        ctx.fillText('MI TERRITORIO HÍDRICO', pad, 224);
+
+        ctx.fillStyle = '#1C1E1D';
+        ctx.font = '700 68px Outfit, sans-serif';
+        const words = selection.nomSzh.split(/\s+/);
+        const lines = [];
+        let cur = '';
+        words.forEach(function (wd) {
+          const t = cur ? cur + ' ' + wd : wd;
+          if (ctx.measureText(t).width > w - pad * 2 && cur) { lines.push(cur); cur = wd; }
+          else cur = t;
+        });
+        if (cur) lines.push(cur);
+        let y = 308;
+        lines.slice(0, 3).forEach(function (ln) { ctx.fillText(ln, pad, y); y += 80; });
+
+        // Silueta de la cuenca
+        const boxY = y + 20, boxH = 350;
+        ctx.fillStyle = '#F0F2EC';
+        ctx.fillRect(pad, boxY, w - pad * 2, boxH);
+        ctx.strokeStyle = '#D4D7D0';
+        ctx.strokeRect(pad, boxY, w - pad * 2, boxH);
+
+        const rings = [];
+        if (selection.subzone.geometry.type === 'Polygon') rings.push(selection.subzone.geometry.coordinates[0]);
+        else if (selection.subzone.geometry.type === 'MultiPolygon') selection.subzone.geometry.coordinates.forEach(function (p) { rings.push(p[0]); });
+        const b = boundsGeometria(selection.subzone.geometry);
+        if (b) {
+          const inPad = 42, dw = w - pad * 2 - inPad * 2, dh = boxH - inPad * 2;
+          const sx = Math.max(0.0001, b[1][0] - b[0][0]), sy = Math.max(0.0001, b[1][1] - b[0][1]);
+          const sc = Math.min(dw / sx, dh / sy);
+          const ox = pad + inPad + (dw - sx * sc) / 2, oy = boxY + inPad + (dh - sy * sc) / 2;
+          const proj = function (lng, lat) { return [ox + (lng - b[0][0]) * sc, oy + (b[1][1] - lat) * sc]; };
+          ctx.fillStyle = 'rgba(100,119,89,0.18)';
+          ctx.strokeStyle = '#9E6630';
+          ctx.lineWidth = 4;
+          rings.forEach(function (ring) {
+            ctx.beginPath();
+            ring.forEach(function (pt, idx) {
+              const p = proj(pt[0], pt[1]);
+              if (idx === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+            });
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+          });
+          const up = proj(selection.point[0], selection.point[1]);
+          ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(up[0], up[1], 12, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#216C8A'; ctx.beginPath(); ctx.arc(up[0], up[1], 8, 0, Math.PI * 2); ctx.fill();
+        }
+
+        const nearest = selection.analysis.caucesOrdenados[0];
+        let infoY = boxY + boxH + 68;
+        if (nearest) {
+          ctx.fillStyle = '#216C8A';
+          ctx.font = '600 22px Outfit, sans-serif';
+          ctx.fillText('CAUCE MÁS CERCANO', pad, infoY);
+          infoY += 42;
+          ctx.fillStyle = '#1C1E1D';
+          ctx.font = '700 36px Outfit, sans-serif';
+          ctx.fillText(nearest.nombre + ' · ' + formatearDist(nearest.distancia), pad, infoY);
+          infoY += 66;
+        }
+        ctx.fillStyle = '#4A504D';
+        ctx.font = '500 22px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('Vertiente ' + nombreVertiente(selection.nomAh) + ' · Área: ' + formatearArea(selection.areaKm2), pad, infoY);
+        if (selection.elevation !== null) {
+          ctx.fillText('Altitud del punto: ' + selection.elevation.toLocaleString('es-CO') + ' m s. n. m.', pad, infoY + 38);
+        }
+
+        ctx.fillStyle = '#4F6045';
+        ctx.font = '600 22px Outfit, sans-serif';
+        ctx.fillText('Entrega a los de abajo el agua que quieres recibir de los de arriba.', pad, h - 92);
+
+        const a = document.createElement('a');
+        a.download = 'somos-cuencas-' + selection.codSzh + '.png';
+        a.href = c.toDataURL('image/png');
+        a.click();
+      }
+
+      // Vertientes
+      function construirVertientes() {
+        const byAh = {};
+        subzones.features.forEach(function (f) {
+          const ah = obtenerProp(f.properties, 'nom_ah');
+          if (ah === 'Sin dato') return;
+          if (!byAh[ah]) byAh[ah] = { nomAh: ah, count: 0, area: 0, features: [] };
+          byAh[ah].count += 1;
+          byAh[ah].area += areaSubzonaKm2(f);
+          byAh[ah].features.push(f);
+        });
+        macroSummaries = Object.values(byAh).sort(function (a, b) { return b.area - a.area; });
+        vertientesGrid.innerHTML = '';
+        macroSummaries.forEach(function (m) {
+          const cont = m.nomAh === 'Caribe' ? m.features.filter(function (f) { const b = boundsGeometria(f.geometry); return b ? b[0][0] > -78.5 : true; }) : m.features;
+          m.bounds = boundsColeccion(cont.length ? cont : m.features) || COLOMBIA_BOUNDS;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn-vertiente';
+          btn.dataset.ah = m.nomAh;
+          btn.innerHTML = '<div class="btn-vertiente-cab"><span>' + escapar(nombreVertiente(m.nomAh)) + '</span><span class="vertiente-punto" style="background:' + (MACRO_COLORS[m.nomAh] || '#647759') + '"></span></div><div class="btn-vertiente-meta">' + m.count + ' subzonas · ' + formatearArea(m.area) + '</div>';
+          btn.addEventListener('click', function () {
+            activeMacroAh = activeMacroAh === m.nomAh ? null : m.nomAh;
+            selection = null;
+            showZhContext = false;
+            shareUrl = actualizarUrl(null);
+            actualizarCapasSeleccion();
+            renderizarFicha();
+            actualizarEstiloVertiente();
+            Array.from(vertientesGrid.children).forEach(function (el) {
+              el.classList.toggle('seleccionada', el.dataset.ah === activeMacroAh);
+            });
+            mapa.fitBounds(activeMacroAh ? m.bounds : COLOMBIA_BOUNDS, { padding: 42, duration: 850 });
+          });
+          vertientesGrid.appendChild(btn);
+        });
+      }
+
+      // Buscador híbrido (cuencas + ríos + lugares Colombia via Photon)
+      function renderSugerencias(items) {
+        if (!items.length) {
+          listaBuscador.innerHTML = '<div style="padding:0.65rem 0.85rem;font-size:0.78rem;color:#5E6560;">Sin resultados. Prueba con un municipio o río de Colombia.</div>';
+          listaBuscador.classList.add('abierto');
+          return;
+        }
+        listaBuscador.innerHTML = '';
+        items.slice(0, 8).forEach(function (it) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'buscador-item';
+          b.innerHTML = '<span class="buscador-item-titulo">' + escapar(it.label) + '</span><span class="buscador-item-sub">' + escapar(it.sublabel) + '</span>';
+          b.addEventListener('click', function () {
+            inputBuscador.value = it.label;
+            listaBuscador.classList.remove('abierto');
+            seleccionarEnPunto(it.point, 'busqueda', { explicitSubzone: it.subzone, placeLabel: it.label });
+          });
+          listaBuscador.appendChild(b);
+        });
+        listaBuscador.classList.add('abierto');
+      }
+
+      inputBuscador.addEventListener('input', function () {
+        const q = inputBuscador.value.trim();
+        btnLimpiarBuscador.classList.toggle('visible', q.length > 0);
+        if (q.length < 2) { listaBuscador.classList.remove('abierto'); return; }
+        const nq = normalizar(q);
+        const locales = [];
+        if (subzones) {
+          for (let i = 0; i < subzones.features.length && locales.length < 4; i++) {
+            const f = subzones.features[i];
+            const nom = obtenerProp(f.properties, 'nom_szh');
+            const cod = obtenerProp(f.properties, 'cod_szh').replace(/\.0$/, '');
+            if (normalizar(nom).indexOf(nq) !== -1 || cod === nq) {
+              locales.push({ label: nom, sublabel: 'Subzona ' + cod + ' · ' + nombreVertiente(obtenerProp(f.properties, 'nom_ah')), point: puntoInteriorSubzona(f), subzone: f });
+            }
+          }
+        }
+        for (let i = 0; i < riverSearchIndex.length && locales.length < 6; i++) {
+          if (normalizar(riverSearchIndex[i].nombre).indexOf(nq) !== -1) {
+            locales.push({ label: riverSearchIndex[i].nombre, sublabel: 'Río principal', point: riverSearchIndex[i].center });
+          }
+        }
+        renderSugerencias(locales);
+
+        if (q.length >= 3) {
+          clearTimeout(searchTimer);
+          if (searchAbort) searchAbort.abort();
+          searchAbort = new AbortController();
+          const sig = searchAbort.signal;
+          searchTimer = setTimeout(function () {
+            fetch('https://photon.komoot.io/api/?q=' + encodeURIComponent(q) + '&lang=es&limit=5&bbox=-81.8,-4.3,-66.7,14.6', { signal: sig })
+              .then(function (r) { return r.ok ? r.json() : { features: [] }; })
+              .then(function (d) {
+                const remotos = (d.features || []).filter(function (f) {
+                  return f.geometry && f.properties && f.properties.name && (!f.properties.countrycode || f.properties.countrycode.toUpperCase() === 'CO');
+                }).map(function (f) {
+                  const sub = [f.properties.city, f.properties.state].filter(Boolean).join(', ') || 'Colombia';
+                  return { label: f.properties.name, sublabel: sub, point: f.geometry.coordinates };
+                });
+                renderSugerencias(remotos.concat(locales));
+              }).catch(function () {});
+          }, 280);
+        }
+      });
+
+      btnLimpiarBuscador.addEventListener('click', function () {
+        inputBuscador.value = '';
+        btnLimpiarBuscador.classList.remove('visible');
+        listaBuscador.classList.remove('abierto');
+      });
+      document.addEventListener('click', function (e) {
+        if (!document.getElementById('buscador-wrap').contains(e.target)) listaBuscador.classList.remove('abierto');
+      });
+
+      // Controles de barra
+      btnVertientes.addEventListener('click', function () {
+        const abierta = barraVertientes.classList.toggle('visible');
+        btnVertientes.setAttribute('aria-pressed', abierta ? 'true' : 'false');
+        btnVertientes.classList.toggle('activo-oscuro', abierta);
+        if (!abierta && activeMacroAh) {
+          activeMacroAh = null;
+          actualizarEstiloVertiente();
+        }
+      });
+      btnCerrarVertientes.addEventListener('click', function () {
+        barraVertientes.classList.remove('visible');
+        btnVertientes.setAttribute('aria-pressed', 'false');
+        btnVertientes.classList.remove('activo-oscuro');
+        activeMacroAh = null;
+        actualizarEstiloVertiente();
+      });
+
+      btnRelieve.addEventListener('click', function () {
+        showRelief = !showRelief;
+        btnRelieve.setAttribute('aria-pressed', showRelief ? 'true' : 'false');
+        btnRelieve.classList.toggle('activo-verde', showRelief);
+        if (estiloListo && mapa.getLayer('andina-hillshade')) {
+          mapa.setLayoutProperty('andina-hillshade', 'visibility', showRelief ? 'visible' : 'none');
+        }
+      });
+
+      btn3D.addEventListener('click', function () {
+        is3D = !is3D;
+        btn3D.setAttribute('aria-pressed', is3D ? 'true' : 'false');
+        btn3D.classList.toggle('activo-azul', is3D);
+        if (!estiloListo) return;
+        if (is3D) {
+          mapa.setTerrain({ source: 'dem-terrain', exaggeration: 1.65 });
+          mapa.easeTo({ pitch: 52, duration: 700 });
+        } else {
+          mapa.setTerrain(null);
+          mapa.easeTo({ pitch: 0, bearing: 0, duration: 600 });
+        }
+      });
+
+      function restaurarColombia() {
+        selection = null;
+        activeMacroAh = null;
+        showZhContext = false;
+        mostrarAviso('');
+        shareUrl = actualizarUrl(null);
+        actualizarCapasSeleccion();
+        actualizarEstiloVertiente();
+        renderizarFicha();
+        mapa.fitBounds(COLOMBIA_BOUNDS, { padding: 36, duration: 850 });
+      }
+      btnNacional.addEventListener('click', restaurarColombia);
+      btnFsCerrar.addEventListener('click', restaurarColombia);
+
+      function alternarPantallaCompleta(forzar) {
+        const exp = typeof forzar === 'boolean' ? forzar : !visorContenedor.classList.contains('visor-expandido');
+        visorContenedor.classList.toggle('visor-expandido', exp);
+        document.body.classList.toggle('scroll-bloqueado', exp);
+        btnPantallaCompleta.setAttribute('aria-expanded', exp ? 'true' : 'false');
+        textoBtnAmpliar.textContent = exp ? 'Reducir' : 'Ampliar';
+        setTimeout(function () { mapa.resize(); }, 80);
+      }
+      btnPantallaCompleta.addEventListener('click', function () { alternarPantallaCompleta(); });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && visorContenedor.classList.contains('visor-expandido')) alternarPantallaCompleta(false);
+      });
+
+      btnGeo.addEventListener('click', function () {
+        if (!navigator.geolocation) { mostrarAviso('Tu navegador no admite geolocalización GPS.'); return; }
+        mostrarEstado('Buscando tu ubicación GPS…');
+        navigator.geolocation.getCurrentPosition(
+          function (pos) {
+            mostrarEstado('');
+            seleccionarEnPunto([pos.coords.longitude, pos.coords.latitude], 'gps', { placeLabel: 'Tu ubicación GPS' });
+          },
+          function () {
+            mostrarEstado('');
+            mostrarAviso('No se obtuvo permiso de ubicación GPS. Puedes buscar tu municipio o tocar cualquier punto del mapa.');
+          },
+          { enableHighAccuracy: true, timeout: 10000 }
+        );
+      });
+
+      function zoomCuenca() {
+        if (!selection) return;
+        const b = boundsGeometria(selection.subzone.geometry);
+        if (b) mapa.fitBounds(b, { padding: 56, maxZoom: 12.2, duration: 850 });
+      }
+      function zoomQuebradas() {
+        if (!selection) return;
+        mapa.flyTo({ center: selection.point, zoom: 13.0, duration: 850 });
+      }
+      btnVerCuenca.addEventListener('click', zoomCuenca);
+      btnFsCuenca.addEventListener('click', zoomCuenca);
+      btnVerQuebradas.addEventListener('click', zoomQuebradas);
+      btnFsQuebradas.addEventListener('click', zoomQuebradas);
+
+      btnVerZona.addEventListener('click', function () {
+        if (!selection || !subzones) return;
+        showZhContext = !showZhContext;
+        btnVerZona.setAttribute('aria-pressed', showZhContext ? 'true' : 'false');
+        btnVerZona.classList.toggle('activo-azul', showZhContext);
+        btnVerZona.textContent = showZhContext ? 'Ocultar zona mayor' : 'Ver zona hidrográfica';
+        actualizarCapasSeleccion();
+        if (showZhContext) {
+          const zf = subzones.features.filter(function (f) { return obtenerProp(f.properties, 'nom_zh') === selection.nomZh; });
+          const zb = boundsColeccion(zf);
+          if (zb) mapa.fitBounds(zb, { padding: 48, duration: 900 });
+        } else {
+          zoomCuenca();
+        }
+      });
+
+      btnCopiarEnlace.addEventListener('click', function () {
+        if (!navigator.clipboard) return;
+        navigator.clipboard.writeText(shareUrl).then(function () {
+          btnCopiarEnlace.textContent = 'Enlace copiado';
+          setTimeout(function () { btnCopiarEnlace.textContent = 'Copiar enlace'; }, 2000);
+        }).catch(function () {});
+      });
+      btnDescargarPng.addEventListener('click', descargarTarjetaPng);
+
+      // Ejemplos rápidos y botón Río Mocoa del Hero
+      document.querySelectorAll('.btn-ejemplo[data-lng]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          seleccionarEnPunto([Number(btn.dataset.lng), Number(btn.dataset.lat)], 'ejemplo', { placeLabel: btn.dataset.label });
+        });
+      });
+      const btnHeroMocoa = document.getElementById('btn-hero-mocoa');
+      if (btnHeroMocoa) {
+        btnHeroMocoa.addEventListener('click', function () {
+          document.getElementById('visor').scrollIntoView({ behavior: 'smooth' });
+          seleccionarEnPunto([-76.649, 1.152], 'ejemplo', { placeLabel: 'Río Mocoa, Putumayo' });
+        });
+      }
+
+      // Carga inicial de datos desde Cloudflare R2
+      async function cargarPrimero(urls) {
+        for (let i = 0; i < urls.length; i++) {
+          try {
+            const r = await fetch(urls[i]);
+            if (r.ok) return await r.json();
+          } catch (e) {}
+        }
+        throw new Error('Error de carga');
+      }
+
+      async function iniciar() {
+        mostrarEstado('Cargando cartografía nacional de cuencas…');
+        fetch(BASE_R2 + '/descripciones-cuencas.json')
+          .then(function (r) { return r.ok ? r.json() : {}; })
+          .then(function (d) { descripcionesIA = d || {}; })
+          .catch(function () {});
+
+        try {
+          const res = await Promise.all([cargarPrimero(URLS_CUENCAS), cargarPrimero(URLS_RIOS).catch(function () { return null; })]);
+          subzones = {
+            type: 'FeatureCollection',
+            features: (res[0].features || []).filter(function (f) { return Boolean(f && f.geometry); }).map(function (f, i) { f.id = i + 1; return f; })
+          };
+          mainRivers = res[1] ? {
+            type: 'FeatureCollection',
+            features: (res[1].features || []).filter(function (f) { return Boolean(f && f.geometry); }).map(function (f, i) { f.id = i + 1; return f; })
+          } : null;
+
+          mostrarEstado('');
+          sincronizarFuentesBase();
+          construirVertientes();
+
+          // Deep-link inicial (?lat=&lng=&szh=)
+          const params = new URLSearchParams(window.location.search);
+          const lat = Number(params.get('lat')), lng = Number(params.get('lng')), szh = params.get('szh');
+          if (params.get('lat') && params.get('lng') && Number.isFinite(lat) && Number.isFinite(lng)) {
+            document.getElementById('visor').scrollIntoView({ behavior: 'smooth' });
+            seleccionarEnPunto([lng, lat], 'enlace');
+          } else if (szh) {
+            const m = subzones.features.find(function (f) { return obtenerProp(f.properties, 'cod_szh').replace(/\.0$/, '') === szh; });
+            if (m) {
+              document.getElementById('visor').scrollIntoView({ behavior: 'smooth' });
+              seleccionarEnPunto(puntoInteriorSubzona(m), 'enlace', { explicitSubzone: m });
+            }
+          }
+        } catch (err) {
+          mostrarEstado('');
+          mostrarAviso('No se pudieron cargar las capas cartográficas desde R2. Verifica tu conexión y recarga la página.');
+        }
+      }
+
+      iniciar();
+    })();
+  </script>
+</body>
+</html>
