@@ -92,7 +92,7 @@ export function ResultsDossierCard({
     return (
       <aside
         aria-label="Ficha resumida de cuenca"
-        className="fixed bottom-4 right-4 z-[60] w-[calc(100vw-2rem)] max-w-sm rounded-xl border border-[#D4D7D0] bg-[#F9F9F7]/96 shadow-xl backdrop-blur-md"
+        className="fixed bottom-4 right-4 z-[110] w-[calc(100vw-2rem)] max-w-sm rounded-xl border border-[#D4D7D0] bg-[#F9F9F7]/96 shadow-xl backdrop-blur-md"
       >
         <div className="flex items-center justify-between gap-2 px-4 py-3">
           <div className="min-w-0">

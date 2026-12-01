@@ -217,10 +217,7 @@ export async function downloadWatershedCard(
     ctx.fillText('SOMOS CUENCAS', pad, 126);
   }
 
-  const subtitleBrand = 'Comunidad, agua y territorio';
-  ctx.fillStyle = '#5B625E';
-  ctx.font = '500 20px "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText(subtitleBrand, width - pad - ctx.measureText(subtitleBrand).width, 124);
+
 
   const dividerY = 166;
   ctx.strokeStyle = '#D4D7D0';

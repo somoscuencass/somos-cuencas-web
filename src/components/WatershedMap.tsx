@@ -841,8 +841,8 @@ export function WatershedMap({
     <div className="relative h-full w-full overflow-hidden bg-[#DCE8EC]">
       <div ref={containerRef} className="h-full w-full" aria-label="Mapa interactivo de cuencas hidrográficas de Colombia" />
 
-      {/* Floating high-visibility exit fullscreen button inside the map canvas */}
-      {isFullscreen && (
+      {/* Floating exit fullscreen button (only in standalone mode without external toolbar) */}
+      {isFullscreen && !hideFloatingChrome && (
         <button
           type="button"
           onClick={onToggleFullscreen}
