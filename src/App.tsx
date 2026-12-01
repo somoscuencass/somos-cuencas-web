@@ -517,11 +517,21 @@ export default function App() {
         <section
           ref={visorSectionRef}
           id="visor"
-          className="relative overflow-hidden bg-[#F8F9F6] py-16 sm:py-24"
+          className={
+            isFullscreen
+              ? 'relative bg-[#F8F9F6]'
+              : 'relative overflow-hidden bg-[#F8F9F6] py-16 sm:py-24'
+          }
         >
-          <TopographicCurves position="top-right" />
+          {!isFullscreen && <TopographicCurves position="top-right" />}
 
-          <div className="relative z-10 mx-auto max-w-[1180px] px-6 sm:px-10 lg:px-16">
+          <div
+            className={
+              isFullscreen
+                ? 'mx-auto max-w-[1180px] px-6 sm:px-10 lg:px-16'
+                : 'relative z-10 mx-auto max-w-[1180px] px-6 sm:px-10 lg:px-16'
+            }
+          >
             <header className="mb-8 max-w-3xl">
               <span className="inline-flex items-center rounded-full bg-[#647759] px-3.5 py-1 font-display text-xs font-semibold tracking-wide text-white">
                 Cartografía abierta
@@ -586,7 +596,7 @@ export default function App() {
               aria-label="Visor nacional de cuencas, ríos y quebradas de Colombia"
               className={
                 isFullscreen
-                  ? 'fixed inset-0 z-50 flex h-[100dvh] w-screen flex-col bg-[#F9F9F7]'
+                  ? 'fixed inset-0 z-[100] flex h-[100dvh] w-screen flex-col bg-[#F9F9F7]'
                   : 'flex flex-col overflow-hidden rounded-xl border border-[#D4D7D0] bg-[#F9F9F7] shadow-[0_12px_32px_rgba(28,30,29,0.06)]'
               }
             >
