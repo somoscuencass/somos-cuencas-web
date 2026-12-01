@@ -3,14 +3,14 @@ import { Menu, X } from 'lucide-react';
 import type { EditorialDialogType } from './EditorialModals';
 
 interface TopBarProps {
-  onOpenModal: (modal: Exclude<EditorialDialogType, null>) => void;
-  onScrollToVisor: () => void;
+  onOpenModal?: (modal: Exclude<EditorialDialogType, null>) => void;
+  onScrollToVisor?: () => void;
 }
 
-const LOGO_PRIMARY = '/assets/aistudio/logo-somos-cuencas-horizontal-color_8541c270.svg';
-const LOGO_FALLBACK = '/logo-somos-cuencas-horizontal-color.svg';
+const LOGO_PRIMARY = '/logo-somos-cuencas-horizontal-color.svg';
+const LOGO_FALLBACK = '/assets/aistudio/logo-somos-cuencas-horizontal-color_8541c270.svg';
 
-export function TopBar({ onOpenModal, onScrollToVisor }: TopBarProps) {
+export function TopBar(_props: TopBarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [logoSrc, setLogoSrc] = useState(LOGO_PRIMARY);
 
@@ -38,18 +38,11 @@ export function TopBar({ onOpenModal, onScrollToVisor }: TopBarProps) {
           />
         </a>
 
-        {/* Derecha: Navegación editorial limpia */}
+        {/* Derecha: Navegación unificada con Manifiesto y Quiénes somos */}
         <nav
           className="hidden md:flex items-center gap-8 font-display text-[15px] font-semibold text-[#1C1E1D]"
           aria-label="Navegación principal"
         >
-          <button
-            type="button"
-            onClick={onScrollToVisor}
-            className="cursor-pointer whitespace-nowrap shrink-0 border-b-2 border-transparent pb-0.5 transition-colors hover:border-[#647759] hover:text-[#647759]"
-          >
-            Visor
-          </button>
           <a
             href="/manifiesto.html"
             className="whitespace-nowrap shrink-0 border-b-2 border-transparent pb-0.5 transition-colors hover:border-[#647759] hover:text-[#647759]"
@@ -62,13 +55,6 @@ export function TopBar({ onOpenModal, onScrollToVisor }: TopBarProps) {
           >
             Quiénes somos
           </a>
-          <button
-            type="button"
-            onClick={() => onOpenModal('metodologia')}
-            className="cursor-pointer whitespace-nowrap shrink-0 border-b-2 border-transparent pb-0.5 text-[#3A3F3D] transition-colors hover:border-[#647759] hover:text-[#647759]"
-          >
-            Metodología
-          </button>
         </nav>
 
         {/* Botón hamburguesa solo en móvil */}
@@ -90,16 +76,6 @@ export function TopBar({ onOpenModal, onScrollToVisor }: TopBarProps) {
           className="border-b border-[#D4D7D0] bg-[#F9F9F7] px-6 py-4 shadow-md md:hidden"
         >
           <div className="flex flex-col items-end gap-3 font-display text-base font-semibold text-[#1C1E1D]">
-            <button
-              type="button"
-              onClick={() => {
-                setMobileOpen(false);
-                onScrollToVisor();
-              }}
-              className="cursor-pointer py-1 hover:text-[#647759]"
-            >
-              Visor de cuencas
-            </button>
             <a
               href="/manifiesto.html"
               onClick={() => setMobileOpen(false)}
@@ -114,16 +90,6 @@ export function TopBar({ onOpenModal, onScrollToVisor }: TopBarProps) {
             >
               Quiénes somos
             </a>
-            <button
-              type="button"
-              onClick={() => {
-                setMobileOpen(false);
-                onOpenModal('metodologia');
-              }}
-              className="cursor-pointer py-1 text-[#3A3F3D] hover:text-[#647759]"
-            >
-              Metodología
-            </button>
           </div>
         </nav>
       )}

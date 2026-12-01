@@ -3,6 +3,7 @@ import type {
   StreamCollection,
   SubzoneCollection,
 } from '../types/watershed';
+import { fixMojibake } from '../utils/geo';
 
 export const BASE_R2 = 'https://pub-1abdd15afd85479caca305b2856ba585.r2.dev';
 
@@ -17,6 +18,15 @@ const URLS_RIOS = [
 ];
 
 const quebradasCache = new Map<string, StreamCollection | null>();
+
+function sanitizeProperties<T extends Record<string, unknown>>(props: T | undefined): T {
+  if (!props || typeof props !== 'object') return {} as T;
+  const out: Record<string, unknown> = {};
+  for (const [key, val] of Object.entries(props)) {
+    out[key] = typeof val === 'string' ? fixMojibake(val) : val;
+  }
+  return out as T;
+}
 
 async function fetchFirstAvailable<T>(urls: string[]): Promise<T> {
   let lastError: unknown;
@@ -38,7 +48,7 @@ export async function loadInitialCartography(): Promise<{
   mainRivers: StreamCollection | null;
   descriptions: Record<string, string>;
 }> {
-  const [rawSubzones, rawRivers, descriptions] = await Promise.all([
+  const [rawSubzones, rawRivers, rawDescriptions] = await Promise.all([
     fetchFirstAvailable<SubzoneCollection>(URLS_CUENCAS),
     fetchFirstAvailable<StreamCollection>(URLS_RIOS).catch(() => null),
     fetch(`${BASE_R2}/descripciones-cuencas.json`)
@@ -46,7 +56,6 @@ export async function loadInitialCartography(): Promise<{
       .catch(() => ({} as Record<string, string>)),
   ]);
 
-  // Filter out invalid/null geometries and assign stable numeric ids for MapLibre feature-state
   const cleanSubzones: SubzoneCollection = {
     type: 'FeatureCollection',
     features: (rawSubzones.features ?? [])
@@ -54,6 +63,7 @@ export async function loadInitialCartography(): Promise<{
       .map((f, idx) => ({
         ...f,
         id: idx + 1,
+        properties: sanitizeProperties(f.properties),
       })),
   };
 
@@ -65,14 +75,20 @@ export async function loadInitialCartography(): Promise<{
           .map((f, idx) => ({
             ...f,
             id: idx + 1,
+            properties: sanitizeProperties(f.properties),
           })),
       }
     : null;
 
+  const cleanDescriptions: Record<string, string> = {};
+  for (const [k, v] of Object.entries(rawDescriptions ?? {})) {
+    cleanDescriptions[k] = typeof v === 'string' ? fixMojibake(v) : String(v ?? '');
+  }
+
   return {
     subzones: cleanSubzones,
     mainRivers: cleanRivers,
-    descriptions: descriptions ?? {},
+    descriptions: cleanDescriptions,
   };
 }
 
@@ -93,7 +109,12 @@ export async function fetchQuebradasForSubzone(codSzh: string): Promise<StreamCo
     const raw = (await res.json()) as StreamCollection;
     const clean: StreamCollection = {
       type: 'FeatureCollection',
-      features: (raw.features ?? []).filter((f) => Boolean(f?.geometry)),
+      features: (raw.features ?? [])
+        .filter((f) => Boolean(f?.geometry))
+        .map((f) => ({
+          ...f,
+          properties: sanitizeProperties(f.properties),
+        })),
     };
     quebradasCache.set(code, clean);
     return clean;

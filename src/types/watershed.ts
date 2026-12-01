@@ -100,6 +100,7 @@ export interface SelectedWatershedState {
   nomSzh: string;
   codZh: string;
   nomZh: string;
+  codAh: string;
   nomAh: string;
   areaKm2: number;
   elevationMeters: number | null;

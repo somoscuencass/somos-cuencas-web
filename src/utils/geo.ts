@@ -25,8 +25,38 @@ export const MACRO_BASIN_COLORS: Record<string, string> = {
   Pacífico: '#3D6B82',
 };
 
+export function fixMojibake(input: string): string {
+  if (!input) return input;
+  if (!/[ÃÂâ]/.test(input)) return input;
+  try {
+    const bytes = new Uint8Array(input.length);
+    for (let i = 0; i < input.length; i++) {
+      const code = input.charCodeAt(i);
+      if (code > 255) return input;
+      bytes[i] = code;
+    }
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    return input
+      .replace(/Ã¡/g, 'á')
+      .replace(/Ã©/g, 'é')
+      .replace(/Ã­/g, 'í')
+      .replace(/Ã³/g, 'ó')
+      .replace(/Ãº/g, 'ú')
+      .replace(/Ã±/g, 'ñ')
+      .replace(/Ã‘/g, 'Ñ')
+      .replace(/Ã/g, 'Á')
+      .replace(/Ã‰/g, 'É')
+      .replace(/Ã/g, 'Í')
+      .replace(/Ã“/g, 'Ó')
+      .replace(/Ãš/g, 'Ú')
+      .replace(/Ã¼/g, 'ü')
+      .replace(/Ãœ/g, 'Ü');
+  }
+}
+
 export function normalizeText(txt: unknown): string {
-  return String(txt ?? '')
+  return fixMojibake(String(txt ?? ''))
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -37,7 +67,7 @@ export function getProp(props: Record<string, unknown> | undefined, key: string)
   if (!props) return 'Sin dato';
   const val = props[key] ?? props[key.toUpperCase()] ?? props[key.toLowerCase()];
   if (val === undefined || val === null) return 'Sin dato';
-  const clean = String(val).trim();
+  const clean = fixMojibake(String(val)).trim();
   return clean !== '' ? clean : 'Sin dato';
 }
 
@@ -58,7 +88,7 @@ export function getStreamName(props: Record<string, unknown> | undefined): strin
   for (const key of candidates) {
     const val = props[key];
     if (val !== undefined && val !== null) {
-      const clean = String(val).trim();
+      const clean = fixMojibake(String(val)).trim();
       if (clean && clean.toLowerCase() !== 'null' && clean.toLowerCase() !== 'sin dato') {
         return clean;
       }
@@ -69,7 +99,7 @@ export function getStreamName(props: Record<string, unknown> | undefined): strin
     if (upper.includes('NOM') || upper.includes('NAME')) {
       const val = props[key];
       if (typeof val === 'string') {
-        const clean = val.trim();
+        const clean = fixMojibake(val).trim();
         if (clean && clean.toLowerCase() !== 'null' && clean.toLowerCase() !== 'sin dato' && !/^\d+$/.test(clean)) {
           return clean;
         }
@@ -101,9 +131,22 @@ export function formatCoords(point: Position): string {
 }
 
 export function getDisplayAhName(nomAh: string): string {
-  if (normalizeText(nomAh) === 'pacifico') return 'Pacífico';
-  if (normalizeText(nomAh) === 'magdalena cauca') return 'Magdalena–Cauca';
-  return nomAh;
+  const norm = normalizeText(nomAh);
+  if (norm === 'pacifico') return 'Pacífico';
+  if (norm === 'magdalena cauca' || norm === 'magdalena-cauca') return 'Magdalena–Cauca';
+  return fixMojibake(nomAh);
+}
+
+export function getMacroBasinCode(nomAh: string, rawCodAh?: string): string {
+  const cleaned = (rawCodAh ?? '').replace(/\.0$/, '').trim();
+  if (/^[1-5]$/.test(cleaned)) return cleaned;
+  const norm = normalizeText(nomAh);
+  if (norm === 'caribe') return '1';
+  if (norm === 'magdalena cauca' || norm === 'magdalena-cauca') return '2';
+  if (norm === 'orinoco') return '3';
+  if (norm === 'amazonas') return '4';
+  if (norm === 'pacifico') return '5';
+  return cleaned || '—';
 }
 
 export function pointInRing(lng: number, lat: number, ring: Position[]): boolean {

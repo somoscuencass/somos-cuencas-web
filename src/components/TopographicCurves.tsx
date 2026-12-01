@@ -1,11 +1,15 @@
+import { useState } from 'react';
+
 interface TopographicCurvesProps {
   position: 'top-right' | 'bottom-left';
 }
 
-const USER_CURVES_URL = '/assets/aistudio/curvas-nivel_9d77c81f.svg';
+const CURVES_PRIMARY = '/curvas-nivel.svg';
+const CURVES_FALLBACK = '/assets/aistudio/curvas-nivel_9d77c81f.svg';
 
 export function TopographicCurves({ position }: TopographicCurvesProps) {
   const isTopRight = position === 'top-right';
+  const [src, setSrc] = useState(CURVES_PRIMARY);
 
   return (
     <div
@@ -25,10 +29,13 @@ export function TopographicCurves({ position }: TopographicCurvesProps) {
       }}
     >
       <img
-        src={USER_CURVES_URL}
+        src={src}
+        onError={() => {
+          if (src !== CURVES_FALLBACK) setSrc(CURVES_FALLBACK);
+        }}
         alt=""
         referrerPolicy="no-referrer"
-        className="block h-full w-full object-cover opacity-50"
+        className="block h-full w-full object-cover opacity-55"
       />
     </div>
   );

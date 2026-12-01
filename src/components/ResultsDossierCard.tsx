@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  ArrowDown,
   ArrowRight,
   Check,
   ChevronDown,
@@ -32,8 +33,25 @@ interface ResultsDossierCardProps {
   onToggleZhContext: () => void;
   onZoomToBasin: () => void;
   onZoomToStreams: () => void;
+  onFocusPoint: () => void;
+  onFocusZona: () => void;
+  onFocusMacrocuenca: () => void;
+  onExploreMacroPedagogy: () => void;
   onSelectStream: (stream: NearbyStream) => void;
   onClearSelection: () => void;
+}
+
+interface FlowStep {
+  id: string;
+  label: string;
+  role: 'punto' | 'cauce' | 'subzona' | 'zona' | 'macrocuenca';
+  onClick: () => void;
+}
+
+function stripHydroPrefix(name: string): string {
+  return normalizeText(name)
+    .replace(/^(rio|quebrada|cano|arroyo|cuenca|subzona|vertiente|macrocuenca)\s+/i, '')
+    .trim();
 }
 
 export function ResultsDossierCard({
@@ -45,6 +63,10 @@ export function ResultsDossierCard({
   onToggleZhContext,
   onZoomToBasin,
   onZoomToStreams,
+  onFocusPoint,
+  onFocusZona,
+  onFocusMacrocuenca,
+  onExploreMacroPedagogy,
   onSelectStream,
   onClearSelection,
 }: ResultsDossierCardProps) {
@@ -66,7 +88,6 @@ export function ResultsDossierCard({
     }
   };
 
-  // Compact floating card when the map is in Fullscreen mode (fixes original hidden-card bug!)
   if (isFullscreen) {
     return (
       <aside
@@ -76,7 +97,7 @@ export function ResultsDossierCard({
         <div className="flex items-center justify-between gap-2 px-4 py-3">
           <div className="min-w-0">
             <p className="font-mono-tabular text-[11px] text-[#9E6630]">
-              Cuenca · SZH {selection.codSzh}
+              Subzona Hidrográfica · Cód. {selection.codSzh}
             </p>
             <h3 className="truncate font-display text-base font-bold text-[#1C1E1D]">
               {selection.nomSzh}
@@ -123,7 +144,7 @@ export function ResultsDossierCard({
                 className="flex w-full cursor-pointer items-center justify-between rounded-lg border border-[#D4E2E8] bg-[#EDF5F8] px-3 py-2 text-left transition-colors hover:bg-[#E1EFF4]"
               >
                 <span className="truncate font-semibold text-[#15546D]">{nearest.nombre}</span>
-                <span className="ml-2 shrink-0 font-mono-tabular text-[11px] text-[#216C8A]">
+                <span className="ml-2 shrink-0 font-mono-tabular text-[11px] text-[#1B5872]">
                   {formatDistance(nearest.distanciaMetros)}
                 </span>
               </button>
@@ -151,7 +172,6 @@ export function ResultsDossierCard({
     );
   }
 
-  // Editorial narrative
   const customDesc = descriptions[selection.codSzh];
   const totalNamed = selection.analysis.totalNombradosSubzona;
   const countPhrase =
@@ -164,29 +184,79 @@ export function ResultsDossierCard({
   const narrative =
     customDesc ??
     (selection.nomZh !== 'Sin dato' && selection.nomAh !== 'Sin dato' && !sameZhAh
-      ? `Territorio hídrico ${countPhrase} y desciende hacia el sistema de ${selection.nomZh} y la gran vertiente ${ahDisplay}, conectando comunidades aguas arriba y aguas abajo.`
-      : `Territorio hídrico ${countPhrase} y alimenta la gran vertiente ${ahDisplay}, uniendo territorios aguas arriba y aguas abajo.`);
+      ? `Territorio hídrico ${countPhrase} y desciende hacia el sistema de ${selection.nomZh} y la macrocuenca ${ahDisplay}, conectando comunidades aguas arriba y aguas abajo.`
+      : `Territorio hídrico ${countPhrase} y alimenta la macrocuenca ${ahDisplay}, uniendo territorios aguas arriba y aguas abajo.`);
 
   const waStreamPart = nearest
     ? ` Mi cauce más cercano es *${nearest.nombre}* (${formatDistance(nearest.distanciaMetros)}).`
     : '';
-  const waText = `Estoy en la cuenca del *${selection.nomSzh}* (vertiente ${ahDisplay}).${waStreamPart} Descubre tu cuenca y quiénes se conectan con tu agua en Somos Cuencas: ${shareUrl}`;
+  const waText = `Estoy en la cuenca del *${selection.nomSzh}* (macrocuenca ${ahDisplay}).${waStreamPart} Descubre tu cuenca y quiénes se conectan con tu agua en Somos Cuencas: ${shareUrl}`;
   const waHref = `https://wa.me/?text=${encodeURIComponent(waText)}`;
   const healthHref =
     selection.codSzh && selection.codSzh !== 'Sin dato'
       ? `visualizador.html?cuenca=${encodeURIComponent(selection.codSzh)}`
       : 'visualizador.html';
 
-  const chainSteps = [
-    selection.placeLabel || 'Punto consultado',
-    ...(nearest ? [nearest.nombre] : []),
-    selection.nomSzh,
-    ...(selection.nomZh !== 'Sin dato' &&
-    normalizeText(selection.nomZh) !== normalizeText(selection.nomSzh)
-      ? [selection.nomZh]
+  // Build deduplicated & clickable hydrological flow steps
+  const rawFlowSteps: FlowStep[] = [
+    {
+      id: 'punto',
+      label: selection.placeLabel || 'Punto consultado',
+      role: 'punto',
+      onClick: onFocusPoint,
+    },
+    ...(nearest
+      ? [
+          {
+            id: `cauce-${nearest.id}`,
+            label: nearest.nombre,
+            role: 'cauce' as const,
+            onClick: () => onSelectStream(nearest),
+          },
+        ]
       : []),
-    `Vertiente ${ahDisplay}`,
+    {
+      id: `szh-${selection.codSzh}`,
+      label: selection.nomSzh,
+      role: 'subzona',
+      onClick: onZoomToBasin,
+    },
+    ...(selection.nomZh !== 'Sin dato'
+      ? [
+          {
+            id: `zh-${selection.codZh}`,
+            label: selection.nomZh,
+            role: 'zona' as const,
+            onClick: onFocusZona,
+          },
+        ]
+      : []),
+    {
+      id: `ah-${selection.codAh}`,
+      label: `Macrocuenca ${ahDisplay}`,
+      role: 'macrocuenca',
+      onClick: onFocusMacrocuenca,
+    },
   ];
+
+  // Remove consecutive duplicate river/basin names (e.g., Río Mocoa -> Río Mocoa)
+  const chainSteps: FlowStep[] = [];
+  for (const step of rawFlowSteps) {
+    const prev = chainSteps[chainSteps.length - 1];
+    if (prev) {
+      const prevNorm = normalizeText(prev.label);
+      const currNorm = normalizeText(step.label);
+      const prevCore = stripHydroPrefix(prev.label);
+      const currCore = stripHydroPrefix(step.label);
+      if (
+        prevNorm === currNorm ||
+        (prev.role !== 'punto' && prevCore.length >= 4 && prevCore === currCore)
+      ) {
+        continue;
+      }
+    }
+    chainSteps.push(step);
+  }
 
   return (
     <article
@@ -198,10 +268,10 @@ export function ResultsDossierCard({
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-2 text-xs font-mono-tabular text-[#5E6560]">
             <span className="font-semibold text-[#9E6630]">
-              {selection.origin === 'gps' ? 'Estás en la cuenca del' : 'Cuenca hidrográfica'}
+              {selection.origin === 'gps' ? 'Estás en la subzona hidrográfica' : 'Subzona Hidrográfica'}
             </span>
             <span aria-hidden="true">·</span>
-            <span>Subzona {selection.codSzh}</span>
+            <span>Código {selection.codSzh}</span>
             <span aria-hidden="true">·</span>
             <span>{formatCoords(selection.point)}</span>
           </div>
@@ -243,9 +313,8 @@ export function ResultsDossierCard({
         </div>
       </div>
 
-      {/* Main 2-column horizontal layout matching indexV2 editorial rhythm */}
+      {/* Main 2-column horizontal layout */}
       <div className="mt-5 grid grid-cols-1 gap-7 lg:grid-cols-[1.45fr_0.9fr] lg:items-start">
-        {/* Left: Metrics, Narrative, Hydrological Flow Chain & Interactive Nearby Streams */}
         <div className="space-y-5">
           {/* Tabular metrics row */}
           <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4 border-b border-[#E4E7DF] pb-4">
@@ -273,10 +342,18 @@ export function ResultsDossierCard({
               </dd>
             </div>
             <div>
-              <dt className="text-[11px] text-[#646B66]">Gran vertiente</dt>
+              <dt className="text-[11px] text-[#646B66]">Área Hidrográfica</dt>
               <dd className="mt-0.5 font-display text-base font-semibold text-[#1C1E1D]">
                 {ahDisplay}
               </dd>
+              <button
+                type="button"
+                onClick={onExploreMacroPedagogy}
+                className="mt-0.5 inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-[#4F6045] underline underline-offset-2 hover:text-[#1C1E1D]"
+              >
+                <span>Conocer macrocuenca</span>
+                <ArrowDown className="h-3 w-3 shrink-0" aria-hidden="true" />
+              </button>
             </div>
           </dl>
 
@@ -298,23 +375,31 @@ export function ResultsDossierCard({
             )}
           </p>
 
-          {/* Hydrological flow chain ("De aquí hasta el mar") */}
+          {/* Clickable Hydrological flow chain */}
           <div>
-            <p className="text-xs font-semibold text-[#1C1E1D]">Recorrido del agua</p>
-            <div className="mt-1.5 flex flex-wrap items-center gap-y-1 text-xs text-[#3A3F3D]">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <p className="text-xs font-semibold text-[#1C1E1D]">Recorrido del agua</p>
+              <span className="text-[11px] text-[#646B66]">
+                Haz clic en cada tramo para ubicarlo en el mapa
+              </span>
+            </div>
+            <div className="mt-1.5 flex flex-wrap items-center gap-y-1.5 text-xs text-[#3A3F3D]">
               {chainSteps.map((step, idx) => (
-                <span key={`${step}-${idx}`} className="inline-flex items-center">
-                  <span
-                    className={
-                      idx === 0
-                        ? 'font-medium text-[#9E6630]'
-                        : idx === chainSteps.length - 1
-                          ? 'font-semibold text-[#246E8C]'
-                          : 'font-medium text-[#1C1E1D]'
-                    }
+                <span key={`${step.id}-${idx}`} className="inline-flex items-center">
+                  <button
+                    type="button"
+                    onClick={step.onClick}
+                    title={`Ubicar "${step.label}" en el mapa`}
+                    className={`cursor-pointer underline decoration-dotted underline-offset-4 transition-colors hover:decoration-solid ${
+                      step.role === 'punto'
+                        ? 'font-medium text-[#9E6630] decoration-[#9E6630]/60 hover:text-[#6E451B]'
+                        : step.role === 'macrocuenca'
+                          ? 'font-semibold text-[#1B5872] decoration-[#1B5872]/60 hover:text-[#0E3F54]'
+                          : 'font-medium text-[#1C1E1D] decoration-[#647759]/70 hover:text-[#4F6045]'
+                    }`}
                   >
-                    {step}
-                  </span>
+                    {step.label}
+                  </button>
                   {idx < chainSteps.length - 1 && (
                     <span className="mx-2 text-[#9AA098]" aria-hidden="true">
                       →
@@ -359,7 +444,7 @@ export function ResultsDossierCard({
                           {i === 0 ? ' · Más cercano' : ''}
                         </div>
                       </div>
-                      <span className="shrink-0 font-mono-tabular text-xs font-semibold text-[#1F6A87]">
+                      <span className="shrink-0 font-mono-tabular text-xs font-semibold text-[#1B5872]">
                         {formatDistance(stream.distanciaMetros)}
                       </span>
                     </button>
@@ -370,7 +455,7 @@ export function ResultsDossierCard({
           )}
         </div>
 
-        {/* Right: Community Sharing & Health Link (mirrors indexV2 right-hand actions) */}
+        {/* Right: Community Sharing & Actions */}
         <div className="flex flex-col gap-3 rounded-xl border border-[#E2E5DD] bg-white p-5">
           <p className="font-display text-sm font-semibold text-[#1C1E1D]">
             Comparte y profundiza
@@ -411,7 +496,7 @@ export function ResultsDossierCard({
 
             <button
               type="button"
-              onClick={() => downloadWatershedCard(selection)}
+              onClick={() => downloadWatershedCard(selection, customDesc)}
               className="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#D4D7D0] bg-[#F9F9F7] px-3 font-display text-xs font-semibold text-[#1C1E1D] transition-colors hover:border-[#246E8C] whitespace-nowrap"
             >
               <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -423,7 +508,6 @@ export function ResultsDossierCard({
             <a
               href={healthHref}
               onClick={(e) => {
-                // Keep preview graceful inside SPA if visualizador.html isn't hosted locally yet
                 if (window.location.hostname.includes('run.app') || window.location.hostname === 'localhost') {
                   e.preventDefault();
                   onToggleZhContext();

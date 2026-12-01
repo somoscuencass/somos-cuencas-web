@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDown,
+  BookOpen,
   Compass,
   Globe,
   Layers,
@@ -29,6 +30,7 @@ import {
   getCollectionBounds,
   getFeatureInteriorPoint,
   getGeometryBounds,
+  getMacroBasinCode,
   getProp,
   getSubzoneAreaKm2,
   readUrlState,
@@ -44,6 +46,7 @@ import { SearchBar } from './components/SearchBar';
 import { MacroBasinsBar } from './components/MacroBasinsBar';
 import { WatershedMap, type MapCameraCommand } from './components/WatershedMap';
 import { ResultsDossierCard } from './components/ResultsDossierCard';
+import { MacroBasinPedagogyCard } from './components/MacroBasinPedagogyCard';
 import { EditorialModals, type EditorialDialogType } from './components/EditorialModals';
 import { SiteFooter } from './components/SiteFooter';
 
@@ -62,8 +65,7 @@ const QUICK_EXAMPLES: QuickExample[] = [
   { name: 'Mompox · Magdalena', region: 'Bolívar', point: [-74.4264, 9.2414] },
 ];
 
-const HERO_PRIMARY = '/assets/aistudio/hero-rio_66fbd1cf.jpg';
-const HERO_FALLBACK = '/hero-rio.jpg';
+const HERO_IMAGE = '/hero-rio.jpg';
 
 export default function App() {
   const [subzones, setSubzones] = useState<SubzoneCollection | null>(null);
@@ -77,6 +79,7 @@ export default function App() {
   const [showVertientes, setShowVertientes] = useState(false);
   const [activeMacroAh, setActiveMacroAh] = useState<string | null>(null);
   const [showZhContext, setShowZhContext] = useState(false);
+  const [pedagogyExpanded, setPedagogyExpanded] = useState(false);
   const [showRelief, setShowRelief] = useState(true);
   const [is3D, setIs3D] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -84,11 +87,11 @@ export default function App() {
   const [locating, setLocating] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [cameraCommand, setCameraCommand] = useState<MapCameraCommand | null>(null);
-  const [heroSrc, setHeroSrc] = useState(HERO_PRIMARY);
   const [heroImgFailed, setHeroImgFailed] = useState(false);
 
   const visorSectionRef = useRef<HTMLElement>(null);
   const resultsAnchorRef = useRef<HTMLDivElement>(null);
+  const pedagogyAnchorRef = useRef<HTMLDivElement>(null);
   const cmdCounterRef = useRef(0);
   const requestSeqRef = useRef(0);
   const initialDeepLinkHandledRef = useRef(false);
@@ -138,6 +141,7 @@ export default function App() {
       const codZh = getProp(props, 'cod_zh').replace(/\.0$/, '');
       const nomZh = getProp(props, 'nom_zh');
       const nomAh = getProp(props, 'nom_ah');
+      const codAh = getMacroBasinCode(nomAh, getProp(props, 'cod_ah'));
       const areaKm2 = getSubzoneAreaKm2(found);
 
       const newUrl = updateUrlState(point, codSzh);
@@ -155,6 +159,7 @@ export default function App() {
         nomSzh,
         codZh,
         nomZh,
+        codAh,
         nomAh,
         areaKm2,
         elevationMeters: null,
@@ -373,27 +378,76 @@ export default function App() {
 
   const handleZoomToBasin = useCallback(() => {
     if (!selection) return;
+    setActiveMacroAh(null);
+    scrollToVisor();
     const bounds = getGeometryBounds(selection.subzone.geometry);
     if (bounds) {
       issueCamera({ type: 'fit-bounds', bounds });
     }
-  }, [selection, issueCamera]);
+  }, [selection, issueCamera, scrollToVisor]);
 
   const handleZoomToStreams = useCallback(() => {
     if (!selection) return;
+    setActiveMacroAh(null);
+    scrollToVisor();
     issueCamera({ type: 'fly-point', point: selection.point, zoom: 13.0 });
-  }, [selection, issueCamera]);
+  }, [selection, issueCamera, scrollToVisor]);
+
+  const handleFocusPoint = useCallback(() => {
+    if (!selection) return;
+    setActiveMacroAh(null);
+    scrollToVisor();
+    issueCamera({ type: 'fly-point', point: selection.point, zoom: 13.5 });
+  }, [selection, issueCamera, scrollToVisor]);
+
+  const handleFocusZona = useCallback(() => {
+    if (!selection || !subzones) return;
+    setActiveMacroAh(null);
+    setShowZhContext(true);
+    scrollToVisor();
+    const zhFeatures = subzones.features.filter(
+      (f) => getProp(f.properties, 'nom_zh') === selection.nomZh,
+    );
+    const zhBounds = getCollectionBounds(zhFeatures);
+    if (zhBounds) {
+      issueCamera({ type: 'fit-bounds', bounds: zhBounds });
+    }
+  }, [selection, subzones, issueCamera, scrollToVisor]);
+
+  const handleFocusMacrocuenca = useCallback(() => {
+    if (!selection) return;
+    setActiveMacroAh(selection.nomAh);
+    scrollToVisor();
+    const match = macroSummaries.find((m) => m.nomAh === selection.nomAh);
+    if (match) {
+      issueCamera({ type: 'fit-bounds', bounds: match.bounds });
+    }
+  }, [selection, macroSummaries, issueCamera, scrollToVisor]);
+
+  const handleExploreMacroPedagogy = useCallback(() => {
+    setPedagogyExpanded(true);
+    window.setTimeout(() => {
+      pedagogyAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  }, []);
 
   const handleSelectStream = useCallback(
     (stream: NearbyStream) => {
+      setActiveMacroAh(null);
       setSelection((prev) => (prev ? { ...prev, highlightedStreamId: stream.id } : prev));
+      scrollToVisor();
+      const streamBounds = getGeometryBounds(stream.feature.geometry);
+      if (streamBounds) {
+        issueCamera({ type: 'fit-bounds', bounds: streamBounds });
+        return;
+      }
       const midPoint: Position = [
         (selection ? selection.point[0] + stream.puntoCercano[0] : stream.puntoCercano[0] * 2) / 2,
         (selection ? selection.point[1] + stream.puntoCercano[1] : stream.puntoCercano[1] * 2) / 2,
       ];
       issueCamera({ type: 'fly-point', point: midPoint, zoom: 13.2 });
     },
-    [selection, issueCamera],
+    [selection, issueCamera, scrollToVisor],
   );
 
   return (
@@ -411,15 +465,9 @@ export default function App() {
       >
         {!heroImgFailed ? (
           <img
-            src={heroSrc}
+            src={HERO_IMAGE}
             alt="Río Mocoa descendiendo entre bosques andino-amazónicos en Putumayo, Colombia"
-            onError={() => {
-              if (heroSrc !== HERO_FALLBACK) {
-                setHeroSrc(HERO_FALLBACK);
-              } else {
-                setHeroImgFailed(true);
-              }
-            }}
+            onError={() => setHeroImgFailed(true)}
             className="absolute inset-0 h-full w-full object-cover object-center"
           />
         ) : (
@@ -475,10 +523,10 @@ export default function App() {
 
           <div className="relative z-10 mx-auto max-w-[1180px] px-6 sm:px-10 lg:px-16">
             <header className="mb-8 max-w-3xl">
-              <p className="font-mono-tabular text-xs font-medium text-[#647759]">
-                Cartografía abierta · Zonificación hidrográfica de Colombia
-              </p>
-              <h2 className="mt-2 font-display text-3xl font-bold leading-tight tracking-[-0.02em] text-[#1C1E1D] sm:text-5xl">
+              <span className="inline-flex items-center rounded-full bg-[#647759] px-3.5 py-1 font-display text-xs font-semibold tracking-wide text-white">
+                Cartografía abierta
+              </span>
+              <h2 className="mt-3 font-display text-3xl font-bold leading-tight tracking-[-0.02em] text-[#1C1E1D] sm:text-5xl">
                 Ubica tu cuenca
               </h2>
               <p className="mt-3.5 max-w-[66ch] text-base leading-relaxed text-[#3A3F3D] sm:text-[17px]">
@@ -486,6 +534,16 @@ export default function App() {
                 que pasa por tu casa y por tu cuerpo. Entrega a los de abajo el agua que quieres
                 recibir de los de arriba.
               </p>
+              <div className="mt-3.5">
+                <button
+                  type="button"
+                  onClick={() => setActiveModal('metodologia')}
+                  className="inline-flex cursor-pointer items-center gap-1.5 border-b border-[#647759]/60 pb-0.5 font-display text-xs font-semibold text-[#4F6045] transition-colors hover:border-[#1C1E1D] hover:text-[#1C1E1D]"
+                >
+                  <BookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>Metodología del visor</span>
+                </button>
+              </div>
             </header>
 
             {loadError && (
@@ -620,13 +678,17 @@ export default function App() {
                     type="button"
                     onClick={() => setIsFullscreen((v) => !v)}
                     aria-expanded={isFullscreen}
-                    title={isFullscreen ? 'Salir de pantalla completa (Esc)' : 'Ampliar mapa a pantalla completa'}
-                    className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-[#D4D7D0] bg-white px-3 font-display text-xs font-semibold text-[#1C1E1D] transition-colors hover:border-[#647759] hover:text-[#4F6045] whitespace-nowrap"
+                    title={isFullscreen ? 'Contraer mapa y volver a la vista normal (Esc)' : 'Ampliar mapa a pantalla completa'}
+                    className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-3 font-display text-xs font-semibold transition-colors whitespace-nowrap ${
+                      isFullscreen
+                        ? 'border-[#1C1E1D] bg-[#1C1E1D] text-white hover:bg-[#4F6045] hover:border-[#4F6045]'
+                        : 'border-[#D4D7D0] bg-white text-[#1C1E1D] hover:border-[#647759] hover:text-[#4F6045]'
+                    }`}
                   >
                     {isFullscreen ? (
                       <>
                         <Minimize2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        <span>Reducir</span>
+                        <span>Contraer mapa</span>
                       </>
                     ) : (
                       <>
@@ -682,11 +744,11 @@ export default function App() {
               >
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
                   <span className="inline-flex items-center gap-2">
-                    <span className="h-[3px] w-4 rounded-full bg-[#216C8A]" aria-hidden="true" />
+                    <span className="h-[4px] w-5 rounded-full bg-[#1B5872]" aria-hidden="true" />
                     Ríos principales
                   </span>
                   <span className="inline-flex items-center gap-2">
-                    <span className="h-[1.6px] w-4 bg-[#2F82A3]" aria-hidden="true" />
+                    <span className="h-[1.5px] w-5 bg-[#5596A0]" aria-hidden="true" />
                     Quebradas locales
                   </span>
                   <span className="inline-flex items-center gap-2">
@@ -746,11 +808,35 @@ export default function App() {
                   onToggleZhContext={handleToggleZhContext}
                   onZoomToBasin={handleZoomToBasin}
                   onZoomToStreams={handleZoomToStreams}
+                  onFocusPoint={handleFocusPoint}
+                  onFocusZona={handleFocusZona}
+                  onFocusMacrocuenca={handleFocusMacrocuenca}
+                  onExploreMacroPedagogy={handleExploreMacroPedagogy}
                   onSelectStream={handleSelectStream}
                   onClearSelection={handleResetColombia}
                 />
               )}
             </div>
+
+            {!isFullscreen && (selection || activeMacroAh) && (
+              <div ref={pedagogyAnchorRef}>
+                <MacroBasinPedagogyCard
+                  nomAh={selection ? selection.nomAh : (activeMacroAh as string)}
+                  expanded={pedagogyExpanded}
+                  onToggleExpanded={() => setPedagogyExpanded((v) => !v)}
+                  onLocateMacroBasin={() => {
+                    const targetAh = selection ? selection.nomAh : activeMacroAh;
+                    if (!targetAh) return;
+                    setActiveMacroAh(targetAh);
+                    scrollToVisor();
+                    const match = macroSummaries.find((m) => m.nomAh === targetAh);
+                    if (match) {
+                      issueCamera({ type: 'fit-bounds', bounds: match.bounds });
+                    }
+                  }}
+                />
+              </div>
+            )}
           </div>
         </section>
       </main>

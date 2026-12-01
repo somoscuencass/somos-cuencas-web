@@ -281,15 +281,15 @@ export function WatershedMap({
         beforeLabels,
       );
 
-      // Main rivers (Polygon waterbodies from IDEAM/R2)
+      // Main rivers (Polygon & Line waterbodies from IDEAM/R2 — deeper blue & thicker stroke)
       map.addLayer(
         {
           id: 'main-rivers-fill',
           type: 'fill',
           source: 'main-rivers',
           paint: {
-            'fill-color': '#216C8A',
-            'fill-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0.55, 8, 0.78, 12, 0.88],
+            'fill-color': '#1B5872',
+            'fill-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0.72, 8, 0.88, 12, 0.94],
           },
         },
         beforeLabels,
@@ -300,10 +300,14 @@ export function WatershedMap({
           id: 'main-rivers-outline',
           type: 'line',
           source: 'main-rivers',
+          layout: {
+            'line-cap': 'round',
+            'line-join': 'round',
+          },
           paint: {
-            'line-color': '#1D627E',
-            'line-width': ['interpolate', ['linear'], ['zoom'], 4.5, 0.5, 8, 0.85, 13, 1.1],
-            'line-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0.48, 8, 0.65, 13, 0.75],
+            'line-color': '#1B5872',
+            'line-width': ['interpolate', ['linear'], ['zoom'], 4.5, 1.25, 8, 2.1, 13, 3.0],
+            'line-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0.78, 8, 0.88, 13, 0.94],
           },
         },
         beforeLabels,
@@ -394,7 +398,7 @@ export function WatershedMap({
         beforeLabels,
       );
 
-      // Local quebradas (LineStrings) for the active watershed
+      // Local quebradas (LineStrings) — finer aquamarine stroke distinct from main rivers
       map.addLayer(
         {
           id: 'quebradas-line',
@@ -405,9 +409,9 @@ export function WatershedMap({
             'line-join': 'round',
           },
           paint: {
-            'line-color': '#2F82A3',
-            'line-width': ['interpolate', ['linear'], ['zoom'], 7.5, 0.9, 10.5, 1.5, 14, 2.3],
-            'line-opacity': ['interpolate', ['linear'], ['zoom'], 7, 0.55, 10, 0.85, 14, 0.94],
+            'line-color': '#5596A0',
+            'line-width': ['interpolate', ['linear'], ['zoom'], 7.5, 0.75, 10.5, 1.15, 14, 1.65],
+            'line-opacity': ['interpolate', ['linear'], ['zoom'], 7, 0.65, 10, 0.88, 14, 0.95],
           },
         },
         beforeLabels,
@@ -672,8 +676,12 @@ export function WatershedMap({
       return;
     }
 
-    // 1. Inverse spotlight mask + selected polygon
-    maskSrc?.setData(buildInverseSpotlightMask(selection.subzone) as unknown as GeoJSONData);
+    // 1. Inverse spotlight mask + selected polygon (lift mask when viewing full macrobasin)
+    if (activeMacroAh) {
+      maskSrc?.setData(EMPTY_FC);
+    } else {
+      maskSrc?.setData(buildInverseSpotlightMask(selection.subzone) as unknown as GeoJSONData);
+    }
     selectedSrc?.setData({
       type: 'FeatureCollection',
       features: [selection.subzone],
@@ -833,6 +841,19 @@ export function WatershedMap({
     <div className="relative h-full w-full overflow-hidden bg-[#DCE8EC]">
       <div ref={containerRef} className="h-full w-full" aria-label="Mapa interactivo de cuencas hidrográficas de Colombia" />
 
+      {/* Floating high-visibility exit fullscreen button inside the map canvas */}
+      {isFullscreen && (
+        <button
+          type="button"
+          onClick={onToggleFullscreen}
+          aria-label="Contraer mapa y volver a la vista normal"
+          className="absolute left-1/2 top-3.5 z-30 inline-flex -translate-x-1/2 cursor-pointer items-center gap-2 rounded-full border border-[#1C1E1D] bg-[#1C1E1D]/92 px-4 py-2 font-display text-xs font-semibold text-white shadow-lg backdrop-blur-sm transition-colors hover:bg-[#4F6045] hover:border-[#4F6045] whitespace-nowrap"
+        >
+          <Minimize2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>Contraer mapa</span>
+        </button>
+      )}
+
       {/* Floating top-left Search Bar (standalone mode) & live loading indicator */}
       <div className="pointer-events-none absolute left-3 right-14 top-3 z-20 flex flex-col items-start gap-2 sm:left-4 sm:right-auto sm:top-4 sm:w-[370px]">
         {!hideFloatingChrome && (
@@ -969,11 +990,11 @@ export function WatershedMap({
             className="pointer-events-auto hidden md:flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-[#DCDFD8] bg-[#F8F9F6]/92 px-3.5 py-2 text-[11px] font-medium text-[#4A504D] shadow-sm backdrop-blur-sm"
           >
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-[3px] w-4 rounded-full bg-[#216C8A]" aria-hidden="true" />
+              <span className="h-[4px] w-4 rounded-full bg-[#1B5872]" aria-hidden="true" />
               Ríos principales
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-[1.5px] w-4 bg-[#2F82A3]" aria-hidden="true" />
+              <span className="h-[1.5px] w-4 bg-[#5596A0]" aria-hidden="true" />
               Quebradas
             </span>
             <span className="inline-flex items-center gap-1.5">
