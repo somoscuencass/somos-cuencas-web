@@ -127,6 +127,7 @@ export interface RiverProfile {
   altitudNacimientoM: number;
   desembocadura: string;
   altitudDesembocaduraM: number;
+  longitudKm?: number;
 }
 
 export type RiverProfilesMap = Record<string, RiverProfile>;

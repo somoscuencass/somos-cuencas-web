@@ -56,6 +56,18 @@ interface FlowStep {
   onClick: () => void;
 }
 
+function getBasinKicker(nomSzh: string, origin: SelectedWatershedState['origin']): string {
+  if (origin !== 'gps') return 'Cuenca hidrográfica';
+  const norm = normalizeText(nomSzh);
+  if (/^(quebrada|cienaga|laguna|sierra|isla|bahia|boca|hoyada)\b/.test(norm)) {
+    return 'Estás en la cuenca de la';
+  }
+  if (/^(directos|otros|rios|quebradas|arroyos|canos|islas)\b/.test(norm)) {
+    return 'Estás en la cuenca de';
+  }
+  return 'Estás en la cuenca del';
+}
+
 function stripHydroPrefix(name: string): string {
   return normalizeText(name)
     .replace(/^(rio|quebrada|cano|arroyo|cuenca|subzona|vertiente|macrocuenca)\s+/i, '')
@@ -135,13 +147,18 @@ function AltitudinalProfileGraphic({
   return (
     <div className="rounded-xl border border-[#E0E3DC] bg-white p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 font-display text-xs font-semibold text-[#1C1E1D]">
+        <span className="inline-flex flex-wrap items-center gap-1.5 font-display text-xs font-semibold text-[#1C1E1D]">
           <Mountain className="h-3.5 w-3.5 text-[#647759]" aria-hidden="true" />
           <span>
             {riverProfile
               ? `Perfil altitudinal · ${riverProfile.rioPrincipal}`
               : 'Perfil altitudinal del territorio'}
           </span>
+          {riverProfile?.longitudKm && riverProfile.longitudKm > 0 && (
+            <span className="rounded-full bg-[#EDF2EA] px-2 py-0.5 font-mono-tabular text-[10.5px] font-medium text-[#3F5339]">
+              ~{riverProfile.longitudKm.toLocaleString('es-CO')} km de recorrido
+            </span>
+          )}
         </span>
         {elevationMeters !== null && (
           <span className="font-mono-tabular text-[11px] font-semibold text-[#C84B31]">
@@ -588,8 +605,8 @@ export function ResultsDossierCard({
       {/* Top row: Clean citizen-focused header + quick map view actions */}
       <div className="flex flex-col gap-4 border-b border-[#D4D7D0] pb-5 md:flex-row md:items-start md:justify-between">
         <div className="min-w-0">
-          <p className="font-display text-xs font-semibold text-[#9E6630]">
-            {selection.origin === 'gps' ? 'Estás en la cuenca de' : 'Cuenca hidrográfica'}
+          <p className="font-display text-sm sm:text-base font-semibold text-[#9E6630]">
+            {getBasinKicker(selection.nomSzh, selection.origin)}
           </p>
           <h3 className="mt-0.5 font-display text-2xl sm:text-3xl font-bold leading-tight tracking-tight text-[#1C1E1D]">
             {selection.nomSzh}
@@ -652,7 +669,7 @@ export function ResultsDossierCard({
       </div>
 
       {/* Main 2-column editorial layout */}
-      <div className="mt-5 grid grid-cols-1 gap-7 lg:grid-cols-[1.45fr_0.9fr] lg:items-start">
+      <div className="mt-5 grid grid-cols-1 gap-7 lg:grid-cols-[1.35fr_1fr] lg:items-start">
         <div className="space-y-6">
           {/* 1. Citizen Narrative */}
           <p className="max-w-[68ch] text-[15px] leading-relaxed text-[#3A3F3D]">
@@ -715,6 +732,66 @@ export function ResultsDossierCard({
             placeLabel={selection.placeLabel}
           />
 
+          {/* 5. Interactive nearby streams (with matching #C84B31 highlight color) */}
+          {nearbyList.length > 0 && (
+            <div>
+              <div className="flex items-baseline justify-between gap-2">
+                <p className="text-xs font-semibold text-[#1C1E1D]">
+                  Cauces más cercanos al punto
+                </p>
+                <span className="text-[11px] text-[#646B66]">
+                  Haz clic en un cauce para resaltarlo en rojo terracota
+                </span>
+              </div>
+              <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {nearbyList.map((stream, i) => {
+                  const isActive = stream.id === activeStreamId;
+                  return (
+                    <button
+                      key={stream.id}
+                      type="button"
+                      onClick={() => onSelectStream(stream)}
+                      className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg border px-3.5 py-2.5 text-left transition-colors ${
+                        isActive
+                          ? 'border-[#C84B31] bg-[#FDF3F0]'
+                          : 'border-[#D4D7D0] bg-white hover:border-[#C84B31]/60'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          {isActive && (
+                            <span
+                              className="h-2 w-2 shrink-0 rounded-full bg-[#C84B31]"
+                              aria-hidden="true"
+                            />
+                          )}
+                          <span className="truncate font-display text-sm font-semibold text-[#1C1E1D]">
+                            {stream.nombre}
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-[#5E6560]">
+                          {stream.tipo === 'rio' ? 'Río principal' : 'Quebrada local'}
+                          {i === 0 ? ' · Más cercano' : ''}
+                        </div>
+                      </div>
+                      <span
+                        className={`shrink-0 font-mono-tabular text-xs font-semibold ${
+                          isActive ? 'text-[#A83820]' : 'text-[#1B5872]'
+                        }`}
+                      >
+                        {formatDistance(stream.distanciaMetros)}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+        </div>
+
+        {/* Right column: Nested Scale Diagram + Community Sharing */}
+        <div className="space-y-6">
           {/* 4. Graphic Nested Scale Diagram (Macrocuenca > Zona > Subzona > Tu entorno) */}
           <div className="space-y-2">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -814,63 +891,78 @@ export function ResultsDossierCard({
             </div>
           </div>
 
-          {/* 5. Interactive nearby streams (with matching #C84B31 highlight color) */}
-          {nearbyList.length > 0 && (
-            <div>
-              <div className="flex items-baseline justify-between gap-2">
-                <p className="text-xs font-semibold text-[#1C1E1D]">
-                  Cauces más cercanos al punto
-                </p>
-                <span className="text-[11px] text-[#646B66]">
-                  Haz clic en un cauce para resaltarlo en rojo terracota
-                </span>
-              </div>
-              <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {nearbyList.map((stream, i) => {
-                  const isActive = stream.id === activeStreamId;
-                  return (
-                    <button
-                      key={stream.id}
-                      type="button"
-                      onClick={() => onSelectStream(stream)}
-                      className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg border px-3.5 py-2.5 text-left transition-colors ${
-                        isActive
-                          ? 'border-[#C84B31] bg-[#FDF3F0]'
-                          : 'border-[#D4D7D0] bg-white hover:border-[#C84B31]/60'
-                      }`}
-                    >
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          {isActive && (
-                            <span
-                              className="h-2 w-2 shrink-0 rounded-full bg-[#C84B31]"
-                              aria-hidden="true"
-                            />
-                          )}
-                          <span className="truncate font-display text-sm font-semibold text-[#1C1E1D]">
-                            {stream.nombre}
-                          </span>
-                        </div>
-                        <div className="text-[11px] text-[#5E6560]">
-                          {stream.tipo === 'rio' ? 'Río principal' : 'Quebrada local'}
-                          {i === 0 ? ' · Más cercano' : ''}
-                        </div>
-                      </div>
-                      <span
-                        className={`shrink-0 font-mono-tabular text-xs font-semibold ${
-                          isActive ? 'text-[#A83820]' : 'text-[#1B5872]'
-                        }`}
-                      >
-                        {formatDistance(stream.distanciaMetros)}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
 
-          {/* 6. Collapsible Technical & Regulatory Dossier (IDEAM codes, coords, area, POMCA) */}
+        {/* Right: Community Sharing & Actions */}
+        <div className="flex flex-col gap-3 rounded-xl border border-[#E2E5DD] bg-white p-5">
+          <p className="font-display text-sm font-semibold text-[#1C1E1D]">
+            Comparte y profundiza
+          </p>
+          <p className="text-xs leading-relaxed text-[#5E6560]">
+            El enlace compartido abre exactamente este punto y su divisoria de aguas para cualquier
+            persona que lo reciba.
+          </p>
+
+          <a
+            href={waHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-1 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#647759] px-4 font-display text-sm font-semibold text-white transition-colors hover:bg-[#4F6045] whitespace-nowrap"
+          >
+            <Share2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Compartir cuenca</span>
+          </a>
+
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={handleCopyLink}
+              className="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#D4D7D0] bg-[#F9F9F7] px-3 font-display text-xs font-semibold text-[#1C1E1D] transition-colors hover:border-[#647759] whitespace-nowrap"
+            >
+              {copied ? (
+                <>
+                  <Check className="h-3.5 w-3.5 text-[#4F6045] shrink-0" aria-hidden="true" />
+                  <span className="text-[#4F6045]">Copiado</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>Copiar enlace</span>
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => downloadWatershedCard(selection, customDesc)}
+              className="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#D4D7D0] bg-[#F9F9F7] px-3 font-display text-xs font-semibold text-[#1C1E1D] transition-colors hover:border-[#246E8C] whitespace-nowrap"
+            >
+              <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Tarjeta PNG</span>
+            </button>
+          </div>
+
+          <div className="mt-2 border-t border-[#E6E9E1] pt-3.5 flex items-center justify-between gap-2">
+            <a
+              href={healthHref}
+              onClick={(e) => {
+                if (window.location.hostname.includes('run.app') || window.location.hostname === 'localhost') {
+                  e.preventDefault();
+                  onToggleZhContext();
+                }
+              }}
+              className="inline-flex items-center gap-1.5 border-b border-[#1C1E1D] pb-0.5 font-display text-sm font-semibold text-[#1C1E1D] transition-colors hover:border-[#647759] hover:text-[#647759]"
+            >
+              <span>Averigua la salud de tu cuenca</span>
+              <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+        </div>
+      </div>
+
+      {/* Full-width bottom accordion: Technical & Regulatory Dossier */}
+      <div className="mt-6">
+        {/* 6. Collapsible Technical & Regulatory Dossier (IDEAM codes, coords, area, POMCA) */}
           <div className="rounded-xl border border-[#DCE0D8] bg-[#F3F5F0]">
             <button
               type="button"
@@ -957,73 +1049,6 @@ export function ResultsDossierCard({
               </div>
             )}
           </div>
-        </div>
-
-        {/* Right: Community Sharing & Actions */}
-        <div className="flex flex-col gap-3 rounded-xl border border-[#E2E5DD] bg-white p-5">
-          <p className="font-display text-sm font-semibold text-[#1C1E1D]">
-            Comparte y profundiza
-          </p>
-          <p className="text-xs leading-relaxed text-[#5E6560]">
-            El enlace compartido abre exactamente este punto y su divisoria de aguas para cualquier
-            persona que lo reciba.
-          </p>
-
-          <a
-            href={waHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-1 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#647759] px-4 font-display text-sm font-semibold text-white transition-colors hover:bg-[#4F6045] whitespace-nowrap"
-          >
-            <Share2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Compartir cuenca</span>
-          </a>
-
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={handleCopyLink}
-              className="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#D4D7D0] bg-[#F9F9F7] px-3 font-display text-xs font-semibold text-[#1C1E1D] transition-colors hover:border-[#647759] whitespace-nowrap"
-            >
-              {copied ? (
-                <>
-                  <Check className="h-3.5 w-3.5 text-[#4F6045] shrink-0" aria-hidden="true" />
-                  <span className="text-[#4F6045]">Copiado</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>Copiar enlace</span>
-                </>
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => downloadWatershedCard(selection, customDesc)}
-              className="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#D4D7D0] bg-[#F9F9F7] px-3 font-display text-xs font-semibold text-[#1C1E1D] transition-colors hover:border-[#246E8C] whitespace-nowrap"
-            >
-              <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>Tarjeta PNG</span>
-            </button>
-          </div>
-
-          <div className="mt-2 border-t border-[#E6E9E1] pt-3.5 flex items-center justify-between gap-2">
-            <a
-              href={healthHref}
-              onClick={(e) => {
-                if (window.location.hostname.includes('run.app') || window.location.hostname === 'localhost') {
-                  e.preventDefault();
-                  onToggleZhContext();
-                }
-              }}
-              className="inline-flex items-center gap-1.5 border-b border-[#1C1E1D] pb-0.5 font-display text-sm font-semibold text-[#1C1E1D] transition-colors hover:border-[#647759] hover:text-[#647759]"
-            >
-              <span>Averigua la salud de tu cuenca</span>
-              <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            </a>
-          </div>
-        </div>
       </div>
     </article>
   );
