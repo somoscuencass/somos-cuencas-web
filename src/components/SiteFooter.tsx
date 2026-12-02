@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { TopographicCurves } from './TopographicCurves';
 
@@ -5,7 +6,7 @@ interface SocialChannel {
   name: string;
   handle: string;
   href: string;
-  icon: JSX.Element;
+  icon: ReactNode;
 }
 
 const CHANNELS: SocialChannel[] = [

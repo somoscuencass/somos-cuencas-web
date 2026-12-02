@@ -26,6 +26,7 @@ import {
   buildInverseSpotlightMask,
   buildQuebradaLabelCollection,
   buildRiverLabelCollection,
+  collectStreamCourseFeatures,
   getGeometryBounds,
   getProp,
 } from '../utils/geo';
@@ -59,7 +60,7 @@ interface WatershedMapProps {
   is3D?: boolean;
   hideFloatingChrome?: boolean;
   onToggleFullscreen: () => void;
-  onMapPointSelect: (point: Position, origin: 'clic' | 'arrastre') => void;
+  onMapPointSelect: (point: Position, origin: 'clic' | 'arrastre', currentZoom?: number) => void;
   onSearchSelect: (suggestion: SearchSuggestion) => void;
   onResetColombia: () => void;
   panelPaddingRight?: number;
@@ -419,21 +420,7 @@ export function WatershedMap({
         beforeLabels,
       );
 
-      // Highlighted nearest (or user-selected) stream
-      map.addLayer(
-        {
-          id: 'highlighted-stream-fill',
-          type: 'fill',
-          source: 'highlighted-stream',
-          filter: ['==', ['geometry-type'], 'Polygon'],
-          paint: {
-            'fill-color': '#C84B31',
-            'fill-opacity': 0.88,
-          },
-        },
-        beforeLabels,
-      );
-
+      // Highlighted consulted stream (halo underneath fill & line so both wide river polygons and thin quebradas read crisply)
       map.addLayer(
         {
           id: 'highlighted-stream-casing',
@@ -442,8 +429,22 @@ export function WatershedMap({
           layout: { 'line-cap': 'round', 'line-join': 'round' },
           paint: {
             'line-color': '#FFFFFF',
-            'line-width': ['interpolate', ['linear'], ['zoom'], 8, 5, 14, 7.5],
-            'line-opacity': 0.9,
+            'line-width': ['interpolate', ['linear'], ['zoom'], 8, 5.2, 14, 7.8],
+            'line-opacity': 0.92,
+          },
+        },
+        beforeLabels,
+      );
+
+      map.addLayer(
+        {
+          id: 'highlighted-stream-fill',
+          type: 'fill',
+          source: 'highlighted-stream',
+          filter: ['==', ['geometry-type'], 'Polygon'],
+          paint: {
+            'fill-color': '#C84B31',
+            'fill-opacity': 0.92,
           },
         },
         beforeLabels,
@@ -457,7 +458,7 @@ export function WatershedMap({
           layout: { 'line-cap': 'round', 'line-join': 'round' },
           paint: {
             'line-color': '#C84B31',
-            'line-width': ['interpolate', ['linear'], ['zoom'], 8, 2.6, 14, 4.2],
+            'line-width': ['interpolate', ['linear'], ['zoom'], 8, 2.8, 14, 4.4],
             'line-opacity': 1,
           },
         },
@@ -600,7 +601,7 @@ export function WatershedMap({
 
       // Click anywhere on map to query watershed
       map.on('click', (e: maplibregl.MapMouseEvent) => {
-        onMapPointSelectRef.current([e.lngLat.lng, e.lngLat.lat], 'clic');
+        onMapPointSelectRef.current([e.lngLat.lng, e.lngLat.lat], 'clic', map.getZoom());
       });
 
       setStyleReady(true);
@@ -753,9 +754,16 @@ export function WatershedMap({
       selection.analysis.caucesOrdenados[0];
 
     if (targetStream) {
+      const fullCourseFeatures = collectStreamCourseFeatures(
+        targetStream,
+        selection.subzone,
+        selection.quebradas,
+        mainRivers,
+        subzones,
+      );
       hlSrc?.setData({
         type: 'FeatureCollection',
-        features: [targetStream.feature],
+        features: fullCourseFeatures,
       } as unknown as GeoJSONData);
       connSrc?.setData({
         type: 'FeatureCollection',
@@ -795,14 +803,14 @@ export function WatershedMap({
 
       marker.on('dragend', () => {
         const lngLat = marker.getLngLat();
-        onMapPointSelectRef.current([lngLat.lng, lngLat.lat], 'arrastre');
+        onMapPointSelectRef.current([lngLat.lng, lngLat.lat], 'arrastre', map.getZoom());
       });
 
       markerRef.current = marker;
     } else {
       markerRef.current.setLngLat(selection.point);
     }
-  }, [selection, showZhContext, subzones, styleReady]);
+  }, [selection, showZhContext, subzones, mainRivers, activeMacroAh, styleReady]);
 
   // Toggle Hillshade visibility
   useEffect(() => {

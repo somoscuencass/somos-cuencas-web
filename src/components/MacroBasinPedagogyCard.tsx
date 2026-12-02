@@ -1,3 +1,4 @@
+import type { MouseEvent } from 'react';
 import { ArrowDown, ChevronDown, ChevronUp, Compass, Layers, MessageCircle } from 'lucide-react';
 import { getMacroBasinPedagogy } from '../data/macroBasinsPedagogy';
 
@@ -19,7 +20,7 @@ export function MacroBasinPedagogyCard({
   const data = getMacroBasinPedagogy(nomAh);
   if (!data) return null;
 
-  const handleScrollToChannels = (e: React.MouseEvent<HTMLAnchorElement>) => {
+  const handleScrollToChannels = (e: MouseEvent<HTMLAnchorElement>) => {
     const footerEl = document.getElementById('canales');
     if (footerEl) {
       e.preventDefault();

@@ -27,6 +27,7 @@ import type {
 import {
   analyzeLocalHydrography,
   buildMacroBasinSummaries,
+  collectStreamCourseFeatures,
   fetchElevationMeters,
   findSubzoneAtPoint,
   getCollectionBounds,
@@ -97,6 +98,8 @@ export default function App() {
   const visorSectionRef = useRef<HTMLElement>(null);
   const resultsAnchorRef = useRef<HTMLDivElement>(null);
   const pedagogyAnchorRef = useRef<HTMLDivElement>(null);
+  const selectionRef = useRef<SelectedWatershedState | null>(null);
+  selectionRef.current = selection;
   const cmdCounterRef = useRef(0);
   const requestSeqRef = useRef(0);
   const initialDeepLinkHandledRef = useRef(false);
@@ -126,6 +129,7 @@ export default function App() {
         preferredStreamName?: string;
         cameraMode?: 'fit-basin' | 'fly-point' | 'none';
         zoom?: number;
+        currentZoom?: number;
       },
     ) => {
       if (!subzones) return;
@@ -181,7 +185,13 @@ export default function App() {
         riverProfile,
       });
 
-      const cameraMode = options?.cameraMode ?? (origin === 'arrastre' ? 'none' : 'fit-basin');
+      const sameSubzone = selectionRef.current?.codSzh === codSzh;
+      const isMicroZoom = typeof options?.currentZoom === 'number' && options.currentZoom >= 10.0;
+      const defaultCameraMode: 'fit-basin' | 'none' =
+        origin === 'arrastre' || (origin === 'clic' && (isMicroZoom || sameSubzone))
+          ? 'none'
+          : 'fit-basin';
+      const cameraMode = options?.cameraMode ?? defaultCameraMode;
       if (cameraMode === 'fit-basin') {
         const bounds = getGeometryBounds(found.geometry);
         if (bounds) {
@@ -479,9 +489,19 @@ export default function App() {
       setActiveMacroAh(null);
       setSelection((prev) => (prev ? { ...prev, highlightedStreamId: stream.id } : prev));
       scrollToVisor();
-      const streamBounds = getGeometryBounds(stream.feature.geometry);
-      if (streamBounds) {
-        issueCamera({ type: 'fit-bounds', bounds: streamBounds });
+      const courseFeatures = selection
+        ? collectStreamCourseFeatures(
+            stream,
+            selection.subzone,
+            selection.quebradas,
+            mainRivers,
+            subzones,
+          )
+        : [stream.feature];
+      const courseBounds =
+        getCollectionBounds(courseFeatures) ?? getGeometryBounds(stream.feature.geometry);
+      if (courseBounds) {
+        issueCamera({ type: 'fit-bounds', bounds: courseBounds });
         return;
       }
       const midPoint: Position = [
@@ -490,7 +510,7 @@ export default function App() {
       ];
       issueCamera({ type: 'fly-point', point: midPoint, zoom: 13.2 });
     },
-    [selection, issueCamera, scrollToVisor],
+    [selection, mainRivers, subzones, issueCamera, scrollToVisor],
   );
 
   return (
@@ -786,7 +806,7 @@ export default function App() {
                   is3D={is3D}
                   hideFloatingChrome
                   onToggleFullscreen={() => setIsFullscreen((v) => !v)}
-                  onMapPointSelect={(point, origin) => selectSubzoneAtPoint(point, origin)}
+                  onMapPointSelect={(point, origin, currentZoom) => selectSubzoneAtPoint(point, origin, { currentZoom })}
                   onSearchSelect={handleSearchSelect}
                   onResetColombia={handleResetColombia}
                 />

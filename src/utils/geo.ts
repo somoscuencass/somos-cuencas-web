@@ -435,6 +435,87 @@ export function analyzeLocalHydrography(
 }
 
 /**
+ * Collects all fragmented geometry segments sharing the same river/stream name
+ * across both local quebradas and main rivers (scoped to the subzone / parent Zona Hidrográfica)
+ * so long rivers like Río Bogotá highlight end-to-end instead of a single segment.
+ */
+export function collectStreamCourseFeatures(
+  targetStream: NearbyStream,
+  subzone: SubzoneFeature,
+  quebradas: StreamCollection | null,
+  mainRivers: StreamCollection | null,
+  allSubzones?: SubzoneCollection | null,
+): StreamFeature[] {
+  if (!targetStream?.feature) return [];
+  if (targetStream.nombre === 'Cauce sin nombre oficial') {
+    return [targetStream.feature];
+  }
+
+  const targetNorm = normalizeText(targetStream.nombre).replace(/\s+/g, ' ');
+  const collected: StreamFeature[] = [];
+  const seen = new Set<StreamFeature>();
+
+  const pushUnique = (f: StreamFeature) => {
+    if (!seen.has(f)) {
+      seen.add(f);
+      collected.push(f);
+    }
+  };
+
+  // 1. All matching segments inside the active subzone's quebradas layer
+  if (quebradas?.features) {
+    for (const f of quebradas.features) {
+      if (!f.geometry) continue;
+      const fNorm = normalizeText(getStreamName(f.properties)).replace(/\s+/g, ' ');
+      if (fNorm === targetNorm) {
+        pushUnique(f);
+      }
+    }
+  }
+
+  // 2. Matching segments in mainRivers (if this river touches the active subzone)
+  const subzoneBounds = getGeometryBounds(subzone.geometry);
+  if (mainRivers?.features && subzoneBounds) {
+    const matchesInSubzone =
+      targetStream.tipo === 'rio' ||
+      mainRivers.features.some((f) => {
+        if (!f.geometry) return false;
+        const fNorm = normalizeText(getStreamName(f.properties)).replace(/\s+/g, ' ');
+        if (fNorm !== targetNorm) return false;
+        const rb = getGeometryBounds(f.geometry);
+        return Boolean(rb && boundsIntersect(subzoneBounds, rb, 0.06));
+      });
+
+    if (matchesInSubzone) {
+      const nomZh = getProp(subzone.properties, 'nom_zh');
+      let scopeBounds = subzoneBounds;
+      if (allSubzones?.features && nomZh !== 'Sin dato') {
+        const zhSubzones = allSubzones.features.filter(
+          (s) => getProp(s.properties, 'nom_zh') === nomZh,
+        );
+        const zhBounds = getCollectionBounds(zhSubzones);
+        if (zhBounds) scopeBounds = zhBounds;
+      }
+
+      for (const f of mainRivers.features) {
+        if (!f.geometry) continue;
+        const fNorm = normalizeText(getStreamName(f.properties)).replace(/\s+/g, ' ');
+        if (fNorm !== targetNorm) continue;
+        const rb = getGeometryBounds(f.geometry);
+        if (rb && boundsIntersect(scopeBounds, rb, 0.08)) {
+          pushUnique(f);
+        }
+      }
+    }
+  }
+
+  if (collected.length === 0) {
+    return [targetStream.feature];
+  }
+  return collected;
+}
+
+/**
  * Builds an inverse spotlight mask polygon (world exterior ring with the selected watershed as holes)
  * so everything outside the selected drainage area dims softly in MapLibre.
  */
