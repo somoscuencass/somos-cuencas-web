@@ -44,6 +44,12 @@ export function TopBar(_props: TopBarProps) {
           aria-label="Navegación principal"
         >
           <a
+            href="/ensayos.html"
+            className="whitespace-nowrap shrink-0 border-b-2 border-transparent pb-0.5 transition-colors hover:border-[#647759] hover:text-[#647759]"
+          >
+            Ensayos
+          </a>
+          <a
             href="/manifiesto.html"
             className="whitespace-nowrap shrink-0 border-b-2 border-transparent pb-0.5 transition-colors hover:border-[#647759] hover:text-[#647759]"
           >
@@ -76,6 +82,13 @@ export function TopBar(_props: TopBarProps) {
           className="border-b border-[#D4D7D0] bg-[#F9F9F7] px-6 py-4 shadow-md md:hidden"
         >
           <div className="flex flex-col items-end gap-3 font-display text-base font-semibold text-[#1C1E1D]">
+            <a
+              href="/ensayos.html"
+              onClick={() => setMobileOpen(false)}
+              className="py-1 hover:text-[#647759]"
+            >
+              Ensayos
+            </a>
             <a
               href="/manifiesto.html"
               onClick={() => setMobileOpen(false)}

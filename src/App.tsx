@@ -584,7 +584,7 @@ export default function App() {
               </h2>
               <p className="mt-3.5 max-w-[66ch] text-base leading-relaxed text-[#3A3F3D] sm:text-[17px]">
                 Descubre tu río más cercano, de dónde viene el agua que usas y a dónde va luego de
-                que pasa por tu casa y por tu cuerpo. Entrega a los de abajo el agua que quieres
+                pasar por tu casa y por tu cuerpo. Entrega a los de abajo el agua que quieres
                 recibir de los de arriba.
               </p>
               <div className="mt-3.5">

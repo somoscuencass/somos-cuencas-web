@@ -69,11 +69,13 @@ function sanitizePomcaItem(item: PomcaCuencaItem): PomcaCuencaItem {
 }
 
 function sanitizeRiverProfile(profile: RiverProfile): RiverProfile {
+  const lenKm = Number(profile.longitudKm);
   return {
     ...profile,
     rioPrincipal: fixMojibake(profile.rioPrincipal),
     nacimiento: fixMojibake(profile.nacimiento),
     desembocadura: fixMojibake(profile.desembocadura),
+    longitudKm: Number.isFinite(lenKm) && lenKm > 0 ? Math.round(lenKm) : undefined,
   };
 }
 
