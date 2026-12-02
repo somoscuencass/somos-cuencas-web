@@ -24,6 +24,7 @@ import {
   COLOMBIA_CONTINENTAL_BOUNDS,
   MACRO_BASIN_COLORS,
   buildInverseSpotlightMask,
+  buildQuebradaLabelCollection,
   buildRiverLabelCollection,
   getGeometryBounds,
   getProp,
@@ -236,6 +237,7 @@ export function WatershedMap({
       map.addSource('spotlight-mask', { type: 'geojson', data: EMPTY_FC });
       map.addSource('selected-subzone', { type: 'geojson', data: EMPTY_FC });
       map.addSource('quebradas', { type: 'geojson', data: EMPTY_FC });
+      map.addSource('quebradas-point-labels', { type: 'geojson', data: EMPTY_FC });
       map.addSource('highlighted-stream', { type: 'geojson', data: EMPTY_FC });
       map.addSource('connector-line', { type: 'geojson', data: EMPTY_FC });
 
@@ -490,20 +492,53 @@ export function WatershedMap({
         },
       });
 
-      // Curved native labels along local quebradas
+      // Collision-free point anchor labels for fragmented local quebradas (e.g. Quebrada El Hato / El Fical)
+      map.addLayer({
+        id: 'quebradas-point-labels',
+        type: 'symbol',
+        source: 'quebradas-point-labels',
+        minzoom: 9.2,
+        filter: [
+          'any',
+          ['==', ['get', 'rank'], 1],
+          ['all', ['==', ['get', 'rank'], 2], ['>=', ['zoom'], 10.4]],
+          ['>=', ['zoom'], 11.4],
+        ],
+        layout: {
+          'text-field': ['get', 'nombre'],
+          'text-font': ['Open Sans Italic', 'Montserrat Regular Italic'],
+          'text-size': ['interpolate', ['linear'], ['zoom'], 9.2, 10.2, 13, 12.2],
+          'text-padding': 8,
+          'text-max-width': 11,
+          'text-optional': true,
+        },
+        paint: {
+          'text-color': '#185A74',
+          'text-halo-color': 'rgba(248, 249, 246, 0.96)',
+          'text-halo-width': 1.7,
+        },
+      });
+
+      // Curved native labels along straight stretches of local quebradas at higher zoom
       map.addLayer({
         id: 'quebradas-labels',
         type: 'symbol',
         source: 'quebradas',
-        minzoom: 10.2,
+        minzoom: 12.2,
+        filter: [
+          'all',
+          ['has', 'NOMBRE_GEO'],
+          ['!=', ['get', 'NOMBRE_GEO'], ''],
+          ['!=', ['get', 'NOMBRE_GEO'], '<Null>'],
+        ],
         layout: {
           'symbol-placement': 'line',
-          'symbol-spacing': 260,
-          'text-field': ['get', 'NOMBRE_GEO'],
-          'text-font': ['Montserrat Regular Italic', 'Open Sans Italic'],
-          'text-size': ['interpolate', ['linear'], ['zoom'], 10.2, 10.5, 14, 12.5],
+          'symbol-spacing': 320,
+          'text-field': ['coalesce', ['get', 'NOMBRE_GEO'], ['get', 'NOMBRE'], ['get', 'NOM_GEO']],
+          'text-font': ['Open Sans Italic', 'Montserrat Regular Italic'],
+          'text-size': ['interpolate', ['linear'], ['zoom'], 12.2, 10.5, 14.5, 12.5],
           'text-max-angle': 32,
-          'text-padding': 6,
+          'text-padding': 8,
         },
         paint: {
           'text-color': '#185A74',
@@ -659,6 +694,7 @@ export function WatershedMap({
     const selectedSrc = map.getSource('selected-subzone') as maplibregl.GeoJSONSource | undefined;
     const zhSrc = map.getSource('zh-context') as maplibregl.GeoJSONSource | undefined;
     const quebradasSrc = map.getSource('quebradas') as maplibregl.GeoJSONSource | undefined;
+    const quebradasPointLabelsSrc = map.getSource('quebradas-point-labels') as maplibregl.GeoJSONSource | undefined;
     const hlSrc = map.getSource('highlighted-stream') as maplibregl.GeoJSONSource | undefined;
     const connSrc = map.getSource('connector-line') as maplibregl.GeoJSONSource | undefined;
 
@@ -667,6 +703,7 @@ export function WatershedMap({
       selectedSrc?.setData(EMPTY_FC);
       zhSrc?.setData(EMPTY_FC);
       quebradasSrc?.setData(EMPTY_FC);
+      quebradasPointLabelsSrc?.setData(EMPTY_FC);
       hlSrc?.setData(EMPTY_FC);
       connSrc?.setData(EMPTY_FC);
       if (markerRef.current) {
@@ -702,8 +739,13 @@ export function WatershedMap({
       zhSrc?.setData(EMPTY_FC);
     }
 
-    // 3. Quebradas for selected watershed
+    // 3. Quebradas for selected watershed + collision-free point labels
     quebradasSrc?.setData((selection.quebradas ?? EMPTY_FC) as unknown as GeoJSONData);
+    if (selection.quebradas) {
+      quebradasPointLabelsSrc?.setData(buildQuebradaLabelCollection(selection.quebradas) as unknown as GeoJSONData);
+    } else {
+      quebradasPointLabelsSrc?.setData(EMPTY_FC);
+    }
 
     // 4. Highlighted stream (explicitly clicked or nearest stream) + dashed connector line
     const targetStream: NearbyStream | undefined =
@@ -797,7 +839,7 @@ export function WatershedMap({
     } else if (cameraCommand.type === 'fit-bounds' && cameraCommand.bounds) {
       map.fitBounds(cameraCommand.bounds, {
         padding: { top: 64, bottom: 64, left: 56, right: rightPad },
-        maxZoom: 12.2,
+        maxZoom: cameraCommand.zoom ?? 12.2,
         duration: 950,
       });
     } else if (cameraCommand.type === 'fly-point' && cameraCommand.point) {

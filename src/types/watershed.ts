@@ -91,6 +91,46 @@ export interface HydrologicalAnalysis {
   enRadio5Km: NearbyStream[];
 }
 
+export interface MunicipioRecord {
+  n: string;
+  d: string;
+  c: string;
+  lng: number;
+  lat: number;
+  t?: string;
+}
+
+export type QuebradaIndexTuple = [string, number, number];
+
+export interface PomcaCuencaItem {
+  codigo: string;
+  nombre: string;
+  esNivelSubsiguiente: boolean;
+  fase: string;
+  areaHa?: number;
+  resolucion?: string;
+  anioResolucion?: number;
+  autoridadLider?: string;
+  comisionConjunta?: string;
+  departamentos?: string;
+  municipios?: string[];
+  microcuencas?: string[];
+  nota?: string;
+  observacion?: string;
+}
+
+export type PomcaBySzhMap = Record<string, { cuencas: PomcaCuencaItem[] }>;
+
+export interface RiverProfile {
+  rioPrincipal: string;
+  nacimiento: string;
+  altitudNacimientoM: number;
+  desembocadura: string;
+  altitudDesembocaduraM: number;
+}
+
+export type RiverProfilesMap = Record<string, RiverProfile>;
+
 export interface SelectedWatershedState {
   point: Position; // [lng, lat]
   origin: 'clic' | 'gps' | 'busqueda' | 'enlace' | 'arrastre' | 'ejemplo';
@@ -109,6 +149,8 @@ export interface SelectedWatershedState {
   quebradas: StreamCollection | null;
   analysis: HydrologicalAnalysis;
   highlightedStreamId: string | null;
+  pomcaCuencas?: PomcaCuencaItem[];
+  riverProfile?: RiverProfile | null;
 }
 
 export interface MacroBasinSummary {
@@ -123,7 +165,8 @@ export interface SearchSuggestion {
   id: string;
   label: string;
   sublabel: string;
-  kind: 'cuenca' | 'rio' | 'lugar';
+  kind: 'municipio' | 'cuenca' | 'rio' | 'quebrada' | 'lugar';
   point: Position;
   codSzh?: string;
+  zoom?: number;
 }

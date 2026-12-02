@@ -15,7 +15,9 @@ import {
 } from 'lucide-react';
 import type {
   NearbyStream,
+  PomcaBySzhMap,
   Position,
+  RiverProfilesMap,
   SearchSuggestion,
   SelectedWatershedState,
   StreamCollection,
@@ -32,6 +34,7 @@ import {
   getGeometryBounds,
   getMacroBasinCode,
   getProp,
+  normalizeText,
   getSubzoneAreaKm2,
   readUrlState,
   updateUrlState,
@@ -71,6 +74,8 @@ export default function App() {
   const [subzones, setSubzones] = useState<SubzoneCollection | null>(null);
   const [mainRivers, setMainRivers] = useState<StreamCollection | null>(null);
   const [descriptions, setDescriptions] = useState<Record<string, string>>({});
+  const [pomcaMap, setPomcaMap] = useState<PomcaBySzhMap>({});
+  const [riverProfiles, setRiverProfiles] = useState<RiverProfilesMap>({});
   const [loadingInitial, setLoadingInitial] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -118,7 +123,9 @@ export default function App() {
       options?: {
         explicitSubzone?: SubzoneFeature;
         placeLabel?: string;
+        preferredStreamName?: string;
         cameraMode?: 'fit-basin' | 'fly-point' | 'none';
+        zoom?: number;
       },
     ) => {
       if (!subzones) return;
@@ -149,6 +156,8 @@ export default function App() {
 
       const initialAnalysis = analyzeLocalHydrography(point, found, null, mainRivers);
       const seq = ++requestSeqRef.current;
+      const pomcaCuencas = pomcaMap[codSzh]?.cuencas ?? [];
+      const riverProfile = riverProfiles[`szh:${codSzh}`] ?? riverProfiles[`zh:${codZh}`] ?? null;
 
       setSelection({
         point,
@@ -168,6 +177,8 @@ export default function App() {
         quebradas: null,
         analysis: initialAnalysis,
         highlightedStreamId: initialAnalysis.caucesOrdenados[0]?.id ?? null,
+        pomcaCuencas,
+        riverProfile,
       });
 
       const cameraMode = options?.cameraMode ?? (origin === 'arrastre' ? 'none' : 'fit-basin');
@@ -177,7 +188,7 @@ export default function App() {
           issueCamera({ type: 'fit-bounds', bounds });
         }
       } else if (cameraMode === 'fly-point') {
-        issueCamera({ type: 'fly-point', point, zoom: 12.6 });
+        issueCamera({ type: 'fly-point', point, zoom: options?.zoom ?? 12.6 });
       }
 
       fetchElevationMeters(point[0], point[1]).then((meters) => {
@@ -190,6 +201,16 @@ export default function App() {
       fetchQuebradasForSubzone(codSzh).then((quebradas) => {
         if (requestSeqRef.current !== seq) return;
         const fullAnalysis = analyzeLocalHydrography(point, found, quebradas, mainRivers);
+        let targetStreamId = fullAnalysis.caucesOrdenados[0]?.id ?? null;
+        if (options?.preferredStreamName) {
+          const wanted = normalizeText(options.preferredStreamName);
+          const matchedStream = fullAnalysis.caucesOrdenados.find(
+            (s) => normalizeText(s.nombre) === wanted || normalizeText(s.nombre).includes(wanted),
+          );
+          if (matchedStream) {
+            targetStreamId = matchedStream.id;
+          }
+        }
         setSelection((prev) =>
           prev
             ? {
@@ -197,13 +218,13 @@ export default function App() {
                 quebradas,
                 loadingQuebradas: false,
                 analysis: fullAnalysis,
-                highlightedStreamId: fullAnalysis.caucesOrdenados[0]?.id ?? null,
+                highlightedStreamId: targetStreamId,
               }
             : prev,
         );
       });
     },
-    [subzones, mainRivers, issueCamera],
+    [subzones, mainRivers, pomcaMap, riverProfiles, issueCamera],
   );
 
   const fetchCartography = useCallback(async () => {
@@ -214,6 +235,8 @@ export default function App() {
       setSubzones(data.subzones);
       setMainRivers(data.mainRivers);
       setDescriptions(data.descriptions);
+      setPomcaMap(data.pomcaMap);
+      setRiverProfiles(data.riverProfiles);
     } catch {
       setLoadError(
         'No se pudieron descargar las capas cartográficas desde el repositorio. Verifica tu conexión e inténtalo nuevamente.',
@@ -319,6 +342,26 @@ export default function App() {
           return;
         }
       }
+
+      if (suggestion.kind === 'quebrada' || suggestion.kind === 'rio') {
+        selectSubzoneAtPoint(suggestion.point, 'busqueda', {
+          placeLabel: suggestion.label,
+          preferredStreamName: suggestion.label,
+          cameraMode: 'fly-point',
+          zoom: suggestion.zoom ?? 13.5,
+        });
+        return;
+      }
+
+      if (suggestion.kind === 'municipio' || suggestion.kind === 'lugar') {
+        selectSubzoneAtPoint(suggestion.point, 'busqueda', {
+          placeLabel: suggestion.label,
+          cameraMode: 'fly-point',
+          zoom: suggestion.zoom ?? 11.8,
+        });
+        return;
+      }
+
       selectSubzoneAtPoint(suggestion.point, 'busqueda', {
         placeLabel: suggestion.label,
         cameraMode: 'fit-basin',

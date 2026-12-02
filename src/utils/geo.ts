@@ -89,7 +89,7 @@ export function getStreamName(props: Record<string, unknown> | undefined): strin
     const val = props[key];
     if (val !== undefined && val !== null) {
       const clean = fixMojibake(String(val)).trim();
-      if (clean && clean.toLowerCase() !== 'null' && clean.toLowerCase() !== 'sin dato') {
+      if (clean && !['null', '<null>', 'sin dato'].includes(clean.toLowerCase())) {
         return clean;
       }
     }
@@ -100,7 +100,7 @@ export function getStreamName(props: Record<string, unknown> | undefined): strin
       const val = props[key];
       if (typeof val === 'string') {
         const clean = fixMojibake(val).trim();
-        if (clean && clean.toLowerCase() !== 'null' && clean.toLowerCase() !== 'sin dato' && !/^\d+$/.test(clean)) {
+        if (clean && !['null', '<null>', 'sin dato'].includes(clean.toLowerCase()) && !/^\d+$/.test(clean)) {
           return clean;
         }
       }
@@ -692,4 +692,108 @@ export function updateUrlState(point: Position | null, codSzh?: string): string 
   } catch {
     return window.location.href;
   }
+}
+
+/**
+ * Builds deduplicated label anchor points at the midpoints of local quebradas
+ * so MapLibre renders crisp labels even when IDEAM/IGAC geometries are fragmented into short segments.
+ */
+export function buildQuebradaLabelCollection(quebradas: StreamCollection): {
+  type: 'FeatureCollection';
+  features: Array<{
+    type: 'Feature';
+    properties: { nombre: string; rank: number };
+    geometry: { type: 'Point'; coordinates: Position };
+  }>;
+} {
+  const groups = new Map<
+    string,
+    Array<{ nombre: string; center: Position; length: number }>
+  >();
+
+  const measureAndMidpoint = (coords: Position[]): { length: number; mid: Position | null } => {
+    if (!coords || coords.length === 0) return { length: 0, mid: null };
+    if (coords.length === 1) return { length: 0, mid: coords[0] };
+    const segs: number[] = [];
+    let total = 0;
+    for (let i = 0; i < coords.length - 1; i++) {
+      const [x1, y1] = coords[i];
+      const [x2, y2] = coords[i + 1];
+      const dx = (x2 - x1) * 111320 * Math.cos((((y1 + y2) * 0.5) * Math.PI) / 180);
+      const dy = (y2 - y1) * 110540;
+      const d = Math.hypot(dx, dy);
+      segs.push(d);
+      total += d;
+    }
+    if (total === 0) {
+      return { length: 0, mid: coords[Math.floor(coords.length / 2)] };
+    }
+    const half = total * 0.5;
+    let acc = 0;
+    for (let i = 0; i < segs.length; i++) {
+      const d = segs[i];
+      if (acc + d >= half) {
+        const t = d > 0 ? (half - acc) / d : 0;
+        const [x1, y1] = coords[i];
+        const [x2, y2] = coords[i + 1];
+        return { length: total, mid: [x1 + t * (x2 - x1), y1 + t * (y2 - y1)] };
+      }
+      acc += d;
+    }
+    return { length: total, mid: coords[coords.length - 1] };
+  };
+
+  for (const f of quebradas.features ?? []) {
+    if (!f.geometry) continue;
+    const nombre = getStreamName(f.properties);
+    if (nombre === 'Cauce sin nombre oficial') continue;
+    const key = normalizeText(nombre);
+
+    const registerLine = (coords: Position[]) => {
+      const { length, mid } = measureAndMidpoint(coords);
+      if (!mid) return;
+      const list = groups.get(key) ?? [];
+      list.push({ nombre, center: mid, length });
+      groups.set(key, list);
+    };
+
+    if (f.geometry.type === 'LineString') {
+      registerLine(f.geometry.coordinates);
+    } else if (f.geometry.type === 'MultiLineString') {
+      for (const line of f.geometry.coordinates) {
+        registerLine(line);
+      }
+    }
+  }
+
+  const anchors: Array<{ nombre: string; center: Position; length: number }> = [];
+  groups.forEach((items) => {
+    items.sort((a, b) => b.length - a.length);
+    const chosen: Array<{ nombre: string; center: Position; length: number }> = [];
+    for (const item of items) {
+      const tooClose = chosen.some(
+        (prev) => Math.hypot(prev.center[0] - item.center[0], prev.center[1] - item.center[1]) < 0.045,
+      );
+      if (!tooClose) chosen.push(item);
+      if (chosen.length >= 3) break;
+    }
+    anchors.push(...chosen);
+  });
+
+  anchors.sort((a, b) => b.length - a.length);
+
+  return {
+    type: 'FeatureCollection',
+    features: anchors.map((item, idx) => ({
+      type: 'Feature',
+      properties: {
+        nombre: item.nombre,
+        rank: idx < 18 ? 1 : idx < 45 ? 2 : 3,
+      },
+      geometry: {
+        type: 'Point',
+        coordinates: item.center,
+      },
+    })),
+  };
 }

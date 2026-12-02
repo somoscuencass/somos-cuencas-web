@@ -7,13 +7,15 @@ import {
   ChevronUp,
   Copy,
   Download,
+  FileCheck2,
   Focus,
   Layers,
+  Mountain,
   Share2,
   Waves,
   X,
 } from 'lucide-react';
-import type { NearbyStream, SelectedWatershedState } from '../types/watershed';
+import type { NearbyStream, PomcaCuencaItem, SelectedWatershedState } from '../types/watershed';
 import {
   formatAreaKm2,
   formatCoords,
@@ -54,6 +56,112 @@ function stripHydroPrefix(name: string): string {
     .trim();
 }
 
+function getPhaseBadgeStyle(fase: string): string {
+  const norm = normalizeText(fase);
+  if (norm === 'aprobado') {
+    return 'border-[#B8C9AF] bg-[#EDF2EA] text-[#3B4E35]';
+  }
+  if (
+    norm.includes('formulacion') ||
+    norm.includes('prospectiva') ||
+    norm.includes('diagnostico') ||
+    norm.includes('aprestamiento')
+  ) {
+    return 'border-[#C6DCE3] bg-[#EDF5F8] text-[#15546D]';
+  }
+  if (norm.includes('actividades previas')) {
+    return 'border-[#E2CCB4] bg-[#FBF4EC] text-[#7D4F21]';
+  }
+  return 'border-[#D4D7D0] bg-[#F3F4F0] text-[#545B57]';
+}
+
+function PomcaSubBasinCard({ item }: { item: PomcaCuencaItem }) {
+  return (
+    <div className="rounded-lg border border-[#E0E3DC] bg-white p-3.5 text-xs text-[#3A3F3D]">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-1.5 font-mono-tabular text-[11px] text-[#5E6560]">
+            <span>Cód. {item.codigo}</span>
+            <span aria-hidden="true">·</span>
+            <span>
+              {item.esNivelSubsiguiente ? 'Nivel Subsiguiente (NSS)' : 'Subzona Hidrográfica (SZH)'}
+            </span>
+            {item.areaHa && item.areaHa > 0 && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>{item.areaHa.toLocaleString('es-CO')} ha</span>
+              </>
+            )}
+          </div>
+          <div className="mt-0.5 font-display text-sm font-bold text-[#1C1E1D]">
+            {item.nombre}
+          </div>
+        </div>
+
+        <span
+          className={`inline-flex shrink-0 items-center rounded-full border px-2.5 py-0.5 font-display text-[11px] font-semibold ${getPhaseBadgeStyle(item.fase)}`}
+        >
+          POMCA · {item.fase}
+        </span>
+      </div>
+
+      <dl className="mt-2.5 grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-2 text-[11px]">
+        {(item.autoridadLider || item.comisionConjunta) && (
+          <div>
+            <dt className="text-[#646B66]">Autoridad ambiental</dt>
+            <dd className="font-medium text-[#1C1E1D]">
+              {item.autoridadLider ? item.autoridadLider : 'Comisión Conjunta'}
+              {item.comisionConjunta && item.autoridadLider ? ` · ${item.comisionConjunta}` : ''}
+              {item.comisionConjunta && !item.autoridadLider ? ` (${item.comisionConjunta})` : ''}
+            </dd>
+          </div>
+        )}
+
+        {item.departamentos && (
+          <div>
+            <dt className="text-[#646B66]">Jurisdicción departamental</dt>
+            <dd className="font-medium text-[#1C1E1D]">{item.departamentos}</dd>
+          </div>
+        )}
+
+        {item.resolucion && (
+          <div className="sm:col-span-2">
+            <dt className="text-[#646B66]">Acto administrativo de adopción</dt>
+            <dd className="font-mono-tabular text-[#1C1E1D]">
+              {item.resolucion}
+              {item.anioResolucion ? ` (${item.anioResolucion})` : ''}
+            </dd>
+          </div>
+        )}
+      </dl>
+
+      {item.municipios && item.municipios.length > 0 && (
+        <div className="mt-2.5 border-t border-[#ECEEE9] pt-2 text-[11px]">
+          <span className="font-semibold text-[#1C1E1D]">Municipios que comparten la cuenca: </span>
+          <span className="text-[#4A504D]">{item.municipios.join(', ')}.</span>
+        </div>
+      )}
+
+      {item.microcuencas && item.microcuencas.length > 0 && (
+        <div className="mt-2 text-[11px]">
+          <span className="font-semibold text-[#1C1E1D]">Microcuencas principales: </span>
+          <span className="text-[#4A504D]">{item.microcuencas.join(', ')}.</span>
+        </div>
+      )}
+
+      {item.nota && (
+        <p className="mt-2 border-t border-[#ECEEE9] pt-2 text-[11px] leading-relaxed text-[#3A3F3D]">
+          {item.nota}
+        </p>
+      )}
+
+      {item.observacion && (
+        <p className="mt-1.5 text-[11px] italic text-[#5E6560]">{item.observacion}</p>
+      )}
+    </div>
+  );
+}
+
 export function ResultsDossierCard({
   selection,
   descriptions,
@@ -77,6 +185,8 @@ export function ResultsDossierCard({
   const nearbyList = selection.analysis.caucesOrdenados.slice(0, 4);
   const activeStreamId = selection.highlightedStreamId ?? nearest?.id ?? null;
   const altFloor = getAltitudinalFloor(selection.elevationMeters);
+  const pomcaList = selection.pomcaCuencas ?? [];
+  const riverProfile = selection.riverProfile ?? null;
 
   const handleCopyLink = async () => {
     try {
@@ -197,11 +307,17 @@ export function ResultsDossierCard({
       ? `visualizador.html?cuenca=${encodeURIComponent(selection.codSzh)}`
       : 'visualizador.html';
 
-  // Build deduplicated & clickable hydrological flow steps
+  // Integrate altitude directly into the starting node of the water flow chain
+  const basePointLabel = selection.placeLabel || 'Punto consultado';
+  const pointNodeLabel =
+    selection.elevationMeters !== null
+      ? `${basePointLabel} (${selection.elevationMeters.toLocaleString('es-CO')} m s. n. m.)`
+      : basePointLabel;
+
   const rawFlowSteps: FlowStep[] = [
     {
       id: 'punto',
-      label: selection.placeLabel || 'Punto consultado',
+      label: pointNodeLabel,
       role: 'punto',
       onClick: onFocusPoint,
     },
@@ -256,6 +372,20 @@ export function ResultsDossierCard({
       }
     }
     chainSteps.push(step);
+  }
+
+  // Compute altitudinal gradient marker position (0% = high origin, 100% = downstream mouth/sea)
+  let markerPercent: number | null = null;
+  if (selection.elevationMeters !== null) {
+    if (riverProfile) {
+      const highM = Math.max(riverProfile.altitudNacimientoM, riverProfile.altitudDesembocaduraM + 50);
+      const lowM = Math.min(riverProfile.altitudDesembocaduraM, highM - 50);
+      const ratio = (highM - selection.elevationMeters) / (highM - lowM);
+      markerPercent = Math.max(4, Math.min(96, Math.round(ratio * 100)));
+    } else {
+      const ratio = (4000 - selection.elevationMeters) / 4000;
+      markerPercent = Math.max(4, Math.min(96, Math.round(ratio * 100)));
+    }
   }
 
   return (
@@ -375,7 +505,7 @@ export function ResultsDossierCard({
             )}
           </p>
 
-          {/* Clickable Hydrological flow chain */}
+          {/* Clickable Hydrological flow chain with altitude */}
           <div>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <p className="text-xs font-semibold text-[#1C1E1D]">Recorrido del agua</p>
@@ -408,6 +538,130 @@ export function ResultsDossierCard({
                 </span>
               ))}
             </div>
+          </div>
+
+          {/* Altitudinal gradient bar (Nacimiento -> Tu punto DEM -> Desembocadura) */}
+          <div className="rounded-lg border border-[#E0E3DC] bg-white p-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 font-display text-xs font-semibold text-[#1C1E1D]">
+                <Mountain className="h-3.5 w-3.5 text-[#647759]" aria-hidden="true" />
+                <span>
+                  {riverProfile
+                    ? `Gradiente altitudinal · ${riverProfile.rioPrincipal}`
+                    : 'Gradiente altitudinal del territorio'}
+                </span>
+              </span>
+              {selection.elevationMeters !== null && (
+                <span className="font-mono-tabular text-[11px] font-semibold text-[#9E6630]">
+                  Tu punto: {selection.elevationMeters.toLocaleString('es-CO')} m s. n. m.
+                </span>
+              )}
+            </div>
+
+            {/* Gradient track */}
+            <div className="relative mt-3 h-2.5 w-full rounded-full bg-gradient-to-r from-[#647759] via-[#B17F4D] to-[#6BA4AC]">
+              {markerPercent !== null && (
+                <div
+                  style={{ left: `${markerPercent}%` }}
+                  title={
+                    selection.elevationMeters !== null
+                      ? `Punto consultado: ${selection.elevationMeters.toLocaleString('es-CO')} m s. n. m.`
+                      : undefined
+                  }
+                  className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2"
+                >
+                  <span className="block h-4 w-4 rounded-full border-2 border-white bg-[#9E6630] shadow" />
+                </div>
+              )}
+            </div>
+
+            {riverProfile ? (
+              <div className="mt-2.5 grid grid-cols-2 gap-3 text-[11px] text-[#4A504D]">
+                <div>
+                  <span className="font-mono-tabular font-semibold text-[#3F5339]">
+                    Nacimiento · {riverProfile.altitudNacimientoM.toLocaleString('es-CO')} m
+                  </span>
+                  <p className="mt-0.5 leading-snug text-[#5E6560]">{riverProfile.nacimiento}</p>
+                </div>
+                <div className="text-right">
+                  <span className="font-mono-tabular font-semibold text-[#1B5872]">
+                    Desembocadura · {riverProfile.altitudDesembocaduraM.toLocaleString('es-CO')} m
+                  </span>
+                  <p className="mt-0.5 leading-snug text-[#5E6560]">{riverProfile.desembocadura}</p>
+                </div>
+              </div>
+            ) : (
+              <div className="mt-2 flex items-center justify-between font-mono-tabular text-[11px] text-[#5E6560]">
+                <span>Alta montaña / Páramo · 4.000+ m</span>
+                <span>Piso templado · 1.500 m</span>
+                <span>Nivel del mar · 0 m</span>
+              </div>
+            )}
+          </div>
+
+          {/* Explicit 4-Level Hydrographic Breakdown (IDEAM + POMCA) */}
+          <div className="space-y-2.5 border-t border-[#E4E7DF] pt-4">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1C1E1D]">
+                <FileCheck2 className="h-3.5 w-3.5 text-[#647759]" aria-hidden="true" />
+                <span>Jerarquía hidrográfica oficial (4 niveles)</span>
+              </p>
+              <span className="font-mono-tabular text-[11px] text-[#646B66]">
+                Zonificación IDEAM · MADS
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 text-xs">
+              <button
+                type="button"
+                onClick={onFocusMacrocuenca}
+                className="cursor-pointer rounded-lg border border-[#E0E3DC] bg-white px-3 py-2 text-left transition-colors hover:border-[#647759]"
+              >
+                <span className="block font-mono-tabular text-[10px] uppercase tracking-wider text-[#646B66]">
+                  1. Área Hidrográfica · Cód. {selection.codAh}
+                </span>
+                <span className="mt-0.5 block truncate font-display font-semibold text-[#1C1E1D]">
+                  {ahDisplay}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={onFocusZona}
+                className="cursor-pointer rounded-lg border border-[#E0E3DC] bg-white px-3 py-2 text-left transition-colors hover:border-[#246E8C]"
+              >
+                <span className="block font-mono-tabular text-[10px] uppercase tracking-wider text-[#646B66]">
+                  2. Zona Hidrográfica · Cód. {selection.codZh}
+                </span>
+                <span className="mt-0.5 block truncate font-display font-semibold text-[#1C1E1D]">
+                  {selection.nomZh}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={onZoomToBasin}
+                className="cursor-pointer rounded-lg border border-[#D7DFD1] bg-[#F3F6F0] px-3 py-2 text-left transition-colors hover:border-[#647759]"
+              >
+                <span className="block font-mono-tabular text-[10px] uppercase tracking-wider text-[#4F6045]">
+                  3. Subzona Hidrográfica · Cód. {selection.codSzh}
+                </span>
+                <span className="mt-0.5 block truncate font-display font-semibold text-[#1C1E1D]">
+                  {selection.nomSzh}
+                </span>
+              </button>
+            </div>
+
+            {pomcaList.length > 0 && (
+              <div className="space-y-2 pt-1">
+                <p className="font-mono-tabular text-[11px] font-medium text-[#545B57]">
+                  4. Cuenca / Nivel subsiguiente objeto de ordenación (POMCA)
+                </p>
+                {pomcaList.map((pomcaItem) => (
+                  <PomcaSubBasinCard key={`${pomcaItem.codigo}-${pomcaItem.nombre}`} item={pomcaItem} />
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Interactive nearby streams */}
