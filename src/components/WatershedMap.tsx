@@ -427,7 +427,7 @@ export function WatershedMap({
           source: 'highlighted-stream',
           filter: ['==', ['geometry-type'], 'Polygon'],
           paint: {
-            'fill-color': '#0E7490',
+            'fill-color': '#C84B31',
             'fill-opacity': 0.88,
           },
         },
@@ -456,7 +456,7 @@ export function WatershedMap({
           source: 'highlighted-stream',
           layout: { 'line-cap': 'round', 'line-join': 'round' },
           paint: {
-            'line-color': '#0E7490',
+            'line-color': '#C84B31',
             'line-width': ['interpolate', ['linear'], ['zoom'], 8, 2.6, 14, 4.2],
             'line-opacity': 1,
           },
@@ -472,7 +472,7 @@ export function WatershedMap({
         filter: ['==', ['geometry-type'], 'LineString'],
         layout: { 'line-cap': 'round' },
         paint: {
-          'line-color': '#0E7490',
+          'line-color': '#C84B31',
           'line-width': 2,
           'line-dasharray': [2.2, 2.2],
           'line-opacity': 0.92,
@@ -486,7 +486,7 @@ export function WatershedMap({
         filter: ['==', ['geometry-type'], 'Point'],
         paint: {
           'circle-radius': 4.5,
-          'circle-color': '#0E7490',
+          'circle-color': '#C84B31',
           'circle-stroke-width': 2,
           'circle-stroke-color': '#FFFFFF',
         },
@@ -903,6 +903,7 @@ export function WatershedMap({
             <SearchBar
               subzones={subzones}
               mainRivers={mainRivers}
+              activeSelection={selection}
               onSelectSuggestion={onSearchSelect}
             />
           </div>
@@ -1048,10 +1049,10 @@ export function WatershedMap({
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span
-                className="h-0 w-4 border-t-2 border-dashed border-[#0E7490]"
+                className="h-0 w-4 border-t-2 border-dashed border-[#C84B31]"
                 aria-hidden="true"
               />
-              Cauce más cercano
+              Cauce consultado
             </span>
           </div>
         )}

@@ -649,6 +649,7 @@ export default function App() {
                   <SearchBar
                     subzones={subzones}
                     mainRivers={mainRivers}
+                    activeSelection={selection}
                     onSelectSuggestion={handleSearchSelect}
                   />
                 </div>
@@ -813,10 +814,10 @@ export default function App() {
                   </span>
                   <span className="inline-flex items-center gap-2">
                     <span
-                      className="h-0 w-4 border-t-2 border-dashed border-[#0E7490]"
+                      className="h-0 w-4 border-t-2 border-dashed border-[#C84B31]"
                       aria-hidden="true"
                     />
-                    Cauce más cercano
+                    Cauce consultado
                   </span>
                 </div>
 

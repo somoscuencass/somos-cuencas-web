@@ -4,6 +4,7 @@ import type {
   MunicipioRecord,
   QuebradaIndexTuple,
   SearchSuggestion,
+  SelectedWatershedState,
   StreamCollection,
   SubzoneCollection,
 } from '../types/watershed';
@@ -25,10 +26,30 @@ import {
 interface SearchBarProps {
   subzones: SubzoneCollection | null;
   mainRivers: StreamCollection | null;
+  activeSelection?: SelectedWatershedState | null;
   onSelectSuggestion: (suggestion: SearchSuggestion) => void;
 }
 
-export function SearchBar({ subzones, mainRivers, onSelectSuggestion }: SearchBarProps) {
+function stripWaterPrefixes(norm: string): string {
+  return norm
+    .replace(/^(quebrada|q\.|qbd\.|cano|arroyo|rio|brazo|zanjon|corriente|agua)\s+/i, '')
+    .trim();
+}
+
+function stripLeadingArticles(norm: string): string {
+  return norm.replace(/^(el|la|los|las|del|de)\s+/i, '').trim();
+}
+
+function getCoreStreamKey(rawName: string): string {
+  return stripLeadingArticles(stripWaterPrefixes(normalizeText(rawName)));
+}
+
+export function SearchBar({
+  subzones,
+  mainRivers,
+  activeSelection = null,
+  onSelectSuggestion,
+}: SearchBarProps) {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [municipios, setMunicipios] = useState<MunicipioRecord[]>([]);
@@ -52,7 +73,6 @@ export function SearchBar({ subzones, mainRivers, onSelectSuggestion }: SearchBa
       .finally(() => setLoadingIndex(false));
   };
 
-  // Gently preload static R2 indexes shortly after mount so first keystroke is instant
   useEffect(() => {
     const timer = window.setTimeout(() => {
       ensureIndexesLoaded();
@@ -60,10 +80,20 @@ export function SearchBar({ subzones, mainRivers, onSelectSuggestion }: SearchBa
     return () => window.clearTimeout(timer);
   }, []);
 
-  // Deduplicated index of major rivers for instant search
+  // Pre-normalize global quebradas index once to keep typing smooth on mobile
+  const normalizedQuebradas = useMemo(() => {
+    return quebradasIndex.map((item) => {
+      const norm = normalizeText(item[0]);
+      const stripped = stripWaterPrefixes(norm);
+      const core = stripLeadingArticles(stripped);
+      return { item, norm, stripped, core };
+    });
+  }, [quebradasIndex]);
+
+  // Deduplicated index of major rivers
   const riverIndex = useMemo(() => {
     if (!mainRivers?.features) return [];
-    const byKey = new Map<string, { name: string; point: [number, number]; span: number }>();
+    const byKey = new Map<string, { name: string; norm: string; point: [number, number]; span: number }>();
     for (const f of mainRivers.features) {
       const name = getStreamName(f.properties);
       if (name === 'Cauce sin nombre oficial') continue;
@@ -75,6 +105,7 @@ export function SearchBar({ subzones, mainRivers, onSelectSuggestion }: SearchBa
       if (!prev || span > prev.span) {
         byKey.set(key, {
           name,
+          norm: key,
           point: [(b[0][0] + b[1][0]) / 2, (b[0][1] + b[1][1]) / 2],
           span,
         });
@@ -83,10 +114,42 @@ export function SearchBar({ subzones, mainRivers, onSelectSuggestion }: SearchBa
     return Array.from(byKey.values());
   }, [mainRivers]);
 
-  // Layer 1 & Layer 2: Instant search over DIVIPOLA municipalities, subzones, major rivers & global quebradas
+  // Deduplicated index of quebradas currently loaded in the active watershed
+  const activeSubzoneStreams = useMemo(() => {
+    if (!activeSelection?.quebradas?.features) return [];
+    const byNorm = new Map<
+      string,
+      { name: string; norm: string; stripped: string; core: string; point: [number, number]; span: number }
+    >();
+    for (const f of activeSelection.quebradas.features) {
+      const name = getStreamName(f.properties);
+      if (name === 'Cauce sin nombre oficial') continue;
+      const b = getGeometryBounds(f.geometry);
+      if (!b) continue;
+      const span = Math.hypot(b[1][0] - b[0][0], b[1][1] - b[0][1]);
+      const norm = normalizeText(name);
+      const prev = byNorm.get(norm);
+      if (!prev || span > prev.span) {
+        const stripped = stripWaterPrefixes(norm);
+        byNorm.set(norm, {
+          name,
+          norm,
+          stripped,
+          core: stripLeadingArticles(stripped),
+          point: [(b[0][0] + b[1][0]) / 2, (b[0][1] + b[1][1]) / 2],
+          span,
+        });
+      }
+    }
+    return Array.from(byNorm.values());
+  }, [activeSelection]);
+
+  // Layer 1 & Layer 2: Instant search over DIVIPOLA municipalities, subzones, major rivers & quebradas
   const localResults = useMemo<SearchSuggestion[]>(() => {
     const q = normalizeText(query);
     if (q.length < 2) return [];
+    const qStripped = stripWaterPrefixes(q);
+    const qCore = stripLeadingArticles(qStripped);
 
     // 1. Municipalities (DANE DIVIPOLA 1,122 records)
     const mpioExact: SearchSuggestion[] = [];
@@ -96,33 +159,20 @@ export function SearchBar({ subzones, mainRivers, onSelectSuggestion }: SearchBa
     for (const m of municipios) {
       const normName = normalizeText(m.n);
       const normDept = normalizeText(m.d);
+      const suggestion: SearchSuggestion = {
+        id: `mpio-${m.c}`,
+        label: m.n,
+        sublabel: `${m.d} · ${m.t ?? 'Municipio'}`,
+        kind: 'municipio',
+        point: [m.lng, m.lat],
+        zoom: 11.8,
+      };
       if (normName === q) {
-        mpioExact.push({
-          id: `mpio-${m.c}`,
-          label: m.n,
-          sublabel: `${m.d} · ${m.t ?? 'Municipio'} (DIVIPOLA ${m.c})`,
-          kind: 'municipio',
-          point: [m.lng, m.lat],
-          zoom: 11.8,
-        });
+        mpioExact.push(suggestion);
       } else if (normName.startsWith(q)) {
-        mpioPrefix.push({
-          id: `mpio-${m.c}`,
-          label: m.n,
-          sublabel: `${m.d} · ${m.t ?? 'Municipio'} (DIVIPOLA ${m.c})`,
-          kind: 'municipio',
-          point: [m.lng, m.lat],
-          zoom: 11.8,
-        });
+        mpioPrefix.push(suggestion);
       } else if (normName.includes(q) || `${normName} ${normDept}`.includes(q)) {
-        mpioPartial.push({
-          id: `mpio-${m.c}`,
-          label: m.n,
-          sublabel: `${m.d} · ${m.t ?? 'Municipio'} (DIVIPOLA ${m.c})`,
-          kind: 'municipio',
-          point: [m.lng, m.lat],
-          zoom: 11.8,
-        });
+        mpioPartial.push(suggestion);
       }
     }
     const mpioMatches = [...mpioExact, ...mpioPrefix, ...mpioPartial].slice(0, 4);
@@ -143,7 +193,7 @@ export function SearchBar({ subzones, mainRivers, onSelectSuggestion }: SearchBa
           szhMatches.push({
             id: `szh-${codSzh}`,
             label: nomSzh,
-            sublabel: `Subzona ${codSzh} · ${getDisplayAhName(nomAh)}`,
+            sublabel: `Cuenca · Macrocuenca ${getDisplayAhName(nomAh)}`,
             kind: 'cuenca',
             point: getFeatureInteriorPoint(f),
             codSzh,
@@ -156,9 +206,9 @@ export function SearchBar({ subzones, mainRivers, onSelectSuggestion }: SearchBa
     // 3. Major rivers
     const riverMatches: SearchSuggestion[] = [];
     for (const r of riverIndex) {
-      if (normalizeText(r.name).includes(q)) {
+      if (r.norm.includes(q) || (qCore.length >= 3 && getCoreStreamKey(r.name).includes(qCore))) {
         riverMatches.push({
-          id: `rio-${normalizeText(r.name)}`,
+          id: `rio-${r.norm}`,
           label: r.name,
           sublabel: 'Río principal · Red hidrográfica',
           kind: 'rio',
@@ -169,49 +219,127 @@ export function SearchBar({ subzones, mainRivers, onSelectSuggestion }: SearchBa
       if (riverMatches.length >= 2) break;
     }
 
-    // 4. Local quebradas & caños index (59,344 streams across Colombia)
+    // 4. Quebradas: active watershed FIRST, then global 59,344 index, strictly deduplicated by (stream + subzone)
     const quebradaMatches: SearchSuggestion[] = [];
-    if (q.length >= 3 && quebradasIndex.length > 0) {
-      const qExact: QuebradaIndexTuple[] = [];
-      const qStarts: QuebradaIndexTuple[] = [];
-      const qContains: QuebradaIndexTuple[] = [];
+    const seenStreamKeys = new Set<string>();
 
-      for (const item of quebradasIndex) {
-        const normStream = normalizeText(item[0]);
-        const stripped = normStream.replace(/^(quebrada|cano|arroyo|rio|brazo|zanjon)\s+/i, '');
-        if (normStream === q || stripped === q) {
-          qExact.push(item);
-        } else if (normStream.startsWith(q) || stripped.startsWith(q)) {
-          qStarts.push(item);
-        } else if (normStream.includes(q)) {
-          qContains.push(item);
+    const pushUniqueQuebrada = (
+      name: string,
+      lng: number,
+      lat: number,
+      knownSubzoneCode?: string,
+      knownSubzoneName?: string,
+    ): boolean => {
+      const parentSzh = knownSubzoneCode ? null : findSubzoneAtPoint(subzones, lng, lat);
+      const parentCode =
+        knownSubzoneCode ??
+        (parentSzh ? getProp(parentSzh.properties, 'cod_szh').replace(/\.0$/, '') : undefined);
+      const parentName =
+        knownSubzoneName ?? (parentSzh ? getProp(parentSzh.properties, 'nom_szh') : null);
+
+      const coreKey = getCoreStreamKey(name) || normalizeText(name);
+      // Deduplicate same quebrada name inside the same subzone (or within ~5km grid if outside)
+      const dedupeKey = parentCode
+        ? `${coreKey}|szh:${parentCode}`
+        : `${coreKey}|${(Math.round(lng * 20) / 20).toFixed(2)}|${(Math.round(lat * 20) / 20).toFixed(2)}`;
+      if (seenStreamKeys.has(dedupeKey)) return false;
+      seenStreamKeys.add(dedupeKey);
+
+      quebradaMatches.push({
+        id: `qbd-${coreKey}-${parentCode ?? 'x'}-${lng.toFixed(3)}-${lat.toFixed(3)}`,
+        label: name,
+        sublabel: parentName
+          ? `Quebrada / cauce · Cuenca ${parentName}`
+          : `Quebrada / cauce · ${lat.toFixed(2)}° N, ${Math.abs(lng).toFixed(2)}° O`,
+        kind: 'quebrada',
+        point: [lng, lat],
+        codSzh: parentCode,
+        zoom: 13.5,
+      });
+      return true;
+    };
+
+    if (q.length >= 3) {
+      // 4a. Active subzone local streams (guaranteed hit for streams in your current cuenca)
+      if (activeSelection && activeSubzoneStreams.length > 0) {
+        const localHits = activeSubzoneStreams
+          .filter(
+            (s) =>
+              s.norm.includes(q) ||
+              s.stripped.includes(qStripped) ||
+              (qCore.length >= 3 && s.core.includes(qCore)),
+          )
+          .sort((a, b) => {
+            const aExact = a.norm === q || a.stripped === qStripped || a.core === qCore ? 0 : 1;
+            const bExact = b.norm === q || b.stripped === qStripped || b.core === qCore ? 0 : 1;
+            return aExact - bExact;
+          });
+
+        for (const hit of localHits) {
+          pushUniqueQuebrada(
+            hit.name,
+            hit.point[0],
+            hit.point[1],
+            activeSelection.codSzh,
+            activeSelection.nomSzh,
+          );
+          if (quebradaMatches.length >= 3) break;
         }
-        if (qExact.length >= 4) break;
       }
 
-      const candidates = [...qExact, ...qStarts, ...qContains].slice(0, 4);
-      for (const [name, lng, lat] of candidates) {
-        const parentSzh = findSubzoneAtPoint(subzones, lng, lat);
-        const parentName = parentSzh ? getProp(parentSzh.properties, 'nom_szh') : null;
-        const parentCode = parentSzh
-          ? getProp(parentSzh.properties, 'cod_szh').replace(/\.0$/, '')
-          : undefined;
-        quebradaMatches.push({
-          id: `qbd-${normalizeText(name)}-${lng.toFixed(3)}-${lat.toFixed(3)}`,
-          label: name,
-          sublabel: parentName
-            ? `Quebrada / cauce · Subzona ${parentName}`
-            : `Quebrada / cauce · ${lat.toFixed(2)}° N, ${Math.abs(lng).toFixed(2)}° O`,
-          kind: 'quebrada',
-          point: [lng, lat],
-          codSzh: parentCode,
-          zoom: 13.5,
+      // 4b. Global index scan (ranked by exact/prefix + proximity to active point)
+      if (normalizedQuebradas.length > 0 && quebradaMatches.length < 6) {
+        const scored: Array<{ rank: number; dist: number; item: QuebradaIndexTuple }> = [];
+        const refLng = activeSelection?.point[0];
+        const refLat = activeSelection?.point[1];
+
+        for (let i = 0; i < normalizedQuebradas.length; i++) {
+          const entry = normalizedQuebradas[i];
+          let rank = -1;
+          if (
+            entry.norm === q ||
+            entry.stripped === q ||
+            (qCore.length >= 3 && entry.core === qCore)
+          ) {
+            rank = 0;
+          } else if (
+            entry.norm.startsWith(q) ||
+            entry.stripped.startsWith(qStripped) ||
+            (qCore.length >= 3 && entry.core.startsWith(qCore))
+          ) {
+            rank = 1;
+          } else if (
+            entry.norm.includes(q) ||
+            (qCore.length >= 3 && entry.core.includes(qCore))
+          ) {
+            rank = 2;
+          }
+
+          if (rank >= 0) {
+            const dist =
+              refLng !== undefined && refLat !== undefined
+                ? Math.hypot(entry.item[1] - refLng, entry.item[2] - refLat)
+                : 999;
+            scored.push({ rank, dist, item: entry.item });
+            // Cap raw pool generously to keep sort instant while preserving regional matches
+            if (scored.length >= 240 && rank > 0) continue;
+          }
+        }
+
+        scored.sort((a, b) => {
+          if (a.rank !== b.rank) return a.rank - b.rank;
+          return a.dist - b.dist;
         });
+
+        for (const s of scored) {
+          pushUniqueQuebrada(s.item[0], s.item[1], s.item[2]);
+          if (quebradaMatches.length >= 6) break;
+        }
       }
     }
 
     return [...mpioMatches, ...szhMatches, ...riverMatches, ...quebradaMatches];
-  }, [query, municipios, subzones, riverIndex, quebradasIndex]);
+  }, [query, municipios, subzones, riverIndex, activeSelection, activeSubzoneStreams, normalizedQuebradas]);
 
   // Layer 3: Debounced Photon geocoding for veredas, barrios, corregimientos & rural landmarks
   useEffect(() => {
@@ -238,13 +366,25 @@ export function SearchBar({ subzones, mainRivers, onSelectSuggestion }: SearchBa
     };
   }, [query]);
 
+  // Cross-layer deduplication: never show a Photon place duplicating an already-listed stream or municipality
   const combined = useMemo(() => {
-    const seenLabels = new Set<string>();
     const merged: SearchSuggestion[] = [];
     for (const item of [...localResults, ...remoteResults]) {
-      const key = `${item.kind === 'municipio' || item.kind === 'lugar' ? 'place' : item.kind}|${normalizeText(item.label)}|${item.point[0].toFixed(2)}|${item.point[1].toFixed(2)}`;
-      if (seenLabels.has(key)) continue;
-      seenLabels.add(key);
+      const itemNorm = normalizeText(item.label);
+      const itemCore = getCoreStreamKey(item.label);
+      const isDuplicate = merged.some((existing) => {
+        const exNorm = normalizeText(existing.label);
+        const exCore = getCoreStreamKey(existing.label);
+        const sameName =
+          itemNorm === exNorm || (itemCore.length >= 4 && itemCore === exCore);
+        if (!sameName) return false;
+        const distDeg = Math.hypot(
+          item.point[0] - existing.point[0],
+          item.point[1] - existing.point[1],
+        );
+        return distDeg < 0.14;
+      });
+      if (isDuplicate) continue;
       merged.push(item);
       if (merged.length >= 9) break;
     }
