@@ -1,0 +1,1097 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ensayos · Somos Cuencas — Comunidad, agua y territorio</title>
+    <meta
+      name="description"
+      content="Ensayos críticos, memoria territorial y ecología política del agua desde las cuencas de Colombia. Publicaciones abiertas de Somos Cuencas en Substack."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-paper: #f8f9f6;
+        --bg-card: #ffffff;
+        --bg-soft: #f2f4ee;
+        --ink-main: #1c1e1d;
+        --ink-body: #3a3f3d;
+        --ink-muted: #5e6560;
+        --forest: #647759;
+        --forest-dark: #4f6045;
+        --ochre: #9e6630;
+        --river: #1b5872;
+        --border: #d4d7d0;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        background-color: var(--bg-paper);
+        color: var(--ink-main);
+        line-height: 1.65;
+        overflow-x: hidden;
+      }
+
+      h1, h2, h3, h4, .font-display {
+        font-family: 'Outfit', system-ui, sans-serif;
+      }
+
+      .font-mono {
+        font-family: 'IBM Plex Mono', ui-monospace, monospace;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Full-bleed square topographic contour backdrop (distinct pattern for Ensayos) */
+      .topo-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        opacity: 0.48;
+      }
+
+      .topo-backdrop svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      .container {
+        position: relative;
+        z-index: 1;
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+
+      @media (min-width: 640px) {
+        .container {
+          padding: 0 40px;
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .container {
+          padding: 0 64px;
+        }
+      }
+
+      /* Topbar matching Somos Cuencas */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        height: 76px;
+        border-bottom: 1px solid var(--border);
+        background: rgba(249, 249, 247, 0.96);
+        backdrop-filter: blur(6px);
+      }
+
+      .topbar-inner {
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+      }
+
+      .brand-link {
+        display: inline-flex;
+        align-items: center;
+        height: 44px;
+        text-decoration: none;
+      }
+
+      .brand-link img {
+        height: 40px;
+        width: auto;
+        display: block;
+      }
+
+      .nav-desktop {
+        display: none;
+        align-items: center;
+        gap: 32px;
+        font-family: 'Outfit', sans-serif;
+        font-size: 15px;
+        font-weight: 600;
+      }
+
+      @media (min-width: 768px) {
+        .nav-desktop {
+          display: flex;
+        }
+      }
+
+      .nav-desktop a {
+        color: var(--ink-main);
+        text-decoration: none;
+        padding-bottom: 2px;
+        border-bottom: 2px solid transparent;
+        transition: color 0.15s ease, border-color 0.15s ease;
+      }
+
+      .nav-desktop a:hover {
+        color: var(--forest);
+        border-bottom-color: var(--forest);
+      }
+
+      .nav-desktop a.active {
+        color: var(--forest-dark);
+        border-bottom-color: var(--forest);
+      }
+
+      .mobile-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border: none;
+        background: transparent;
+        color: var(--ink-main);
+        cursor: pointer;
+      }
+
+      @media (min-width: 768px) {
+        .mobile-toggle {
+          display: none;
+        }
+      }
+
+      .nav-mobile {
+        display: none;
+        border-bottom: 1px solid var(--border);
+        background: #f9f9f7;
+        padding: 16px 24px;
+      }
+
+      .nav-mobile.open {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 12px;
+      }
+
+      .nav-mobile a {
+        font-family: 'Outfit', sans-serif;
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--ink-main);
+        text-decoration: none;
+      }
+
+      /* Split Editorial Hero */
+      .hero {
+        padding: 56px 0 40px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 32px;
+        align-items: end;
+      }
+
+      @media (min-width: 960px) {
+        .hero-grid {
+          grid-template-columns: 1.45fr 0.95fr;
+          gap: 48px;
+        }
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--forest);
+        color: #ffffff;
+        font-family: 'Outfit', sans-serif;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        padding: 5px 14px;
+        border-radius: 999px;
+      }
+
+      .hero h1 {
+        margin: 14px 0 0;
+        font-size: clamp(2.1rem, 4.2vw, 3.25rem);
+        font-weight: 700;
+        line-height: 1.08;
+        letter-spacing: -0.025em;
+        color: var(--ink-main);
+      }
+
+      .hero-lead {
+        margin: 16px 0 0;
+        max-width: 62ch;
+        font-size: 16.5px;
+        color: var(--ink-body);
+      }
+
+      .substack-box {
+        background: rgba(255, 255, 255, 0.94);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 22px 24px;
+        box-shadow: 0 8px 24px rgba(28, 30, 29, 0.04);
+      }
+
+      .substack-box-kicker {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--ochre);
+      }
+
+      .substack-box h2 {
+        margin: 6px 0 8px;
+        font-size: 18px;
+        font-weight: 700;
+      }
+
+      .substack-box p {
+        margin: 0 0 16px;
+        font-size: 13.5px;
+        color: var(--ink-muted);
+        line-height: 1.55;
+      }
+
+      .btn-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--forest);
+        color: #ffffff;
+        text-decoration: none;
+        font-family: 'Outfit', sans-serif;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 10px 16px;
+        border-radius: 8px;
+        transition: background 0.15s ease;
+      }
+
+      .btn-primary:hover {
+        background: var(--forest-dark);
+      }
+
+      .btn-secondary {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--bg-paper);
+        color: var(--ink-main);
+        border: 1px solid var(--border);
+        text-decoration: none;
+        font-family: 'Outfit', sans-serif;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 10px 16px;
+        border-radius: 8px;
+        transition: border-color 0.15s ease, color 0.15s ease;
+      }
+
+      .btn-secondary:hover {
+        border-color: var(--forest);
+        color: var(--forest-dark);
+      }
+
+      /* Essays Section */
+      .essays-section {
+        padding: 48px 0 80px;
+      }
+
+      .section-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 28px;
+      }
+
+      .section-bar h2 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 700;
+      }
+
+      .feed-status {
+        font-size: 12px;
+        color: var(--ink-muted);
+      }
+
+      /* Featured Lead Essay */
+      .featured-card {
+        display: grid;
+        grid-template-columns: 1fr;
+        background: rgba(255, 255, 255, 0.96);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+        margin-bottom: 28px;
+        box-shadow: 0 12px 32px rgba(28, 30, 29, 0.05);
+      }
+
+      @media (min-width: 860px) {
+        .featured-card.has-cover {
+          grid-template-columns: 1.05fr 1.25fr;
+        }
+      }
+
+      .featured-cover {
+        width: 100%;
+        height: 100%;
+        min-height: 240px;
+        max-height: 360px;
+        object-fit: cover;
+        display: block;
+        background: #e8ece3;
+      }
+
+      .featured-body {
+        padding: 28px 30px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .essay-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        color: var(--ink-muted);
+      }
+
+      .essay-tag {
+        color: var(--ochre);
+        font-weight: 600;
+      }
+
+      .featured-body h3 {
+        margin: 10px 0 12px;
+        font-size: clamp(1.4rem, 2.5vw, 1.9rem);
+        font-weight: 700;
+        line-height: 1.18;
+        letter-spacing: -0.015em;
+      }
+
+      .featured-body h3 a {
+        color: var(--ink-main);
+        text-decoration: none;
+      }
+
+      .featured-body h3 a:hover {
+        color: var(--forest-dark);
+      }
+
+      .essay-excerpt {
+        margin: 0 0 20px;
+        font-size: 15px;
+        color: var(--ink-body);
+        line-height: 1.65;
+      }
+
+      .read-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-family: 'Outfit', sans-serif;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--forest-dark);
+        text-decoration: none;
+        border-bottom: 1.5px solid var(--forest);
+        padding-bottom: 2px;
+        align-self: flex-start;
+      }
+
+      .read-link:hover {
+        color: var(--ink-main);
+        border-bottom-color: var(--ink-main);
+      }
+
+      /* Grid of subsequent essays */
+      .essays-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 22px;
+      }
+
+      @media (min-width: 768px) {
+        .essays-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      .essay-card {
+        background: rgba(255, 255, 255, 0.96);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 24px 26px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        transition: border-color 0.15s ease, transform 0.15s ease;
+      }
+
+      .essay-card:hover {
+        border-color: var(--forest);
+        transform: translateY(-2px);
+      }
+
+      .essay-card h3 {
+        margin: 10px 0;
+        font-size: 1.22rem;
+        font-weight: 700;
+        line-height: 1.25;
+      }
+
+      .essay-card h3 a {
+        color: var(--ink-main);
+        text-decoration: none;
+      }
+
+      .essay-card h3 a:hover {
+        color: var(--forest-dark);
+      }
+
+      .essay-card p {
+        margin: 0 0 18px;
+        font-size: 14px;
+        color: var(--ink-body);
+        line-height: 1.6;
+      }
+
+      /* Shared Footer */
+      .site-footer {
+        position: relative;
+        z-index: 1;
+        border-top: 1px solid var(--border);
+        background: rgba(248, 249, 246, 0.96);
+        padding: 64px 0 72px;
+      }
+
+      .footer-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+
+      @media (min-width: 820px) {
+        .footer-grid {
+          grid-template-columns: 0.95fr 1.25fr;
+          gap: 64px;
+        }
+      }
+
+      .footer-channels {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      @media (min-width: 560px) {
+        .footer-channels {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      .channel-pill {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 14px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: #ffffff;
+        text-decoration: none;
+        color: var(--ink-main);
+        transition: border-color 0.15s ease;
+      }
+
+      .channel-pill:hover {
+        border-color: var(--forest);
+      }
+
+      .channel-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .channel-name {
+        font-family: 'Outfit', sans-serif;
+        font-size: 12.5px;
+        font-weight: 700;
+      }
+
+      .channel-handle {
+        font-size: 11px;
+        color: var(--ink-muted);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Full-bleed Topographic Elevation Backdrop (Square Contour Loop Motif) -->
+    <div class="topo-backdrop" aria-hidden="true">
+      <svg viewBox="0 0 1200 1200" preserveAspectRatio="xMidYMid slice" fill="none">
+        <!-- Upper-left ridge loops -->
+        <path
+          d="M-60,180 C90,140 210,70 340,120 C470,170 490,310 380,390 C270,470 110,440 -40,370"
+          stroke="#647759"
+          stroke-width="1.6"
+          stroke-opacity="0.28"
+        />
+        <path
+          d="M-40,220 C85,185 185,130 295,170 C405,210 420,310 330,370 C240,430 105,405 -30,345"
+          stroke="#647759"
+          stroke-width="1"
+          stroke-opacity="0.22"
+        />
+        <path
+          d="M15,255 C105,225 175,185 255,215 C335,245 345,310 280,350 C215,390 115,370 15,325"
+          stroke="#647759"
+          stroke-width="1"
+          stroke-opacity="0.20"
+        />
+        <!-- Upper-right massif closed contours -->
+        <path
+          d="M780,140 C910,80 1090,110 1150,230 C1210,350 1120,480 980,500 C840,520 710,430 700,300 C690,210 720,170 780,140 Z"
+          stroke="#647759"
+          stroke-width="1.6"
+          stroke-opacity="0.26"
+        />
+        <path
+          d="M820,185 C925,135 1060,160 1105,255 C1150,350 1080,445 970,460 C860,475 760,400 755,305 C750,235 775,205 820,185 Z"
+          stroke="#647759"
+          stroke-width="1"
+          stroke-opacity="0.21"
+        />
+        <path
+          d="M865,230 C940,195 1030,215 1060,280 C1090,345 1040,410 960,420 C880,430 815,375 810,310 C805,260 830,245 865,230 Z"
+          stroke="#647759"
+          stroke-width="1"
+          stroke-opacity="0.18"
+        />
+        <!-- Central valley saddle & sweeping diagonal index contours -->
+        <path
+          d="M-80,620 C160,540 360,640 580,580 C800,520 960,620 1260,560"
+          stroke="#647759"
+          stroke-width="1.7"
+          stroke-opacity="0.25"
+        />
+        <path
+          d="M-80,665 C170,585 375,685 595,625 C815,565 975,665 1260,605"
+          stroke="#647759"
+          stroke-width="1"
+          stroke-opacity="0.20"
+        />
+        <path
+          d="M-80,710 C180,630 390,730 610,670 C830,610 990,710 1260,650"
+          stroke="#647759"
+          stroke-width="1"
+          stroke-opacity="0.18"
+        />
+        <!-- Lower-left closed basin rings -->
+        <path
+          d="M140,830 C270,770 430,810 470,930 C510,1050 400,1160 250,1170 C100,1180 10,1080 20,960 C30,880 80,855 140,830 Z"
+          stroke="#647759"
+          stroke-width="1.6"
+          stroke-opacity="0.26"
+        />
+        <path
+          d="M175,875 C275,830 395,860 425,950 C455,1040 370,1120 255,1125 C140,1130 70,1055 80,965 C88,905 125,895 175,875 Z"
+          stroke="#647759"
+          stroke-width="1"
+          stroke-opacity="0.21"
+        />
+        <!-- Lower-right closed terrace loops -->
+        <path
+          d="M740,860 C890,800 1080,840 1140,970 C1200,1100 1090,1210 920,1220 C750,1230 640,1120 650,990 C660,910 690,880 740,860 Z"
+          stroke="#647759"
+          stroke-width="1.6"
+          stroke-opacity="0.24"
+        />
+        <path
+          d="M785,910 C895,865 1035,895 1080,990 C1125,1085 1040,1165 915,1170 C790,1175 710,1095 720,1000 C728,940 750,925 785,910 Z"
+          stroke="#647759"
+          stroke-width="1"
+          stroke-opacity="0.19"
+        />
+      </svg>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a href="/" class="brand-link" aria-label="Inicio Somos Cuencas">
+          <img
+            src="/logo-somos-cuencas-horizontal-color.svg"
+            alt="Somos Cuencas — Comunidad, agua y territorio"
+          />
+        </a>
+
+        <nav class="nav-desktop" aria-label="Navegación principal">
+          <a href="/#visor">Visor de cuencas</a>
+          <a href="/ensayos.html" class="active" aria-current="page">Ensayos</a>
+          <a href="/manifiesto.html">Manifiesto</a>
+          <a href="/quienes-somos.html">Quiénes somos</a>
+        </nav>
+
+        <button
+          type="button"
+          class="mobile-toggle"
+          id="mobile-menu-btn"
+          aria-expanded="false"
+          aria-label="Abrir menú"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <nav class="nav-mobile" id="mobile-menu" aria-label="Navegación móvil">
+        <a href="/#visor">Visor de cuencas</a>
+        <a href="/ensayos.html">Ensayos</a>
+        <a href="/manifiesto.html">Manifiesto</a>
+        <a href="/quienes-somos.html">Quiénes somos</a>
+      </nav>
+    </header>
+
+    <main>
+      <!-- Asymmetric Split Editorial Header -->
+      <section class="hero">
+        <div class="container hero-grid">
+          <div>
+            <span class="pill">Cuaderno de ensayos · Acceso libre</span>
+            <h1>Pensar la cuenca desde el territorio</h1>
+            <p class="hero-lead">
+              Crónicas de campo, ecología política del agua, crítica al ordenamiento de papel y
+              apuntes sobre autonomía material en el continuo rural–periurbano–urbano. Lectura
+              abierta sin muros de pago.
+            </p>
+          </div>
+
+          <aside class="substack-box" aria-label="Publicación en Substack">
+            <span class="substack-box-kicker font-mono">Cuaderno en Substack</span>
+            <h2>Lee y comparte los textos completos</h2>
+            <p>
+              Todos los ensayos se publican en acceso abierto en nuestro cuaderno de Substack y se
+              sincronizan automáticamente en esta página.
+            </p>
+            <div class="btn-row">
+              <a
+                href="https://somoscuencass.substack.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-primary"
+              >
+                <span>Abrir en Substack</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+              <a href="/#visor" class="btn-secondary">
+                <span>Ir al visor de cuencas</span>
+              </a>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Live Substack Feed Section -->
+      <section class="essays-section" aria-labelledby="heading-publicaciones">
+        <div class="container">
+          <div class="section-bar">
+            <h2 id="heading-publicaciones">Publicaciones recientes</h2>
+            <span class="feed-status font-mono" id="feed-status">
+              Sincronizando cuaderno de Substack…
+            </span>
+          </div>
+
+          <div id="essays-container"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Shared Minimalist Footer with Official Channels -->
+    <footer id="canales" class="site-footer">
+      <div class="container footer-grid">
+        <div>
+          <h2 class="font-display" style="margin: 0; font-size: 24px; font-weight: 700;">
+            Somos Cuencas
+          </h2>
+          <p style="margin: 12px 0 0; max-width: 44ch; font-size: 15px; color: var(--ink-body);">
+            Iniciativa ciudadana independiente dedicada a la defensa territorial, cartografía
+            social y control social en torno al agua.
+          </p>
+          <p
+            class="font-display"
+            style="margin: 16px 0 0; font-size: 14px; font-weight: 600; color: var(--forest-dark);"
+          >
+            Comunidad, agua y territorio
+          </p>
+          <a
+            href="mailto:contacto@somoscuencas.com"
+            class="font-display"
+            style="
+              display: inline-block;
+              margin-top: 14px;
+              font-size: 15px;
+              font-weight: 600;
+              color: var(--forest);
+              text-decoration: none;
+              border-bottom: 1px solid var(--forest);
+              padding-bottom: 2px;
+            "
+          >
+            contacto@somoscuencas.com
+          </a>
+        </div>
+
+        <div>
+          <h3 class="font-display" style="margin: 0; font-size: 16px; font-weight: 700;">
+            Sigue las investigaciones, ensayos y episodios en tu canal preferido
+          </h3>
+          <p style="margin: 6px 0 16px; font-size: 12.5px; color: var(--ink-muted);">
+            Acceso abierto sin suscripciones de pago: alertas directas en WhatsApp, ensayos en
+            Substack, video-ensayos en YouTube, pódcast en Spotify y cartografía cotidiana en redes.
+          </p>
+
+          <div class="footer-channels">
+            <a
+              href="https://whatsapp.com/channel/0029VbFICPpCMY0DvbivVi32"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="channel-pill"
+            >
+              <div class="channel-left">
+                <div>
+                  <div class="channel-name">Canal de WhatsApp</div>
+                  <div class="channel-handle font-mono">Alertas y comunidad</div>
+                </div>
+              </div>
+              <span aria-hidden="true">↗</span>
+            </a>
+
+            <a
+              href="https://somoscuencass.substack.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="channel-pill"
+            >
+              <div class="channel-left">
+                <div>
+                  <div class="channel-name">Substack · Ensayos</div>
+                  <div class="channel-handle font-mono">somoscuencass.substack.com</div>
+                </div>
+              </div>
+              <span aria-hidden="true">↗</span>
+            </a>
+
+            <a
+              href="https://www.youtube.com/@SomosCuencas"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="channel-pill"
+            >
+              <div class="channel-left">
+                <div>
+                  <div class="channel-name">YouTube</div>
+                  <div class="channel-handle font-mono">@SomosCuencas</div>
+                </div>
+              </div>
+              <span aria-hidden="true">↗</span>
+            </a>
+
+            <a
+              href="https://open.spotify.com/show/0THDQTHHoqALBUAKeLkORF?si=e4d1802f10e3433f"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="channel-pill"
+            >
+              <div class="channel-left">
+                <div>
+                  <div class="channel-name">Spotify · Pódcast</div>
+                  <div class="channel-handle font-mono">Somos Cuencas</div>
+                </div>
+              </div>
+              <span aria-hidden="true">↗</span>
+            </a>
+
+            <a
+              href="https://www.instagram.com/somoscuencass/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="channel-pill"
+            >
+              <div class="channel-left">
+                <div>
+                  <div class="channel-name">Instagram</div>
+                  <div class="channel-handle font-mono">@somoscuencass</div>
+                </div>
+              </div>
+              <span aria-hidden="true">↗</span>
+            </a>
+
+            <a
+              href="https://www.facebook.com/somoscuencas"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="channel-pill"
+            >
+              <div class="channel-left">
+                <div>
+                  <div class="channel-name">Facebook</div>
+                  <div class="channel-handle font-mono">/somoscuencas</div>
+                </div>
+              </div>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      // Mobile menu toggle
+      (function () {
+        var btn = document.getElementById('mobile-menu-btn');
+        var menu = document.getElementById('mobile-menu');
+        if (btn && menu) {
+          btn.addEventListener('click', function () {
+            var isOpen = menu.classList.toggle('open');
+            btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+          });
+        }
+      })();
+
+      // Substack RSS loader with clean HTML sanitization and fallback
+      (function () {
+        var FEED_URL = 'https://somoscuencass.substack.com/feed';
+        var SUBSTACK_HOME = 'https://somoscuencass.substack.com/';
+        var container = document.getElementById('essays-container');
+        var statusEl = document.getElementById('feed-status');
+
+        function stripHtml(html) {
+          var tmp = document.createElement('div');
+          tmp.innerHTML = html || '';
+          return (tmp.textContent || tmp.innerText || '').replace(/\s+/g, ' ').trim();
+        }
+
+        function formatSpanishDate(dateStr) {
+          if (!dateStr) return '';
+          var d = new Date(dateStr);
+          if (isNaN(d.getTime())) return '';
+          return d.toLocaleDateString('es-CO', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+          });
+        }
+
+        function estimateReadMinutes(text) {
+          var words = (text || '').split(/\s+/).filter(Boolean).length;
+          return Math.max(3, Math.round(words / 210));
+        }
+
+        function escapeHtml(str) {
+          return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+        }
+
+        function renderFallback() {
+          if (statusEl) {
+            statusEl.textContent = 'Cuaderno abierto en Substack';
+          }
+          container.innerHTML =
+            '<article class="featured-card">' +
+            '<div class="featured-body">' +
+            '<div>' +
+            '<div class="essay-meta font-mono"><span class="essay-tag">Cuaderno editorial</span><span>·</span><span>somoscuencass.substack.com</span></div>' +
+            '<h3><a href="' + SUBSTACK_HOME + '" target="_blank" rel="noopener noreferrer">Explora los ensayos y crónicas territoriales de Somos Cuencas</a></h3>' +
+            '<p class="essay-excerpt">Lee nuestras reflexiones sobre el agua como actor material y político, el contraste entre los mapas de oficina y las quebradas reales, y las prácticas de cohabitación de cuenca directamente en nuestro cuaderno de Substack.</p>' +
+            '</div>' +
+            '<a class="read-link" href="' + SUBSTACK_HOME + '" target="_blank" rel="noopener noreferrer">Ir al cuaderno en Substack <span aria-hidden="true">↗</span></a>' +
+            '</div>' +
+            '</article>';
+        }
+
+        function renderPosts(items) {
+          if (!items || items.length === 0) {
+            renderFallback();
+            return;
+          }
+
+          if (statusEl) {
+            statusEl.textContent =
+              items.length === 1
+                ? '1 ensayo publicado en Substack'
+                : items.length + ' ensayos publicados en Substack';
+          }
+
+          var first = items[0];
+          var firstCover = first.thumbnail || '';
+          var firstDate = formatSpanishDate(first.pubDate);
+          var firstPlain = stripHtml(first.content || first.description || '');
+          var firstExcerpt =
+            firstPlain.length > 290 ? firstPlain.slice(0, 287).trim() + '…' : firstPlain;
+          var firstMins = estimateReadMinutes(firstPlain);
+
+          var html = '';
+          html +=
+            '<article class="featured-card' + (firstCover ? ' has-cover' : '') + '">' +
+            (firstCover
+              ? '<img class="featured-cover" src="' +
+                escapeHtml(firstCover) +
+                '" alt="' +
+                escapeHtml(first.title) +
+                '" loading="lazy" />'
+              : '') +
+            '<div class="featured-body">' +
+            '<div>' +
+            '<div class="essay-meta font-mono">' +
+            '<span class="essay-tag">Ensayo destacado</span>' +
+            (firstDate ? '<span>·</span><span>' + escapeHtml(firstDate) + '</span>' : '') +
+            '<span>·</span><span>' + firstMins + ' min de lectura</span>' +
+            '</div>' +
+            '<h3><a href="' +
+            escapeHtml(first.link) +
+            '" target="_blank" rel="noopener noreferrer">' +
+            escapeHtml(first.title) +
+            '</a></h3>' +
+            '<p class="essay-excerpt">' +
+            escapeHtml(firstExcerpt) +
+            '</p>' +
+            '</div>' +
+            '<a class="read-link" href="' +
+            escapeHtml(first.link) +
+            '" target="_blank" rel="noopener noreferrer">Leer ensayo completo en Substack <span aria-hidden="true">↗</span></a>' +
+            '</div>' +
+            '</article>';
+
+          if (items.length > 1) {
+            html += '<div class="essays-grid">';
+            for (var i = 1; i < items.length; i++) {
+              var item = items[i];
+              var dateStr = formatSpanishDate(item.pubDate);
+              var plain = stripHtml(item.content || item.description || '');
+              var excerpt = plain.length > 200 ? plain.slice(0, 197).trim() + '…' : plain;
+              var mins = estimateReadMinutes(plain);
+
+              html +=
+                '<article class="essay-card">' +
+                '<div>' +
+                '<div class="essay-meta font-mono">' +
+                (dateStr ? '<span>' + escapeHtml(dateStr) + '</span><span>·</span>' : '') +
+                '<span>' + mins + ' min de lectura</span>' +
+                '</div>' +
+                '<h3><a href="' +
+                escapeHtml(item.link) +
+                '" target="_blank" rel="noopener noreferrer">' +
+                escapeHtml(item.title) +
+                '</a></h3>' +
+                '<p>' +
+                escapeHtml(excerpt) +
+                '</p>' +
+                '</div>' +
+                '<a class="read-link" href="' +
+                escapeHtml(item.link) +
+                '" target="_blank" rel="noopener noreferrer">Leer en Substack <span aria-hidden="true">↗</span></a>' +
+                '</article>';
+            }
+            html += '</div>';
+          }
+
+          container.innerHTML = html;
+        }
+
+        function parseXmlFeed(xmlText) {
+          var parser = new DOMParser();
+          var doc = parser.parseFromString(xmlText, 'text/xml');
+          var nodes = doc.querySelectorAll('item');
+          var out = [];
+          nodes.forEach(function (node) {
+            var title = (node.querySelector('title') || {}).textContent || '';
+            var link = (node.querySelector('link') || {}).textContent || SUBSTACK_HOME;
+            var pubDate = (node.querySelector('pubDate') || {}).textContent || '';
+            var desc = (node.querySelector('description') || {}).textContent || '';
+            var enc = node.querySelector('enclosure');
+            var thumb = enc ? enc.getAttribute('url') || '' : '';
+            if (title.trim()) {
+              out.push({
+                title: title.trim(),
+                link: link.trim(),
+                pubDate: pubDate.trim(),
+                description: desc,
+                thumbnail: thumb,
+              });
+            }
+          });
+          return out;
+        }
+
+        // Primary: rss2json JSON endpoint; Secondary: allorigins raw XML fallback
+        fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(FEED_URL))
+          .then(function (r) {
+            if (!r.ok) throw new Error('rss2json error');
+            return r.json();
+          })
+          .then(function (data) {
+            if (data && data.status === 'ok' && Array.isArray(data.items) && data.items.length > 0) {
+              renderPosts(data.items);
+              return;
+            }
+            throw new Error('empty rss2json');
+          })
+          .catch(function () {
+            fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent(FEED_URL))
+              .then(function (r) {
+                if (!r.ok) throw new Error('allorigins error');
+                return r.text();
+              })
+              .then(function (xml) {
+                var parsed = parseXmlFeed(xml);
+                renderPosts(parsed);
+              })
+              .catch(function () {
+                renderFallback();
+              });
+          });
+      })();
+    </script>
+  </body>
+</html>
