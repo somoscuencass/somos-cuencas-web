@@ -9,7 +9,7 @@
   <!-- Tipografías oficiales: Outfit e Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
 
   <style>
     /* ==========================================================================
@@ -120,6 +120,7 @@
 
     .nav-principal a:hover {
       color: var(--verde-bosque);
+      border-bottom-color: var(--verde-bosque);
     }
 
     .nav-principal a.activo {
@@ -221,47 +222,67 @@
     .texto-azul { color: var(--azul-rio); }
     .texto-verde { color: var(--verde-bosque); }
 
-    /* ==========================================================================
-       PIE DE PÁGINA MINIMALISTA COMPARTIDO
+        /* ==========================================================================
+       PIE DE PÁGINA COMPARTIDO (6 CANALES OFICIALES — IDÉNTICO AL INICIO)
        ========================================================================== */
+    .nav-blog-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+    .nav-blog-link .icono-ext {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      opacity: 0.75;
+    }
+
     .site-footer {
       position: relative;
       background-color: var(--blanco-hueso);
       color: var(--negro-pizarra);
       border-top: 1px solid var(--gris-linea);
-      padding: clamp(4.5rem, 8vh, 6.5rem) 0 clamp(3.5rem, 6vh, 5rem);
+      padding: clamp(4rem, 7vh, 5.5rem) 0 clamp(3.5rem, 6vh, 4.75rem);
       overflow: hidden;
     }
 
     .footer-grid {
       display: grid;
-      grid-template-columns: 1.1fr 1fr;
-      gap: clamp(2.5rem, 6vw, 5rem);
+      grid-template-columns: 0.95fr 1.25fr;
+      gap: clamp(2.5rem, 5vw, 4rem);
       align-items: start;
     }
 
     .footer-marca-titulo {
       font-family: 'Outfit', sans-serif;
       font-weight: 700;
-      font-size: 1.45rem;
+      font-size: 1.5rem;
       letter-spacing: -0.015em;
       color: var(--negro-pizarra);
-      margin-bottom: 0.85rem;
+      margin-bottom: 0.75rem;
     }
 
     .footer-descripcion {
-      font-size: 0.98rem;
-      line-height: 1.68;
+      font-size: 0.94rem;
+      line-height: 1.65;
       color: var(--gris-grafito);
       max-width: 44ch;
-      margin-bottom: 1.35rem;
+      margin-bottom: 1rem;
+    }
+
+    .footer-slogan {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: #4F6045;
+      margin-bottom: 1rem;
     }
 
     .footer-correo {
       display: inline-block;
       font-family: 'Outfit', sans-serif;
       font-weight: 600;
-      font-size: 0.96rem;
+      font-size: 0.94rem;
       color: var(--verde-bosque);
       border-bottom: 1px solid var(--verde-bosque);
       padding-bottom: 2px;
@@ -273,95 +294,114 @@
       border-bottom-color: var(--negro-pizarra);
     }
 
-    .footer-derecha {
+    .footer-canales-col {
       display: flex;
       flex-direction: column;
-      gap: 2rem;
+      gap: 1rem;
     }
 
-    .redes-fila {
+    .footer-canales-titulo {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--negro-pizarra);
+      line-height: 1.35;
+    }
+
+    .footer-canales-desc {
+      margin-top: 0.3rem;
+      font-size: 0.76rem;
+      line-height: 1.55;
+      color: #5E6560;
+    }
+
+    .canales-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.62rem;
+    }
+
+    .canal-card {
       display: flex;
       align-items: center;
-      gap: 0.85rem;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.65rem 0.88rem;
+      border-radius: 8px;
+      border: 1px solid var(--gris-linea);
+      background-color: rgba(255, 255, 255, 0.95);
+      text-align: left;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
     }
 
-    .redes-fila a {
-      display: inline-flex;
+    .canal-card:hover {
+      border-color: var(--verde-bosque);
+      background-color: var(--blanco-puro);
+    }
+
+    .canal-izq {
+      display: flex;
       align-items: center;
-      justify-content: center;
-      width: 42px;
-      height: 42px;
-      margin-left: -9px;
-      margin-right: 9px;
+      gap: 0.75rem;
+      min-width: 0;
+    }
+
+    .canal-icono {
       color: var(--negro-pizarra);
-      transition: color 0.2s ease, transform 0.15s ease;
+      display: inline-flex;
+      flex-shrink: 0;
+      transition: color 0.18s ease;
     }
 
-    .redes-fila a:hover {
-      color: var(--verde-bosque);
-      transform: translateY(-2px);
-    }
-
-    .redes-fila svg {
-      width: 24px;
-      height: 24px;
+    .canal-icono svg {
+      width: 20px;
+      height: 20px;
       display: block;
     }
 
-    .suscripcion-caja {
-      display: flex;
-      flex-direction: column;
-      gap: 0.65rem;
+    .canal-card:hover .canal-icono {
+      color: var(--verde-bosque);
     }
 
-    .suscripcion-etiqueta {
-      font-family: 'Outfit', sans-serif;
-      font-weight: 600;
-      font-size: 0.94rem;
-      color: var(--negro-pizarra);
-    }
-
-    .form-boletin {
-      display: flex;
-      width: 100%;
-      gap: 0.6rem;
-    }
-
-    .input-boletin {
-      flex: 1;
+    .canal-txt {
       min-width: 0;
-      height: 48px;
-      padding: 0 1rem;
-      border: 1.5px solid var(--negro-pizarra);
-      border-radius: 8px;
-      background-color: var(--blanco-puro);
-      font-family: 'Inter', sans-serif;
-      font-size: 0.94rem;
-      color: var(--negro-pizarra);
     }
 
-    .input-boletin:focus {
-      outline: none;
-      border-color: var(--verde-bosque);
-    }
-
-    .btn-boletin {
-      height: 48px;
-      padding: 0 1.4rem;
-      background-color: var(--negro-pizarra);
-      color: var(--blanco-puro);
+    .canal-nombre {
       font-family: 'Outfit', sans-serif;
-      font-weight: 600;
-      font-size: 0.9rem;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--negro-pizarra);
       white-space: nowrap;
-      transition: background-color 0.2s ease;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: color 0.18s ease;
     }
 
-    .btn-boletin:hover {
-      background-color: var(--verde-bosque);
+    .canal-card:hover .canal-nombre {
+      color: #4F6045;
+    }
+
+    .canal-handle {
+      font-family: 'IBM Plex Mono', ui-monospace, monospace;
+      font-size: 0.69rem;
+      color: #5E6560;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .canal-flecha {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      color: #8A928C;
+      transition: transform 0.18s ease, color 0.18s ease;
+    }
+
+    .canal-card:hover .canal-flecha {
+      color: var(--verde-bosque);
+      transform: translate(2px, -2px);
     }
 
     @media (max-width: 768px) {
@@ -419,8 +459,8 @@
         gap: 2.5rem;
       }
 
-      .form-boletin {
-        flex-direction: column;
+      .canales-grid {
+        grid-template-columns: 1fr;
       }
     }
 
@@ -516,8 +556,8 @@
   <!-- Franja superior dedicada al encabezado -->
   <header class="site-header">
     <div class="header-inner">
-      <a href="index.html" class="logo-link" aria-label="Inicio Somos Cuencas">
-        <img src="logo-somos-cuencas-horizontal-color.svg" alt="Somos Cuencas — Comunidad, agua y territorio">
+      <a href="/" class="logo-link" aria-label="Inicio Somos Cuencas">
+        <img src="/logo-somos-cuencas-horizontal-color.svg" alt="Somos Cuencas — Comunidad, agua y territorio">
       </a>
 
       <button type="button" class="btn-menu-movil" id="btn-menu-movil" aria-controls="nav-principal" aria-expanded="false" aria-label="Abrir menú">
@@ -532,8 +572,10 @@
       </button>
 
       <nav class="nav-principal" id="nav-principal" aria-label="Navegación principal">
-        <a href="manifiesto.html" class="activo" aria-current="page">Manifiesto</a>
-        <a href="quienes-somos.html">Quiénes somos</a>
+        <a href="/amenazas-en-cuencas.html">Amenazas en cuencas</a>
+        <a href="/manifiesto.html" class="activo" aria-current="page">Manifiesto</a>
+        <a href="/quienes-somos.html">Quiénes somos</a>
+        <a href="https://somoscuencass.substack.com/" target="_blank" rel="noopener noreferrer" class="nav-blog-link">Blog <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icono-ext" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg></a>
       </nav>
     </div>
   </header>
@@ -542,7 +584,7 @@
     <!-- Apertura monumental -->
     <section class="pagina-hero">
       <div class="curvas-capa curvas-esquina-sup-der" aria-hidden="true">
-        <img src="curvas-nivel.svg" alt="">
+        <img src="/curvas-nivel.svg" alt="">
       </div>
 
       <div class="contenedor">
@@ -592,9 +634,9 @@
   <!-- ========================================================================
        PIE DE PÁGINA MINIMALISTA (REDES MONOCROMÁTICAS + BOLETÍN + CONTACTO)
        ======================================================================== -->
-  <footer class="site-footer" id="suscripcion">
+  <footer class="site-footer" id="canales">
     <div class="curvas-capa curvas-esquina-inf-izq" aria-hidden="true">
-      <img src="curvas-nivel.svg" alt="">
+      <img src="/curvas-nivel.svg" alt="">
     </div>
 
     <div class="contenedor">
@@ -604,46 +646,96 @@
           <p class="footer-descripcion">
             Iniciativa ciudadana independiente dedicada a la defensa territorial, cartografía social y control social en torno al agua.
           </p>
+          <p class="footer-slogan">Comunidad, agua y territorio</p>
           <a href="mailto:contacto@somoscuencas.com" class="footer-correo">contacto@somoscuencas.com</a>
         </div>
 
-        <div class="footer-derecha">
-          <div class="redes-fila" aria-label="Canales de Somos Cuencas">
-            <!-- YouTube -->
-            <a href="#" target="_blank" rel="noopener" aria-label="YouTube Somos Cuencas" title="YouTube">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
-              </svg>
-            </a>
-
-            <!-- Spotify -->
-            <a href="#" target="_blank" rel="noopener" aria-label="Spotify Somos Cuencas" title="Spotify">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>
-              </svg>
-            </a>
-
-            <!-- Instagram -->
-            <a href="#" target="_blank" rel="noopener" aria-label="Instagram Somos Cuencas" title="Instagram">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
-              </svg>
-            </a>
-
-            <!-- Facebook -->
-            <a href="#" target="_blank" rel="noopener" aria-label="Facebook Somos Cuencas" title="Facebook">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-              </svg>
-            </a>
+        <div class="footer-canales-col">
+          <div>
+            <h3 class="footer-canales-titulo">Sigue las investigaciones, ensayos y episodios en tu canal preferido</h3>
+            <p class="footer-canales-desc">
+              Acceso abierto sin suscripciones de pago: alertas directas en WhatsApp, ensayos en Substack, video-ensayos en YouTube, pódcast en Spotify y cartografía cotidiana en redes.
+            </p>
           </div>
 
-          <div class="suscripcion-caja">
-            <label for="correo-boletin" class="suscripcion-etiqueta">Recibe nuevas publicaciones y actualizaciones del visor</label>
-            <form class="form-boletin" action="#" method="post" onsubmit="event.preventDefault(); alert('Gracias por suscribirte a Somos Cuencas.');">
-              <input id="correo-boletin" type="email" class="input-boletin" placeholder="Tu correo electrónico" required>
-              <button type="submit" class="btn-boletin">Suscribirme</button>
-            </form>
+          <div class="canales-grid" aria-label="Canales oficiales de Somos Cuencas">
+            <a href="https://whatsapp.com/channel/0029VbFICPpCMY0DvbivVi32" target="_blank" rel="noopener noreferrer" class="canal-card">
+              <div class="canal-izq">
+                <span class="canal-icono">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 1.856.001 3.598.723 4.907 2.034 1.31 1.311 2.031 3.054 2.03 4.908-.001 3.825-3.113 6.938-6.937 6.938z"/></svg>
+                </span>
+                <div class="canal-txt">
+                  <div class="canal-nombre">Canal de WhatsApp</div>
+                  <div class="canal-handle">Alertas y comunidad</div>
+                </div>
+              </div>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="canal-flecha" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+            </a>
+
+            <a href="https://somoscuencass.substack.com/" target="_blank" rel="noopener noreferrer" class="canal-card">
+              <div class="canal-izq">
+                <span class="canal-icono">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22.539 8.242H1.46V5.406h21.08v2.836zM1.46 10.812V24L12 18.11 22.54 24V10.812H1.46zM22.54 0H1.46v2.836h21.08V0z"/></svg>
+                </span>
+                <div class="canal-txt">
+                  <div class="canal-nombre">Substack · Blog</div>
+                  <div class="canal-handle">somoscuencass.substack.com</div>
+                </div>
+              </div>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="canal-flecha" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+            </a>
+
+            <a href="https://www.youtube.com/@SomosCuencas" target="_blank" rel="noopener noreferrer" class="canal-card">
+              <div class="canal-izq">
+                <span class="canal-icono">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                </span>
+                <div class="canal-txt">
+                  <div class="canal-nombre">YouTube</div>
+                  <div class="canal-handle">@SomosCuencas</div>
+                </div>
+              </div>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="canal-flecha" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+            </a>
+
+            <a href="https://open.spotify.com/show/0THDQTHHoqALBUAKeLkORF?si=e4d1802f10e3433f" target="_blank" rel="noopener noreferrer" class="canal-card">
+              <div class="canal-izq">
+                <span class="canal-icono">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+                </span>
+                <div class="canal-txt">
+                  <div class="canal-nombre">Spotify · Pódcast</div>
+                  <div class="canal-handle">Somos Cuencas</div>
+                </div>
+              </div>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="canal-flecha" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+            </a>
+
+            <a href="https://www.instagram.com/somoscuencass/" target="_blank" rel="noopener noreferrer" class="canal-card">
+              <div class="canal-izq">
+                <span class="canal-icono">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+                </span>
+                <div class="canal-txt">
+                  <div class="canal-nombre">Instagram</div>
+                  <div class="canal-handle">@somoscuencass</div>
+                </div>
+              </div>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="canal-flecha" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+            </a>
+
+            <a href="https://www.facebook.com/somoscuencas" target="_blank" rel="noopener noreferrer" class="canal-card">
+              <div class="canal-izq">
+                <span class="canal-icono">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                </span>
+                <div class="canal-txt">
+                  <div class="canal-nombre">Facebook</div>
+                  <div class="canal-handle">/somoscuencas</div>
+                </div>
+              </div>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="canal-flecha" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+            </a>
           </div>
         </div>
       </div>
