@@ -67,43 +67,34 @@ export function SiteFooter() {
   return (
     <footer
       id="canales"
-      className="border-t border-[#D4D7D0] bg-[#F8F9F6] py-9 sm:py-10 text-[#1C1E1D]"
+      className="border-t border-[#D4D7D0] bg-[#F8F9F6] py-7 text-[#1C1E1D]"
     >
-      <div className="mx-auto max-w-[1180px] px-6 sm:px-10 lg:px-16">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
+      <div className="mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-4 px-6 sm:px-10 lg:px-16">
+        <a
+          href="mailto:contacto@somoscuencas.com"
+          className="border-b border-[#647759] pb-0.5 font-display text-[15px] font-semibold text-[#1C1E1D] transition-colors hover:text-[#647759]"
+        >
+          contacto@somoscuencas.com
+        </a>
+
+        <nav
+          className="flex items-center gap-1"
+          aria-label="Canales oficiales de Somos Cuencas"
+        >
+          {CHANNELS.map((ch) => (
             <a
-              href="mailto:contacto@somoscuencas.com"
-              className="border-b border-[#647759] pb-0.5 font-display text-[15px] font-semibold text-[#1C1E1D] transition-colors hover:text-[#647759]"
+              key={ch.name}
+              href={ch.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={ch.name}
+              title={ch.name}
+              className="flex h-9 w-9 items-center justify-center rounded-lg text-[#3A3F3D] transition-colors hover:bg-[#647759]/10 hover:text-[#647759]"
             >
-              contacto@somoscuencas.com
+              {ch.icon}
             </a>
-          </div>
-
-          <nav
-            className="flex items-center gap-1"
-            aria-label="Canales oficiales de Somos Cuencas"
-          >
-            {CHANNELS.map((ch) => (
-              <a
-                key={ch.name}
-                href={ch.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={ch.name}
-                title={ch.name}
-                className="flex h-9 w-9 items-center justify-center rounded-lg text-[#3A3F3D] transition-colors hover:bg-[#647759]/10 hover:text-[#647759]"
-              >
-                {ch.icon}
-              </a>
-            ))}
-          </nav>
-        </div>
-
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-1.5 border-t border-[#E6E8E2] pt-4 text-xs text-[#6C736E]">
-          <span>© 2026 Somos Cuencas</span>
-          <span>Iniciativa ciudadana independiente · Cartografía social y datos abiertos</span>
-        </div>
+          ))}
+        </nav>
       </div>
     </footer>
   );

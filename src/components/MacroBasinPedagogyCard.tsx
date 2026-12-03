@@ -1,5 +1,5 @@
 import type { MouseEvent } from 'react';
-import { ArrowDown, ChevronDown, ChevronUp, Compass, Layers, MessageCircle } from 'lucide-react';
+import { ArrowDown, ArrowRight, ChevronDown, ChevronUp, Compass, Layers, MessageCircle } from 'lucide-react';
 import { getMacroBasinPedagogy } from '../data/macroBasinsPedagogy';
 
 interface MacroBasinPedagogyCardProps {
@@ -140,49 +140,46 @@ export function MacroBasinPedagogyCard({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1.15fr]">
-            <div className="rounded-lg border border-[#E6D5C3] bg-[#FBF6F0] p-4">
-              <h4 className="font-display text-sm font-semibold text-[#6E451B]">
-                Tensiones socioambientales frecuentes
+          <div className="flex flex-col justify-between rounded-lg border border-[#D4DDD0] bg-[#F2F5EF] p-4 sm:p-5">
+            <div>
+              <h4 className="font-display text-sm font-semibold text-[#2E3D28]">
+                Sigue el pulso de tu cuenca
               </h4>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#4F3820]">
-                {data.tensionesSocioambientales}
+              <p className="mt-1.5 max-w-4xl text-xs leading-relaxed text-[#3A3F3D]">
+                El cuidado del agua no termina en el mapa: compartimos investigaciones sobre
+                conflictos hídricos, ensayos escritos y herramientas abiertas de control social.
+                Únete a nuestro Canal de WhatsApp, explora la sección de amenazas en cuencas o
+                síguenos en nuestros canales al pie de página.
               </p>
             </div>
 
-            <div className="flex flex-col justify-between rounded-lg border border-[#D4DDD0] bg-[#F2F5EF] p-4">
-              <div>
-                <h4 className="font-display text-sm font-semibold text-[#2E3D28]">
-                  Sigue el pulso de tu cuenca
-                </h4>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#3A3F3D]">
-                  El cuidado del agua no termina en el mapa: compartimos investigaciones sobre
-                  conflictos hídricos, ensayos escritos y herramientas abiertas de control social.
-                  Únete a nuestro Canal de WhatsApp o síguenos en Substack, YouTube, Spotify y
-                  redes sociales —encontrarás todos los enlaces directos abajo en el pie de página—.
-                </p>
-              </div>
+            <div className="mt-4 flex flex-wrap items-center gap-2.5">
+              <a
+                href={WHATSAPP_CHANNEL_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#647759] px-3.5 font-display text-xs font-semibold text-white transition-colors hover:bg-[#4F6045] whitespace-nowrap"
+              >
+                <MessageCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Unirme al Canal de WhatsApp</span>
+              </a>
 
-              <div className="mt-4 flex flex-wrap items-center gap-2.5">
-                <a
-                  href={WHATSAPP_CHANNEL_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#647759] px-3.5 font-display text-xs font-semibold text-white transition-colors hover:bg-[#4F6045] whitespace-nowrap"
-                >
-                  <MessageCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>Unirme al Canal de WhatsApp</span>
-                </a>
+              <a
+                href="/amenazas-en-cuencas.html"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#C8D4C2] bg-white px-3.5 font-display text-xs font-semibold text-[#2E3D28] transition-colors hover:border-[#647759] hover:text-[#4F6045] whitespace-nowrap"
+              >
+                <span>Explorar amenazas en cuencas</span>
+                <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              </a>
 
-                <a
-                  href="#canales"
-                  onClick={handleScrollToChannels}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#C8D4C2] bg-white px-3.5 font-display text-xs font-semibold text-[#2E3D28] transition-colors hover:border-[#647759] hover:text-[#4F6045] whitespace-nowrap"
-                >
-                  <span>Ver canales en el pie de página</span>
-                  <ArrowDown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                </a>
-              </div>
+              <a
+                href="#canales"
+                onClick={handleScrollToChannels}
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#C8D4C2] bg-white px-3.5 font-display text-xs font-semibold text-[#2E3D28] transition-colors hover:border-[#647759] hover:text-[#4F6045] whitespace-nowrap"
+              >
+                <span>Ver canales en el pie de página</span>
+                <ArrowDown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              </a>
             </div>
           </div>
         </div>
