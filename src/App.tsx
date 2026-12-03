@@ -604,8 +604,7 @@ export default function App() {
               </h2>
               <p className="mt-3.5 max-w-[66ch] text-base leading-relaxed text-[#3A3F3D] sm:text-[17px]">
                 Descubre tu río más cercano, de dónde viene el agua que usas y a dónde va luego de
-                pasar por tu casa y por tu cuerpo. Entrega a los de abajo el agua que quieres
-                recibir de los de arriba.
+                pasar por tu casa y por tu cuerpo.
               </p>
               <div className="mt-3.5">
                 <button
@@ -847,29 +846,7 @@ export default function App() {
               </div>
             </div>
 
-            {!selection && !isFullscreen && (
-              <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-[#5E6560]">
-                <span className="font-display font-semibold text-[#1C1E1D]">
-                  Explora un ejemplo:
-                </span>
-                {QUICK_EXAMPLES.map((ex, idx) => (
-                  <span key={ex.name} className="inline-flex items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => handleSelectExample(ex)}
-                      className="cursor-pointer border-b border-transparent font-medium text-[#3A3F3D] transition-colors hover:border-[#647759] hover:text-[#4F6045]"
-                    >
-                      {ex.name}
-                    </button>
-                    {idx < QUICK_EXAMPLES.length - 1 && (
-                      <span className="text-[#C2C7BD]" aria-hidden="true">
-                        ·
-                      </span>
-                    )}
-                  </span>
-                ))}
-              </div>
-            )}
+
 
             <div ref={resultsAnchorRef}>
               {selection && (
