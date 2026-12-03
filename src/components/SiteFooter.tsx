@@ -21,7 +21,7 @@ const CHANNELS: SocialChannel[] = [
     ),
   },
   {
-    name: 'Substack · Ensayos',
+    name: 'Substack · Blog',
     handle: 'somoscuencass.substack.com',
     href: 'https://somoscuencass.substack.com/',
     icon: (

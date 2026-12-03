@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { ArrowUpRight, Menu, X } from 'lucide-react';
 import type { EditorialDialogType } from './EditorialModals';
 
 interface TopBarProps {
@@ -9,6 +9,7 @@ interface TopBarProps {
 
 const LOGO_PRIMARY = '/logo-somos-cuencas-horizontal-color.svg';
 const LOGO_FALLBACK = '/assets/aistudio/logo-somos-cuencas-horizontal-color_8541c270.svg';
+const SUBSTACK_BLOG_URL = 'https://somoscuencass.substack.com/';
 
 export function TopBar(_props: TopBarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -38,16 +39,16 @@ export function TopBar(_props: TopBarProps) {
           />
         </a>
 
-        {/* Derecha: Navegación unificada con Manifiesto y Quiénes somos */}
+        {/* Derecha: Navegación unificada en todo el sitio */}
         <nav
           className="hidden md:flex items-center gap-8 font-display text-[15px] font-semibold text-[#1C1E1D]"
           aria-label="Navegación principal"
         >
           <a
-            href="/ensayos.html"
+            href="/amenazas-en-cuencas.html"
             className="whitespace-nowrap shrink-0 border-b-2 border-transparent pb-0.5 transition-colors hover:border-[#647759] hover:text-[#647759]"
           >
-            Ensayos
+            Amenazas en cuencas
           </a>
           <a
             href="/manifiesto.html"
@@ -60,6 +61,15 @@ export function TopBar(_props: TopBarProps) {
             className="whitespace-nowrap shrink-0 border-b-2 border-transparent pb-0.5 transition-colors hover:border-[#647759] hover:text-[#647759]"
           >
             Quiénes somos
+          </a>
+          <a
+            href={SUBSTACK_BLOG_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 border-b-2 border-transparent pb-0.5 transition-colors hover:border-[#647759] hover:text-[#647759]"
+          >
+            <span>Blog</span>
+            <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-75" aria-hidden="true" />
           </a>
         </nav>
 
@@ -83,11 +93,11 @@ export function TopBar(_props: TopBarProps) {
         >
           <div className="flex flex-col items-end gap-3 font-display text-base font-semibold text-[#1C1E1D]">
             <a
-              href="/ensayos.html"
+              href="/amenazas-en-cuencas.html"
               onClick={() => setMobileOpen(false)}
               className="py-1 hover:text-[#647759]"
             >
-              Ensayos
+              Amenazas en cuencas
             </a>
             <a
               href="/manifiesto.html"
@@ -102,6 +112,16 @@ export function TopBar(_props: TopBarProps) {
               className="py-1 hover:text-[#647759]"
             >
               Quiénes somos
+            </a>
+            <a
+              href={SUBSTACK_BLOG_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setMobileOpen(false)}
+              className="inline-flex items-center gap-1 py-1 hover:text-[#647759]"
+            >
+              <span>Blog</span>
+              <ArrowUpRight className="h-4 w-4 shrink-0 opacity-75" aria-hidden="true" />
             </a>
           </div>
         </nav>

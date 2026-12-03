@@ -527,8 +527,8 @@ export function ResultsDossierCard({
   const waHref = `https://wa.me/?text=${encodeURIComponent(waText)}`;
   const healthHref =
     selection.codSzh && selection.codSzh !== 'Sin dato'
-      ? `visualizador.html?cuenca=${encodeURIComponent(selection.codSzh)}`
-      : 'visualizador.html';
+      ? `/amenazas-en-cuencas.html?szh=${encodeURIComponent(selection.codSzh)}`
+      : '/amenazas-en-cuencas.html';
 
   const basePointLabel = selection.placeLabel || 'Punto consultado';
   const pointNodeLabel =
@@ -941,20 +941,22 @@ export function ResultsDossierCard({
             </button>
           </div>
 
-          <div className="mt-2 border-t border-[#E6E9E1] pt-3.5 flex items-center justify-between gap-2">
-            <a
-              href={healthHref}
-              onClick={(e) => {
-                if (window.location.hostname.includes('run.app') || window.location.hostname === 'localhost') {
-                  e.preventDefault();
-                  onToggleZhContext();
-                }
-              }}
-              className="inline-flex items-center gap-1.5 border-b border-[#1C1E1D] pb-0.5 font-display text-sm font-semibold text-[#1C1E1D] transition-colors hover:border-[#647759] hover:text-[#647759]"
-            >
-              <span>Averigua la salud de tu cuenca</span>
-              <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            </a>
+          <div className="mt-2 border-t border-[#E6E9E1] pt-4">
+            <div className="rounded-lg border border-[#E2CCB4] bg-[#FBF4EC] p-3.5">
+              <p className="font-display text-xs font-bold uppercase tracking-wide text-[#8C5623]">
+                Diagnóstico de esta cuenca
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-[#4F3820]">
+                Revisa si el agua alcanza en verano, su desgaste ambiental, páramos, áreas protegidas y población rural.
+              </p>
+              <a
+                href={healthHref}
+                className="mt-2.5 inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#B17F4D] px-4 font-display text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#96673A] whitespace-nowrap"
+              >
+                <span>Ver amenazas y salud de esta cuenca</span>
+                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </a>
+            </div>
           </div>
         </div>
         </div>
