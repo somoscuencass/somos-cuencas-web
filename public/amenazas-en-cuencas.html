@@ -718,6 +718,97 @@
     .method-body { padding: 0.55rem 0.8rem 0.75rem; font-size: 0.75rem; color: var(--gris-grafito); line-height: 1.52; border-top: 1px solid var(--gris-linea); }
     .method-body p + p { margin-top: 0.45rem; }
 
+
+    /* Controles editoriales MapLibre (idénticos al visor del Home) */
+    .maplibregl-ctrl-group {
+      background: rgba(255, 255, 255, 0.94) !important;
+      border: 1px solid #DCDFD8 !important;
+      border-radius: 8px !important;
+      box-shadow: 0 2px 10px rgba(28, 30, 29, 0.08) !important;
+      overflow: hidden;
+    }
+    .maplibregl-ctrl-attrib {
+      background: rgba(248, 249, 246, 0.88) !important;
+      color: #545B57 !important;
+      font-size: 10px !important;
+      border-top-left-radius: 6px;
+    }
+    .maplibregl-ctrl-scale {
+      background: rgba(248, 249, 246, 0.90) !important;
+      border: 1px solid #8A928C !important;
+      border-top: none !important;
+      color: #2E3330 !important;
+      font-family: var(--font-mono) !important;
+      font-size: 10px !important;
+      padding: 1px 6px !important;
+    }
+
+    /* Barra flotante de herramientas cartográficas (Relieve · Ríos · 3D · Colombia · Ampliar) */
+    .map-tools-bar {
+      position: absolute;
+      top: 12px;
+      right: 52px;
+      z-index: 12;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .map-tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.32rem;
+      height: 32px;
+      padding: 0 0.68rem;
+      border-radius: 8px;
+      border: 1px solid var(--gris-linea);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(6px);
+      color: var(--negro-pizarra);
+      font-family: var(--font-display);
+      font-size: 0.75rem;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(28, 30, 29, 0.08);
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .map-tool-btn:hover {
+      border-color: var(--verde-bosque);
+      color: var(--verde-bosque-oscuro);
+      background: #FFFFFF;
+    }
+    .map-tool-btn.active-verde {
+      border-color: var(--verde-bosque);
+      background: var(--verde-suave);
+      color: var(--verde-bosque-oscuro);
+    }
+    .map-tool-btn.active-azul {
+      border-color: var(--azul-rio-oscuro);
+      background: var(--azul-rio-oscuro);
+      color: #FFFFFF;
+    }
+    .map-tool-btn.active-oscuro {
+      border-color: var(--negro-pizarra);
+      background: var(--negro-pizarra);
+      color: #FFFFFF;
+    }
+
+    /* Modo pantalla completa del mapa */
+    .map-stage.is-fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      top: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+      max-height: none !important;
+      min-height: 0 !important;
+      z-index: 250 !important;
+      border-radius: 0 !important;
+      border: none !important;
+    }
+    body.map-fs-lock { overflow: hidden; }
+
     /* Popup MapLibre */
     .maplibregl-popup-content {
       font-family: var(--font-sans);
@@ -947,6 +1038,9 @@
       .lens-btn { justify-content: center; font-size: 0.79rem; padding: 0.48rem 0.5rem; }
       .search-box { flex: 1 1 100%; }
       .map-legend { max-width: 195px; padding: 0.5rem 0.65rem; bottom: 10px; left: 10px; }
+      .map-tools-bar { top: 10px; right: 48px; gap: 0.25rem; }
+      .local-layers-pill { top: 48px; left: 10px; max-width: calc(100% - 62px); }
+      .map-tool-btn { height: 29px; padding: 0 0.52rem; font-size: 0.7rem; }
       .prot-summary { grid-template-columns: 1fr; }
       .canales-grid { grid-template-columns: 1fr; }
     }
@@ -1082,6 +1176,14 @@
               <span class="swatch-runap"></span>Áreas protegidas
             </label>
             <button type="button" class="reset-map-btn" id="resetViewBtn">Ver todo el país</button>
+          </div>
+
+          <div class="map-tools-bar" aria-label="Herramientas cartográficas">
+            <button type="button" class="map-tool-btn active-verde" id="btnRelieve" aria-pressed="true" title="Mostrar u ocultar relieve orográfico andino">Relieve</button>
+            <button type="button" class="map-tool-btn active-verde" id="btnRios" aria-pressed="true" title="Mostrar u ocultar red de ríos principales">Ríos</button>
+            <button type="button" class="map-tool-btn" id="btn3D" aria-pressed="false" title="Alternar vista de terreno 3D">3D</button>
+            <button type="button" class="map-tool-btn" id="btnColombia" title="Volver a la vista nacional de Colombia">Colombia</button>
+            <button type="button" class="map-tool-btn" id="btnAmpliar" aria-expanded="false" title="Ampliar mapa a pantalla completa">Ampliar</button>
           </div>
 
           <div class="map-legend" id="mapLegend" aria-live="polite">
@@ -1427,7 +1529,11 @@
       // =====================================================================
       const R2_BASE = 'https://pub-1abdd15afd85479caca305b2856ba585.r2.dev';
       const URL_CUENCAS = `${R2_BASE}/cuencas-colombia.geojson.json`;
+      const URL_RIOS    = `${R2_BASE}/rios-principales-colombia.geojson.json`;
       const URL_MPIOS   = `${R2_BASE}/municipios-colombia.json`;
+      const BASEMAP_STYLE_URL = 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json';
+      const TERRARIUM_DEM_TILES = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
+      const COLOMBIA_BOUNDS = [[-79.2, -4.35], [-66.7, 12.6]];
       // Soporta ambos nombres por si el archivo en R2 quedó como salud-cuencas.json o salud-cuencas-final.json
       const URL_SALUD_CANDIDATES = [
         `${R2_BASE}/salud-cuencas.json`,
@@ -1543,7 +1649,12 @@
       let map = null;
       let saludData = null;       // { metadata, szh: {...} }
       let cuencasGeo = null;      // GeoJSON enriquecido
+      let riosGeo = null;         // Ríos principales de Colombia (IDEAM/R2)
       let mpiosList = [];         // Lista de municipios [{n, d, c, lng, lat}]
+      let showRelief = true;
+      let showRivers = true;
+      let is3D = false;
+      let isFullscreen = false;
       let szhBounds = {};         // { '2119': [[minLng, minLat], [maxLng, maxLat]] }
       let szhFeaturesMap = {};    // { '2119': [feature, ...] }
       let presionesCache = {};    // Cache en memoria para polígonos locales
@@ -1724,10 +1835,11 @@
 
         try {
           loaderMsg.textContent = 'Conectando con los datos oficiales en la nube...';
-          const [salud, cuencas, mpios] = await Promise.all([
+          const [salud, cuencas, mpios, rios] = await Promise.all([
             fetchFirstOk(URL_SALUD_CANDIDATES),
             fetch(URL_CUENCAS).then(r => { if (!r.ok) throw new Error('Error cuencas'); return r.json(); }),
-            fetch(URL_MPIOS).then(r => r.ok ? r.json() : []).catch(() => [])
+            fetch(URL_MPIOS).then(r => r.ok ? r.json() : []).catch(() => []),
+            fetch(URL_RIOS).then(r => r.ok ? r.json() : null).catch(() => null)
           ]);
 
           if (!salud || !salud.szh) {
@@ -1736,6 +1848,7 @@
 
           saludData = salud;
           cuencasGeo = cuencas;
+          riosGeo = rios && Array.isArray(rios.features) ? rios : null;
           mpiosList = Array.isArray(mpios) ? mpios : [];
 
           // Enriquecer cada polígono de cuencas con sus atributos de salud
@@ -1790,94 +1903,140 @@
       }
 
       function initMap() {
-        const inlineStyle = {
-          version: 8,
-          sources: {
-            'carto-base': {
-              type: 'raster',
-              tiles: [
-                'https://a.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}@2x.png',
-                'https://b.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}@2x.png',
-                'https://c.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}@2x.png'
-              ],
-              tileSize: 256,
-              attribution: '© OpenStreetMap · © CARTO · Datos: IDEAM, MADS, PNN, DANE'
-            },
-            'carto-labels': {
-              type: 'raster',
-              tiles: [
-                'https://a.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}@2x.png',
-                'https://b.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}@2x.png'
-              ],
-              tileSize: 256
-            }
-          },
-          layers: [
-            { id: 'basemap', type: 'raster', source: 'carto-base' }
-          ]
-        };
-
         map = new maplibregl.Map({
           container: 'map',
-          style: inlineStyle,
-          center: [-73.8, 4.4],
-          zoom: 5.1,
-          minZoom: 4.3,
-          maxZoom: 13.5,
-          attributionControl: true
+          style: BASEMAP_STYLE_URL,
+          bounds: COLOMBIA_BOUNDS,
+          fitBoundsOptions: { padding: { top: 44, bottom: 44, left: 44, right: 44 } },
+          minZoom: 4.1,
+          maxZoom: 15.5,
+          maxPitch: 64,
+          attributionControl: false
         });
 
-        map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+        map.addControl(new maplibregl.NavigationControl({ showCompass: true }), 'top-right');
+        map.addControl(new maplibregl.ScaleControl({ maxWidth: 110, unit: 'metric' }), 'bottom-right');
+        map.addControl(new maplibregl.AttributionControl({
+          compact: true,
+          customAttribution: 'IDEAM · MADS · PNN · DANE · Terrarium DEM'
+        }), 'bottom-right');
 
         map.on('load', () => {
-          // Fuente principal de cuencas
+          // 1. Armonizar paleta del mapa base vectorial Carto Positron al papel editorial de Somos Cuencas
+          const styleLayers = (map.getStyle() && map.getStyle().layers) || [];
+          let firstSymbolLayerId = undefined;
+          let firstWaterLayerId = undefined;
+
+          for (const layer of styleLayers) {
+            if (!firstSymbolLayerId && layer.type === 'symbol') {
+              firstSymbolLayerId = layer.id;
+            }
+            if (!firstWaterLayerId && layer.id.toLowerCase().includes('water')) {
+              firstWaterLayerId = layer.id;
+            }
+            try {
+              if (layer.type === 'background') {
+                map.setPaintProperty(layer.id, 'background-color', '#F4F4EF');
+              } else if (layer.id === 'water' && layer.type === 'fill') {
+                map.setPaintProperty(layer.id, 'fill-color', '#DCE8EC');
+              } else if (layer.id.includes('waterway') && layer.type === 'line') {
+                map.setPaintProperty(layer.id, 'line-color', '#C3D7DF');
+              }
+            } catch (_) { /* ignorar capas sin esa propiedad */ }
+          }
+
+          // 2. Relieve topográfico andino (Terrarium DEM) + fuente independiente para Terreno 3D
+          map.addSource('dem-hillshade', {
+            type: 'raster-dem',
+            tiles: [TERRARIUM_DEM_TILES],
+            tileSize: 256,
+            maxzoom: 14,
+            encoding: 'terrarium'
+          });
+          map.addSource('dem-terrain', {
+            type: 'raster-dem',
+            tiles: [TERRARIUM_DEM_TILES],
+            tileSize: 256,
+            maxzoom: 14,
+            encoding: 'terrarium'
+          });
+
+          map.addLayer({
+            id: 'andina-hillshade',
+            type: 'hillshade',
+            source: 'dem-hillshade',
+            paint: {
+              'hillshade-illumination-direction': 315,
+              'hillshade-exaggeration': 0.52,
+              'hillshade-shadow-color': '#5C6659',
+              'hillshade-highlight-color': '#FFFFFF',
+              'hillshade-accent-color': '#7A8375'
+            }
+          }, firstWaterLayerId || firstSymbolLayerId);
+
+          // 3. Fuentes cartográficas de Somos Cuencas
           map.addSource('cuencas', {
             type: 'geojson',
             data: cuencasGeo
           });
-
-          // Fuente vacía para polígonos locales (Páramos y RUNAP bajo demanda)
+          map.addSource('main-rivers', {
+            type: 'geojson',
+            data: riosGeo || { type: 'FeatureCollection', features: [] }
+          });
           map.addSource('presiones-local', {
             type: 'geojson',
             data: { type: 'FeatureCollection', features: [] }
           });
 
-          // 1. Relleno coroplético de cuencas
+          const beforeLabels = firstSymbolLayerId;
+
+          // 4. Relleno coroplético semitransparente para dejar respirar el relieve andino
           map.addLayer({
             id: 'cuencas-fill',
             type: 'fill',
             source: 'cuencas',
             paint: {
               'fill-color': LENSES[currentLens].fillExpr,
-              'fill-opacity': 0.76
+              'fill-opacity': 0.66
             }
-          });
+          }, beforeLabels);
 
-          // 2. Límites de cuencas
+          // 5. Divisorias de subzonas nítidas y finas
           map.addLayer({
             id: 'cuencas-line',
             type: 'line',
             source: 'cuencas',
             paint: {
               'line-color': '#FFFFFF',
-              'line-width': ['interpolate', ['linear'], ['zoom'], 5, 0.55, 9, 1.3],
-              'line-opacity': 0.75
+              'line-width': ['interpolate', ['linear'], ['zoom'], 4.5, 0.5, 8, 0.9, 12, 1.3],
+              'line-opacity': 0.72
             }
-          });
+          }, beforeLabels);
 
-          // 3. Hover sobre cuenca
+          // 6. Red de ríos principales de Colombia (IDEAM) encima del coroplético y debajo de etiquetas
           map.addLayer({
-            id: 'cuencas-hover',
-            type: 'line',
-            source: 'cuencas',
-            filter: ['==', ['get', 'szh_code'], ''],
+            id: 'main-rivers-fill',
+            type: 'fill',
+            source: 'main-rivers',
             paint: {
-              'line-color': '#1E2420',
-              'line-width': 2
+              'fill-color': '#1B5872',
+              'fill-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0.55, 8, 0.78, 12, 0.88]
             }
-          });
+          }, beforeLabels);
 
-          // 4. Polígonos locales RUNAP (cuando se selecciona cuenca)
+          map.addLayer({
+            id: 'main-rivers-outline',
+            type: 'line',
+            source: 'main-rivers',
+            layout: { 'line-cap': 'round', 'line-join': 'round' },
+            paint: {
+              'line-color': '#1B5872',
+              'line-width': ['interpolate', ['linear'], ['zoom'], 4.5, 0.85, 8, 1.55, 13, 2.4],
+              'line-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0.58, 8, 0.76, 13, 0.88]
+            }
+          }, beforeLabels);
+
+          // 7. Polígonos locales RUNAP (al enfocar una cuenca)
           map.addLayer({
             id: 'local-runap-fill',
             type: 'fill',
@@ -1885,9 +2044,10 @@
             filter: ['==', ['get', 'tipo'], 'runap'],
             paint: {
               'fill-color': '#4A7C44',
-              'fill-opacity': 0.42
+              'fill-opacity': 0.44
             }
-          });
+          }, beforeLabels);
+
           map.addLayer({
             id: 'local-runap-line',
             type: 'line',
@@ -1897,9 +2057,9 @@
               'line-color': '#254723',
               'line-width': 1.5
             }
-          });
+          }, beforeLabels);
 
-          // 5. Polígonos locales Páramos (encima de RUNAP para visibilidad)
+          // 8. Polígonos locales Páramos (encima de RUNAP)
           map.addLayer({
             id: 'local-paramo-fill',
             type: 'fill',
@@ -1907,9 +2067,10 @@
             filter: ['==', ['get', 'tipo'], 'paramo'],
             paint: {
               'fill-color': '#2D8696',
-              'fill-opacity': 0.50
+              'fill-opacity': 0.54
             }
-          });
+          }, beforeLabels);
+
           map.addLayer({
             id: 'local-paramo-line',
             type: 'line',
@@ -1920,32 +2081,49 @@
               'line-width': 1.8,
               'line-dasharray': [3, 1.5]
             }
-          });
+          }, beforeLabels);
 
-          // 6. Contorno de cuenca seleccionada
+          // 9. Hover sobre cuenca
+          map.addLayer({
+            id: 'cuencas-hover',
+            type: 'line',
+            source: 'cuencas',
+            filter: ['==', ['get', 'szh_code'], ''],
+            paint: {
+              'line-color': '#1C1E1D',
+              'line-width': 2
+            }
+          }, beforeLabels);
+
+          // 10. Divisoria de cuenca seleccionada (identidad ocre arcilla del Home + contorno nítido)
+          map.addLayer({
+            id: 'cuencas-selected-casing',
+            type: 'line',
+            source: 'cuencas',
+            filter: ['==', ['get', 'szh_code'], ''],
+            paint: {
+              'line-color': '#9E6630',
+              'line-width': ['interpolate', ['linear'], ['zoom'], 5, 5.5, 12, 7.5],
+              'line-opacity': 0.24
+            }
+          }, beforeLabels);
+
           map.addLayer({
             id: 'cuencas-selected',
             type: 'line',
             source: 'cuencas',
             filter: ['==', ['get', 'szh_code'], ''],
             paint: {
-              'line-color': '#1E2420',
-              'line-width': 2.8
+              'line-color': '#9E6630',
+              'line-width': ['interpolate', ['linear'], ['zoom'], 5, 2.2, 10, 2.8, 14, 3.4],
+              'line-opacity': 0.98
             }
-          });
-
-          // 7. Etiquetas de ciudades y ríos encima para claridad geográfica
-          map.addLayer({
-            id: 'map-labels-top',
-            type: 'raster',
-            source: 'carto-labels',
-            paint: { 'raster-opacity': 0.85 }
-          });
+          }, beforeLabels);
 
           bindMapEvents();
           document.getElementById('mapLoader').classList.add('hidden');
 
-          // Revisar si la URL trae ?szh=XXXX para abrir esa cuenca de inmediato
+          // Revisar si la URL trae ?szh=XXXX o ?cuenca=XXXX para abrir esa cuenca de inmediato
           const params = new URLSearchParams(window.location.search);
           const rawParam = params.get('szh') || params.get('cuenca') || '';
           const initialSzh = rawParam ? rawParam.replace(/\D/g, '').padStart(4, '0') : '';
@@ -2109,14 +2287,24 @@
         url.searchParams.set('szh', code);
         window.history.replaceState({}, '', url.toString());
 
-        // Resaltar cuenca en mapa y hacer zoom
+        // Resaltar cuenca en mapa (dejando ver el relieve y polígonos locales) y hacer zoom
         if (map && map.getLayer('cuencas-selected')) {
           map.setFilter('cuencas-selected', ['==', ['get', 'szh_code'], code]);
+          if (map.getLayer('cuencas-selected-casing')) {
+            map.setFilter('cuencas-selected-casing', ['==', ['get', 'szh_code'], code]);
+          }
+          if (map.getLayer('cuencas-fill')) {
+            map.setPaintProperty('cuencas-fill', 'fill-opacity', [
+              'case',
+              ['==', ['get', 'szh_code'], code], 0.24,
+              0.46
+            ]);
+          }
           if (doZoom && szhBounds[code]) {
             map.fitBounds(szhBounds[code], {
               padding: { top: 64, bottom: 72, left: 48, right: 48 },
               duration: 750,
-              maxZoom: 10.2
+              maxZoom: 10.5
             });
           }
         }
@@ -2548,8 +2736,10 @@
 
         if (map) {
           if (map.getLayer('cuencas-selected')) map.setFilter('cuencas-selected', ['==', ['get', 'szh_code'], '']);
+          if (map.getLayer('cuencas-selected-casing')) map.setFilter('cuencas-selected-casing', ['==', ['get', 'szh_code'], '']);
+          if (map.getLayer('cuencas-fill')) map.setPaintProperty('cuencas-fill', 'fill-opacity', 0.66);
           if (map.getSource('presiones-local')) map.getSource('presiones-local').setData({ type: 'FeatureCollection', features: [] });
-          map.flyTo({ center: [-73.8, 4.4], zoom: 5.1, duration: 700 });
+          map.fitBounds(COLOMBIA_BOUNDS, { padding: { top: 44, bottom: 44, left: 44, right: 44 }, duration: 750 });
         }
 
         document.getElementById('localLayersPill').classList.remove('visible');
@@ -2582,6 +2772,60 @@
       // Volver / reiniciar mapa
       document.getElementById('closeDetailBtn').addEventListener('click', resetView);
       document.getElementById('resetViewBtn').addEventListener('click', resetView);
+      document.getElementById('btnColombia').addEventListener('click', resetView);
+
+      // Herramientas cartográficas: Relieve, Ríos, 3D y Pantalla completa
+      const btnRelieve = document.getElementById('btnRelieve');
+      btnRelieve.addEventListener('click', () => {
+        showRelief = !showRelief;
+        btnRelieve.setAttribute('aria-pressed', showRelief ? 'true' : 'false');
+        btnRelieve.classList.toggle('active-verde', showRelief);
+        if (map && map.getLayer('andina-hillshade')) {
+          map.setLayoutProperty('andina-hillshade', 'visibility', showRelief ? 'visible' : 'none');
+        }
+      });
+
+      const btnRios = document.getElementById('btnRios');
+      btnRios.addEventListener('click', () => {
+        showRivers = !showRivers;
+        btnRios.setAttribute('aria-pressed', showRivers ? 'true' : 'false');
+        btnRios.classList.toggle('active-verde', showRivers);
+        const vis = showRivers ? 'visible' : 'none';
+        ['main-rivers-fill', 'main-rivers-outline'].forEach((id) => {
+          if (map && map.getLayer(id)) map.setLayoutProperty(id, 'visibility', vis);
+        });
+      });
+
+      const btn3D = document.getElementById('btn3D');
+      btn3D.addEventListener('click', () => {
+        is3D = !is3D;
+        btn3D.setAttribute('aria-pressed', is3D ? 'true' : 'false');
+        btn3D.classList.toggle('active-azul', is3D);
+        if (!map) return;
+        if (is3D) {
+          map.setTerrain({ source: 'dem-terrain', exaggeration: 1.6 });
+          map.easeTo({ pitch: 50, duration: 700 });
+        } else {
+          map.setTerrain(null);
+          map.easeTo({ pitch: 0, bearing: 0, duration: 600 });
+        }
+      });
+
+      const mapStageEl = document.querySelector('.map-stage');
+      const btnAmpliar = document.getElementById('btnAmpliar');
+      function setFullscreen(next) {
+        isFullscreen = next;
+        mapStageEl.classList.toggle('is-fullscreen', isFullscreen);
+        document.body.classList.toggle('map-fs-lock', isFullscreen);
+        btnAmpliar.setAttribute('aria-expanded', isFullscreen ? 'true' : 'false');
+        btnAmpliar.classList.toggle('active-oscuro', isFullscreen);
+        btnAmpliar.textContent = isFullscreen ? 'Contraer' : 'Ampliar';
+        if (map) setTimeout(() => map.resize(), 80);
+      }
+      btnAmpliar.addEventListener('click', () => setFullscreen(!isFullscreen));
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isFullscreen) setFullscreen(false);
+      });
 
       // Toggles de polígonos locales
       document.getElementById('toggleParamos').addEventListener('change', applyLocalLayerVisibility);
