@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDown,
+  ArrowRight,
   BookOpen,
   Compass,
   Globe,
@@ -868,6 +869,33 @@ export default function App() {
                 />
               )}
             </div>
+
+            {/* Invitación editorial hacia Participa (cartografía social comunitaria) */}
+            {!isFullscreen && (
+              <div className="mt-6 flex flex-col items-start justify-between gap-4 rounded-xl border border-[#C6D3BF] bg-[#EDF2EA] px-5 py-5 sm:flex-row sm:items-center sm:px-7">
+                <div className="max-w-2xl">
+                  <span className="font-display text-[11px] font-bold uppercase tracking-[0.07em] text-[#4F6045]">
+                    Cartografía social abierta
+                  </span>
+                  <h3 className="mt-1 font-display text-lg font-bold leading-snug text-[#1C1E1D] sm:text-xl">
+                    {selection
+                      ? `Mapea y comparte lo que ocurre en ${selection.nomSzh}`
+                      : 'Mapea y comparte lo que ocurre en tu cuenca'}
+                  </h3>
+                  <p className="mt-1 text-sm leading-relaxed text-[#3A3F3D]">
+                    Registra sistemas de cohabitación, alertas hídricas, procesos de restauración, videos o convocatorias comunitarias sobre ríos y quebradas de Colombia.
+                  </p>
+                </div>
+
+                <a
+                  href={selection ? `/participa.html?szh=${encodeURIComponent(selection.codSzh)}` : '/participa.html'}
+                  className="inline-flex h-10 shrink-0 items-center gap-2 rounded-lg bg-[#647759] px-4 font-display text-sm font-semibold text-white transition-colors hover:bg-[#4F6045] whitespace-nowrap"
+                >
+                  <span>Ir a Participa</span>
+                  <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                </a>
+              </div>
+            )}
 
             {!isFullscreen && (selection || activeMacroAh) && (
               <div ref={pedagogyAnchorRef}>
