@@ -1595,13 +1595,28 @@
             </div>
           </div>
 
-          <!-- Suscripción a notificaciones Push por cuenca -->
+          <!-- Suscripción a notificaciones Push a 1 clic (GPS o búsqueda por vereda/municipio) -->
           <div class="push-sub-bar" id="pushSubBar">
             <div class="push-sub-info" id="pushSubInfo">
-              <strong>Avisos territoriales:</strong> Recibe alertas en tu celular cuando se publiquen registros o convocatorias en tu cuenca.
+              <strong>Avisos territoriales:</strong> Recibe alertas en tu celular sobre registros o convocatorias en tu territorio, sin necesidad de saber el nombre técnico de tu cuenca.
             </div>
             <div class="push-sub-controls">
-              <select id="pushBasinSelect" class="basin-select" style="margin-top:0;width:auto;min-width:195px;" aria-label="Cuenca para recibir avisos">
+              <button type="button" class="tool-btn is-primary" id="btnSubscribeHere" title="Detecta tu cuenca con GPS y activa los avisos en un solo paso">
+                Activar avisos donde estoy
+              </button>
+              <div class="search-box" style="flex:1 1 210px;max-width:255px;">
+                <span class="search-icon" aria-hidden="true">⌕</span>
+                <input
+                  type="search"
+                  id="pushPlaceInput"
+                  class="search-input"
+                  placeholder="O escribe tu vereda o municipio…"
+                  autocomplete="off"
+                  aria-label="Buscar tu vereda o municipio para detectar tu cuenca"
+                />
+                <div class="search-results" id="pushPlaceResults" role="listbox"></div>
+              </div>
+              <select id="pushBasinSelect" class="basin-select" style="margin-top:0;width:auto;max-width:210px;" aria-label="Cuenca seleccionada para recibir avisos">
                 <option value="">Todas las cuencas</option>
               </select>
               <button type="button" class="tool-btn active-verde" id="btnSubscribePush">Activar avisos</button>
@@ -4083,13 +4098,13 @@
     }
 
     // =========================================================================
-    // 12. SUSCRIPCIÓN A NOTIFICACIONES PUSH (FCM) Y BANNER DE INSTALACIÓN MÓVIL
+    // 12. SUSCRIPCIÓN A NOTIFICACIONES PUSH A 1 CLIC (GPS O VEREDA/MUNICIPIO)
     // =========================================================================
-    async function subscribeUserToPush() {
+    async function subscribeUserToPush(overrideSzh = null, placeContextLabel = '') {
       const infoEl = document.getElementById('pushSubInfo');
       if (!currentUser) {
         document.getElementById('captureModal').classList.add('open');
-        document.getElementById('formFeedback').textContent = 'Inicia sesión con Google para activar avisos de tu cuenca.';
+        document.getElementById('formFeedback').textContent = 'Inicia sesión con Google para activar avisos de tu territorio.';
         return;
       }
 
@@ -4119,7 +4134,9 @@
           return;
         }
 
-        const chosenSzh = document.getElementById('pushBasinSelect').value;
+        const sel = document.getElementById('pushBasinSelect');
+        if (overrideSzh !== null && sel) sel.value = overrideSzh;
+        const chosenSzh = sel ? sel.value : '';
         const chosenName = chosenSzh && saludDict[chosenSzh] ? saludDict[chosenSzh].nombre : 'Todas las cuencas';
         const subDocId = `${currentUser.uid}_${fcmToken.slice(0, 16)}`;
 
@@ -4129,14 +4146,151 @@
           email: currentUser.email || '',
           codSzh: chosenSzh,
           nomSzh: chosenName,
+          referenciaLugar: placeContextLabel || '',
           actualizadoEn: serverTimestamp()
         });
 
-        infoEl.innerHTML = `<strong>¡Avisos activados!</strong> Recibirás notificaciones sobre <strong>${escapeHtml(chosenName)}</strong> en este dispositivo.`;
+        const originNote = placeContextLabel ? ` (detectada desde <strong>${escapeHtml(placeContextLabel)}</strong>)` : '';
+        infoEl.innerHTML = `<strong>¡Avisos activados!</strong> Recibirás notificaciones sobre la cuenca <strong>${escapeHtml(chosenName)}</strong>${originNote}.`;
         document.getElementById('btnSubscribePush').textContent = 'Avisos activos ✓';
       } catch (err) {
         infoEl.innerHTML = `No se pudieron activar los avisos (${escapeHtml(err.message)}).`;
       }
+    }
+
+    // Flujo de 1 solo clic: GPS -> detecta subzona hidrográfica -> activa Push
+    function subscribeWithOneClickGps() {
+      const infoEl = document.getElementById('pushSubInfo');
+      if (!currentUser) {
+        document.getElementById('captureModal').classList.add('open');
+        document.getElementById('formFeedback').textContent = 'Inicia sesión con Google para activar avisos donde estás.';
+        return;
+      }
+      if (!navigator.geolocation) {
+        infoEl.innerHTML = 'Tu navegador no admite GPS. Escribe tu <strong>vereda o municipio</strong> en el buscador de al lado.';
+        return;
+      }
+
+      const btn = document.getElementById('btnSubscribeHere');
+      btn.disabled = true;
+      btn.textContent = 'Detectando cuenca…';
+      infoEl.innerHTML = 'Ubicando tu posición para identificar a qué cuenca pertenece tu territorio…';
+
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          btn.disabled = false;
+          btn.textContent = 'Activar avisos donde estoy';
+          const detected = detectWatershedAt(pos.coords.longitude, pos.coords.latitude);
+          if (detected && detected.codSzh) {
+            await subscribeUserToPush(detected.codSzh, 'tu ubicación actual');
+          } else {
+            infoEl.innerHTML = 'No pudimos asociar ese punto a una cuenca continental. Escribe tu <strong>vereda o municipio</strong> al lado.';
+          }
+        },
+        () => {
+          btn.disabled = false;
+          btn.textContent = 'Activar avisos donde estoy';
+          infoEl.innerHTML = 'No se obtuvo permiso GPS. Escribe tu <strong>vereda o municipio</strong> en el cuadro de al lado para detectar tu cuenca.';
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    // Buscador por vereda o municipio (local + OpenStreetMap Nominatim Colombia)
+    function initPushPlaceSearch() {
+      const input = document.getElementById('pushPlaceInput');
+      const resultsEl = document.getElementById('pushPlaceResults');
+      const sel = document.getElementById('pushBasinSelect');
+      const infoEl = document.getElementById('pushSubInfo');
+      if (!input || !resultsEl) return;
+
+      let debounceTimer = null;
+
+      input.addEventListener('input', () => {
+        clearTimeout(debounceTimer);
+        const raw = input.value.trim();
+        const q = normText(raw);
+        if (q.length < 3) {
+          resultsEl.classList.remove('open');
+          return;
+        }
+
+        debounceTimer = setTimeout(async () => {
+          const candidates = [];
+
+          // 1. Coincidencias instantáneas en municipios de Colombia
+          for (const m of mpiosList) {
+            if (normText(m.n).includes(q) || normText(m.d).includes(q)) {
+              candidates.push({
+                label: `${m.n}, ${m.d}`,
+                sub: 'Municipio',
+                lng: m.lng,
+                lat: m.lat
+              });
+              if (candidates.length >= 4) break;
+            }
+          }
+
+          // 2. Búsqueda de veredas, corregimientos y centros poblados en Colombia (OSM)
+          try {
+            const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=co&limit=5&q=${encodeURIComponent(raw)}`;
+            const res = await fetch(url, { headers: { 'Accept-Language': 'es' } });
+            if (res.ok) {
+              const rows = await res.json();
+              rows.forEach(row => {
+                const lat = Number(row.lat);
+                const lng = Number(row.lon);
+                const shortName = String(row.display_name || '').split(',').slice(0, 3).join(', ');
+                if (Number.isFinite(lat) && Number.isFinite(lng) && !candidates.some(c => Math.hypot(c.lng - lng, c.lat - lat) < 0.01)) {
+                  candidates.push({
+                    label: shortName,
+                    sub: 'Vereda / Lugar',
+                    lng,
+                    lat
+                  });
+                }
+              });
+            }
+          } catch (_) {}
+
+          if (!candidates.length) {
+            resultsEl.innerHTML = '<div style="padding:0.65rem;font-size:0.76rem;color:var(--gris-muted);">Sin resultados. Prueba escribiendo «Vereda [nombre], [municipio]».</div>';
+            resultsEl.classList.add('open');
+            return;
+          }
+
+          resultsEl.innerHTML = candidates.slice(0, 6).map((c, idx) => `
+            <button type="button" class="search-item" data-pidx="${idx}">
+              <div>
+                <div class="search-item-main">${escapeHtml(c.label)}</div>
+                <div class="search-item-sub">${escapeHtml(c.sub)}</div>
+              </div>
+              <span class="search-tag mpio">Elegir</span>
+            </button>
+          `).join('');
+          resultsEl.classList.add('open');
+
+          resultsEl.querySelectorAll('[data-pidx]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const picked = candidates[Number(btn.dataset.pidx)];
+              resultsEl.classList.remove('open');
+              input.value = picked.label;
+
+              const detected = detectWatershedAt(picked.lng, picked.lat);
+              if (detected && detected.codSzh) {
+                if (sel) sel.value = detected.codSzh;
+                infoEl.innerHTML = `<strong>${escapeHtml(picked.label)}</strong> pertenece a la cuenca <strong>${escapeHtml(detected.nomSzh)}</strong>. Pulsa <strong>«Activar avisos»</strong> para confirmar.`;
+              } else {
+                infoEl.innerHTML = `No se encontró una cuenca continental para <strong>${escapeHtml(picked.label)}</strong>.`;
+              }
+            });
+          });
+        }, 380);
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#pushSubBar')) resultsEl.classList.remove('open');
+      });
     }
 
     function checkMobileInstallBanner() {
@@ -4510,8 +4664,10 @@
     document.getElementById('tabFeedAgenda').addEventListener('click', () => { activeCommunityTab = 'agenda'; renderCommunitySection(); });
     document.getElementById('tabFeedMios').addEventListener('click', () => { activeCommunityTab = 'mios'; renderCommunitySection(); });
 
-    // Suscripción Push del usuario
-    document.getElementById('btnSubscribePush').addEventListener('click', subscribeUserToPush);
+    // Suscripción Push del usuario (a 1 clic por GPS o por vereda/municipio)
+    document.getElementById('btnSubscribePush').addEventListener('click', () => subscribeUserToPush());
+    document.getElementById('btnSubscribeHere').addEventListener('click', subscribeWithOneClickGps);
+    initPushPlaceSearch();
 
     // Panel de Moderación y Envío de Push (Admin)
     document.getElementById('btnOpenMod').addEventListener('click', () => {
@@ -4614,6 +4770,8 @@
 
     document.getElementById('basinFilterSelect').addEventListener('change', (e) => {
       selectedBasinFilter = e.target.value;
+      const pSel = document.getElementById('pushBasinSelect');
+      if (pSel && selectedBasinFilter) pSel.value = selectedBasinFilter;
       refreshMapPoints();
       renderCommunitySection();
       if (selectedBasinFilter && szhBounds[selectedBasinFilter] && map) {
