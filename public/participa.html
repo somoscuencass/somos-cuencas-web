@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+  <link rel="icon" type="image/svg+xml" href="/isotipo-somos-cuencas.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Participa · Cartografía social — Somos Cuencas</title>
-  <meta name="description" content="Mapea y explora sistemas de cohabitación, afectaciones hídricas, procesos de restauración y memoria comunitaria en las cuencas de Colombia." />
+  <title>Participa · Cartografía social y red de cuencas — Somos Cuencas</title>
+  <meta name="description" content="Mapea y explora sistemas de cohabitación, afectaciones hídricas, procesos de restauración, contenidos territoriales y encuentros comunitarios en las cuencas de Colombia." />
   <link rel="canonical" href="https://somoscuencas.com/participa.html" />
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#647759" />
@@ -159,12 +161,11 @@
     .seccion-principal {
       position: relative;
       background-color: var(--blanco-hueso);
-      padding: clamp(2.5rem, 5.5vh, 4rem) 0 clamp(4rem, 7vh, 5.5rem);
+      padding: clamp(2.4rem, 5vh, 3.75rem) 0 clamp(4rem, 7vh, 5.5rem);
       overflow: hidden;
     }
     .cabecera-editorial {
-      max-width: 52rem;
-      margin-bottom: 1.65rem;
+      margin-bottom: 1.55rem;
       display: flex;
       flex-wrap: wrap;
       align-items: flex-end;
@@ -184,7 +185,7 @@
       border-radius: 999px;
     }
     .titulo-pagina {
-      margin-top: 0.7rem;
+      margin-top: 0.65rem;
       font-family: var(--font-display);
       font-weight: 700;
       font-size: clamp(2rem, 4.2vw, 3.1rem);
@@ -193,10 +194,10 @@
       color: var(--negro-pizarra);
     }
     .bajada-pagina {
-      margin-top: 0.8rem;
-      max-width: 66ch;
-      font-size: clamp(0.98rem, 1.25vw, 1.06rem);
-      line-height: 1.64;
+      margin-top: 0.75rem;
+      max-width: 68ch;
+      font-size: clamp(0.96rem, 1.2vw, 1.04rem);
+      line-height: 1.62;
       color: var(--gris-grafito);
     }
 
@@ -218,7 +219,7 @@
     .offline-banner.visible { display: flex; }
 
     /* ========================================================================
-       VISOR CARTOGRÁFICO + RIEL DE CATEGORÍAS
+       VISOR CARTOGRÁFICO + RIEL DE CATEGORÍAS Y CUERPOS DE AGUA
        ======================================================================== */
     .visor-caja {
       display: flex;
@@ -253,8 +254,8 @@
     }
     .search-box {
       position: relative;
-      flex: 1 1 240px;
-      max-width: 360px;
+      flex: 1 1 250px;
+      max-width: 370px;
     }
     .search-input {
       width: 100%;
@@ -303,11 +304,15 @@
     }
     .search-tag.mpio { background: var(--azul-suave); color: var(--azul-rio-oscuro); }
     .search-tag.cuenca { background: var(--verde-suave); color: var(--verde-bosque-oscuro); }
+    .search-tag.rio { background: var(--azul-suave); color: var(--azul-rio-oscuro); }
+    .search-tag.quebrada { background: #E3F1F3; color: #185A74; }
+    .search-tag.creador { background: var(--ocre-suave); color: var(--ocre-oscuro); }
 
     .map-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
     .tool-btn {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 0.35rem;
       height: 36px;
       padding: 0 0.78rem;
@@ -333,6 +338,11 @@
       border-color: var(--terracota);
       color: var(--blanco-puro);
     }
+    .tool-btn.is-ocre {
+      background: var(--ocre-arcilla);
+      border-color: var(--ocre-arcilla);
+      color: var(--blanco-puro);
+    }
     .tool-btn.active-verde {
       border-color: var(--verde-bosque);
       background: var(--verde-suave);
@@ -353,7 +363,7 @@
     /* Cuerpo del visor */
     .visor-cuerpo {
       display: flex;
-      min-height: 590px;
+      min-height: 580px;
       position: relative;
     }
     .visor-caja.is-fullscreen .visor-cuerpo { flex: 1; min-height: 0; }
@@ -366,7 +376,7 @@
       padding: 1rem;
       display: flex;
       flex-direction: column;
-      gap: 0.95rem;
+      gap: 0.85rem;
       overflow-y: auto;
     }
     .rail-head {
@@ -377,7 +387,7 @@
     }
     .rail-title {
       font-family: var(--font-display);
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.06em;
@@ -394,17 +404,17 @@
     .filter-quick-links button { border: none; background: transparent; color: inherit; text-decoration: underline; }
 
     .cat-filter-list {
-      margin-top: 0.5rem;
+      margin-top: 0.45rem;
       display: flex;
       flex-direction: column;
-      gap: 0.4rem;
+      gap: 0.38rem;
     }
     .cat-filter-row {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
       gap: 0.45rem;
-      padding: 0.52rem 0.62rem;
+      padding: 0.48rem 0.6rem;
       border-radius: 9px;
       background: var(--blanco-puro);
       border: 1px solid var(--gris-linea);
@@ -414,14 +424,14 @@
     }
     .cat-filter-row:hover { border-color: var(--verde-bosque); }
     .cat-filter-row.unchecked { opacity: 0.48; }
-    .cat-filter-left { display: flex; align-items: flex-start; gap: 0.48rem; min-width: 0; }
+    .cat-filter-left { display: flex; align-items: flex-start; gap: 0.45rem; min-width: 0; }
     .cat-filter-left input { margin-top: 0.22rem; accent-color: var(--negro-pizarra); cursor: pointer; flex-shrink: 0; }
     .cat-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 0.25rem; flex-shrink: 0; }
-    .cat-name { font-family: var(--font-display); font-size: 0.81rem; font-weight: 600; color: var(--negro-pizarra); line-height: 1.25; }
-    .cat-sub { font-size: 0.7rem; color: var(--gris-muted); line-height: 1.28; margin-top: 0.12rem; }
+    .cat-name { font-family: var(--font-display); font-size: 0.8rem; font-weight: 600; color: var(--negro-pizarra); line-height: 1.25; }
+    .cat-sub { font-size: 0.69rem; color: var(--gris-muted); line-height: 1.26; margin-top: 0.1rem; }
     .cat-count {
       font-family: var(--font-mono);
-      font-size: 0.68rem;
+      font-size: 0.67rem;
       color: var(--gris-muted);
       background: #F1F3EE;
       padding: 0.12rem 0.42rem;
@@ -432,29 +442,29 @@
 
     .rail-section {
       border-top: 1px solid var(--gris-linea);
-      padding-top: 0.85rem;
+      padding-top: 0.78rem;
     }
     .basin-select {
-      margin-top: 0.42rem;
+      margin-top: 0.38rem;
       width: 100%;
-      height: 36px;
+      height: 35px;
       border-radius: 8px;
       border: 1px solid var(--gris-linea);
       background: var(--blanco-puro);
       padding: 0 0.6rem;
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       color: var(--negro-pizarra);
     }
     .local-check-item {
-      margin-top: 0.45rem;
+      margin-top: 0.42rem;
       display: flex;
       align-items: center;
       gap: 0.48rem;
-      padding: 0.4rem 0.55rem;
+      padding: 0.38rem 0.55rem;
       border-radius: 8px;
       background: var(--blanco-puro);
       border: 1px solid #E2E5DD;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 500;
       color: var(--negro-pizarra);
       cursor: pointer;
@@ -466,8 +476,8 @@
     .map-canvas-wrap {
       position: relative;
       flex: 1 1 auto;
-      height: 600px;
-      min-height: 590px;
+      height: 590px;
+      min-height: 580px;
       background: #DCE8EC;
     }
     .visor-caja.is-fullscreen .map-canvas-wrap { min-height: 0; height: 100%; }
@@ -492,24 +502,62 @@
     /* Barra flotante cuando se está eligiendo ubicación en el mapa */
     .pin-picker-bar {
       position: absolute;
-      top: 14px;
+      top: 12px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 25;
       display: none;
-      align-items: center;
-      gap: 0.65rem;
+      flex-direction: column;
+      gap: 0.5rem;
       background: rgba(28, 30, 29, 0.96);
       color: #FFFFFF;
-      padding: 0.55rem 0.9rem;
-      border-radius: 999px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      padding: 0.75rem 0.9rem;
+      border-radius: 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
       font-family: var(--font-display);
       font-size: 0.78rem;
       font-weight: 600;
-      max-width: calc(100% - 24px);
+      width: min(560px, calc(100% - 24px));
     }
-    .pin-picker-bar.visible { display: inline-flex; flex-wrap: wrap; justify-content: center; }
+    .pin-picker-bar.visible { display: flex; }
+    .pin-picker-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+    }
+    .pin-picker-status { font-size: 0.76rem; color: #E8ECE5; line-height: 1.3; }
+    .pin-picker-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+    .pin-search-wrap { position: relative; width: 100%; }
+    .pin-search-input {
+      width: 100%;
+      height: 34px;
+      padding: 0 2rem 0 2rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--negro-pizarra);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      outline: none;
+    }
+    .pin-search-results {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: var(--blanco-puro);
+      color: var(--negro-pizarra);
+      border: 1px solid var(--gris-linea);
+      border-radius: 9px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+      max-height: 230px;
+      overflow-y: auto;
+      z-index: 65;
+      display: none;
+    }
+    .pin-search-results.open { display: block; }
 
     .map-hover-tip {
       position: absolute; pointer-events: none; z-index: 15;
@@ -520,7 +568,7 @@
       border-radius: 7px;
       font-size: 0.76rem;
       line-height: 1.32;
-      max-width: 270px;
+      max-width: 280px;
       box-shadow: 0 4px 12px rgba(28, 30, 29, 0.08);
       display: none;
     }
@@ -541,19 +589,20 @@
       font-weight: 600;
       color: var(--gris-grafito);
     }
-    .convenciones-grupo { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem 1.15rem; }
-    .conv-item { display: inline-flex; align-items: center; gap: 0.38rem; }
+    .convenciones-grupo { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem 1.1rem; }
+    .conv-item { display: inline-flex; align-items: center; gap: 0.36rem; }
     .conv-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .conv-event-dot { width: 11px; height: 11px; border-radius: 50%; background: #B17F4D; border: 2px solid #1C1E1D; }
     .conv-rio { width: 16px; height: 3px; border-radius: 999px; background: #1B5872; }
     .conv-quebrada { width: 16px; height: 2px; background: #5596A0; }
     .visor-ayuda-txt { font-family: var(--font-sans); font-size: 0.73rem; font-weight: 400; color: var(--gris-muted); }
 
     /* ========================================================================
-       TARJETA DE DETALLE DE UN PUNTO SELECCIONADO DEBAJO DEL MAPA
+       TARJETA DE DETALLE DE UN PUNTO SELECCIONADO EN EL MAPA
        ======================================================================== */
     .point-dossier {
       display: none;
-      margin-top: 1.5rem;
+      margin-top: 1.4rem;
       border-radius: 12px;
       border: 1px solid var(--gris-linea);
       background-color: var(--header-bg);
@@ -633,7 +682,329 @@
     }
 
     /* ========================================================================
-       MODAL / CAJÓN DE CAPTURA MÓVIL Y PANEL DE MODERACIÓN
+       SECCIÓN DE RED TERRITORIAL: MURO DE NOVEDADES, AGENDA Y MIS APORTES
+       ======================================================================== */
+    .community-section {
+      margin-top: 2.35rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--gris-linea);
+    }
+    .community-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      margin-bottom: 1.1rem;
+    }
+    .community-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .comm-tab-btn {
+      height: 38px;
+      padding: 0 0.95rem;
+      border-radius: 999px;
+      border: 1px solid var(--gris-linea);
+      background: var(--blanco-puro);
+      color: var(--negro-pizarra);
+      font-family: var(--font-display);
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    .comm-tab-btn:hover { border-color: var(--verde-bosque); }
+    .comm-tab-btn.active {
+      background: var(--negro-pizarra);
+      border-color: var(--negro-pizarra);
+      color: #FFFFFF;
+    }
+
+    /* Barra de suscripción a notificaciones Push por cuenca */
+    .push-sub-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.85rem 1.05rem;
+      border-radius: 10px;
+      border: 1px solid #DCE0D8;
+      background: var(--header-bg);
+      margin-bottom: 1.25rem;
+    }
+    .push-sub-info {
+      font-size: 0.82rem;
+      color: var(--gris-grafito);
+    }
+    .push-sub-info strong {
+      font-family: var(--font-display);
+      color: var(--negro-pizarra);
+    }
+    .push-sub-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    /* Cinta de filtros activos (Cuenca / Río / Quebrada / Creador) */
+    .active-filters-bar {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+    }
+    .active-filters-bar.visible { display: flex; }
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.28rem 0.68rem;
+      border-radius: 999px;
+      background: var(--verde-suave);
+      border: 1px solid #C5D2BE;
+      color: var(--verde-bosque-oscuro);
+      font-family: var(--font-display);
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+    .filter-chip button {
+      border: none;
+      background: transparent;
+      color: inherit;
+      font-weight: 700;
+      font-size: 0.9rem;
+      line-height: 1;
+    }
+
+    /* Cuadrícula del Muro de Novedades */
+    .feed-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.15rem;
+    }
+    .feed-card {
+      border-radius: 12px;
+      border: 1px solid var(--gris-linea);
+      background: var(--blanco-puro);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 6px 18px rgba(28, 30, 29, 0.04);
+    }
+    .feed-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #ECEEE9;
+      overflow: hidden;
+    }
+    .feed-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .feed-media-placeholder {
+      width: 100%;
+      height: 100%;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: linear-gradient(135deg, #EDF2EA 0%, #EAF3F4 100%);
+      color: var(--negro-pizarra);
+    }
+    .feed-type-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(28, 30, 29, 0.88);
+      color: #FFFFFF;
+      font-family: var(--font-display);
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 0.2rem 0.58rem;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+    }
+    .feed-body {
+      padding: 1rem 1.15rem 0.85rem;
+      flex: 1;
+    }
+    .feed-pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+      margin-bottom: 0.5rem;
+    }
+    .geo-tag-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid #D4DDD0;
+      background: var(--verde-suave);
+      color: var(--verde-bosque-oscuro);
+      font-family: var(--font-display);
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+    .geo-tag-btn:hover { background: #DFE8DA; }
+    .geo-tag-btn.stream {
+      background: var(--azul-suave);
+      border-color: #C4DCE0;
+      color: var(--azul-rio-oscuro);
+    }
+    .geo-tag-btn.stream:hover { background: #D8ECEF; }
+    .feed-title {
+      font-family: var(--font-display);
+      font-size: 1.12rem;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--negro-pizarra);
+    }
+    .feed-author {
+      margin-top: 0.3rem;
+      font-size: 0.77rem;
+      color: var(--gris-muted);
+    }
+    .feed-author button {
+      border: none;
+      background: transparent;
+      color: var(--ocre-oscuro);
+      font-weight: 600;
+      text-decoration: underline;
+    }
+    .feed-desc {
+      margin-top: 0.55rem;
+      font-size: 0.88rem;
+      line-height: 1.56;
+      color: var(--gris-grafito);
+    }
+    .feed-footer {
+      padding: 0.75rem 1.15rem 0.9rem;
+      border-top: 1px solid #ECEEE9;
+      background: #FAFAF8;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+    }
+    .reaction-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      height: 33px;
+      padding: 0 0.72rem;
+      border-radius: 999px;
+      border: 1px solid var(--gris-linea);
+      background: var(--blanco-puro);
+      color: var(--negro-pizarra);
+      font-family: var(--font-display);
+      font-size: 0.75rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    .reaction-btn:hover { border-color: var(--verde-bosque); }
+    .reaction-btn.reacted {
+      background: var(--verde-bosque);
+      border-color: var(--verde-bosque);
+      color: #FFFFFF;
+    }
+    .feed-share-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .mini-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      height: 31px;
+      padding: 0 0.62rem;
+      border-radius: 7px;
+      border: 1px solid var(--gris-linea);
+      background: var(--blanco-puro);
+      color: var(--negro-pizarra);
+      font-family: var(--font-display);
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+    .mini-btn:hover { border-color: var(--verde-bosque); color: var(--verde-bosque-oscuro); }
+    .mini-btn.wa { background: var(--verde-suave); border-color: #C4D2BC; color: var(--verde-bosque-oscuro); }
+
+    /* Tarjetas de Agenda de Eventos */
+    .event-card {
+      border-radius: 12px;
+      border: 1px solid var(--gris-linea);
+      background: var(--blanco-puro);
+      padding: 1.1rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 0.85rem;
+    }
+    .event-date-box {
+      min-width: 74px;
+      padding: 0.55rem 0.65rem;
+      border-radius: 10px;
+      background: var(--ocre-suave);
+      border: 1px solid #E3C9AE;
+      text-align: center;
+      color: var(--ocre-oscuro);
+      font-family: var(--font-display);
+    }
+    .event-date-day { font-size: 1.45rem; font-weight: 800; line-height: 1.05; }
+    .event-date-mon { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+
+    /* ========================================================================
+       BANNER DE INSTALACIÓN MÓVIL (NO INTRUSIVO)
+       ======================================================================== */
+    .pwa-install-banner {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 14px;
+      z-index: 220;
+      max-width: 520px;
+      margin: 0 auto;
+      background: rgba(28, 30, 29, 0.97);
+      color: #FFFFFF;
+      border-radius: 14px;
+      padding: 0.9rem 1rem;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+      display: none;
+      align-items: center;
+      gap: 0.85rem;
+      animation: fadeSlide 0.25s ease;
+    }
+    .pwa-install-banner.visible { display: flex; }
+    .pwa-install-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      background: #F8F9F6;
+      padding: 4px;
+      flex-shrink: 0;
+    }
+    .pwa-install-text { flex: 1; min-width: 0; }
+    .pwa-install-title { font-family: var(--font-display); font-size: 0.9rem; font-weight: 700; }
+    .pwa-install-sub { font-size: 0.75rem; color: #D4D7D0; line-height: 1.35; margin-top: 0.15rem; }
+    .pwa-install-btns { display: flex; flex-direction: column; gap: 0.35rem; flex-shrink: 0; }
+
+    /* ========================================================================
+       MODALES: CAPTURA UNIFICADA (3 MODOS + ÉXITO) Y PANEL DE MODERACIÓN
        ======================================================================== */
     .modal-backdrop {
       position: fixed;
@@ -653,7 +1024,7 @@
 
     .modal-sheet {
       width: 100%;
-      max-width: 600px;
+      max-width: 620px;
       max-height: 92dvh;
       overflow-y: auto;
       background: var(--blanco-hueso);
@@ -681,8 +1052,34 @@
       font-size: 1.15rem; color: var(--gris-grafito);
     }
 
+    .mode-switch-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+      background: #ECEEE9;
+      padding: 0.3rem;
+      border-radius: 10px;
+    }
+    .mode-tab-btn {
+      padding: 0.5rem 0.4rem;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      font-family: var(--font-display);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--gris-grafito);
+      transition: all 0.14s ease;
+    }
+    .mode-tab-btn.active {
+      background: var(--blanco-puro);
+      color: var(--negro-pizarra);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
     .auth-box {
-      padding: 1rem;
+      padding: 0.85rem 1rem;
       border-radius: 10px;
       border: 1px solid var(--gris-linea);
       background: var(--blanco-puro);
@@ -696,25 +1093,30 @@
     .auth-user-txt { font-size: 0.82rem; color: var(--gris-grafito); }
     .auth-user-txt strong { font-family: var(--font-display); color: var(--negro-pizarra); }
 
-    .form-group { margin-bottom: 0.95rem; }
+    .form-group { margin-bottom: 0.9rem; }
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.65rem;
+    }
     .form-label {
       display: block;
       font-family: var(--font-display);
       font-size: 0.8rem;
       font-weight: 700;
       color: var(--negro-pizarra);
-      margin-bottom: 0.35rem;
+      margin-bottom: 0.32rem;
     }
-    .form-hint { font-size: 0.73rem; color: var(--gris-muted); margin-top: 0.22rem; }
+    .form-hint { font-size: 0.72rem; color: var(--gris-muted); margin-top: 0.22rem; }
 
     .cat-select-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.45rem;
+      gap: 0.42rem;
     }
     .cat-choice-btn {
       text-align: left;
-      padding: 0.58rem 0.7rem;
+      padding: 0.55rem 0.68rem;
       border-radius: 9px;
       border: 1.5px solid var(--gris-linea);
       background: var(--blanco-puro);
@@ -732,23 +1134,23 @@
       border-radius: 8px;
       border: 1px solid var(--gris-linea);
       background: var(--blanco-puro);
-      padding: 0.55rem 0.75rem;
-      font-size: 0.88rem;
+      padding: 0.52rem 0.75rem;
+      font-size: 0.86rem;
       color: var(--negro-pizarra);
       outline: none;
     }
     .text-input:focus, .textarea-input:focus { border-color: var(--verde-bosque); }
-    .textarea-input { min-height: 82px; resize: vertical; }
+    .textarea-input { min-height: 80px; resize: vertical; }
 
     .photo-upload-box {
       border: 1.5px dashed #B5BDB0;
       border-radius: 10px;
       background: var(--blanco-puro);
-      padding: 0.85rem;
+      padding: 0.8rem;
       text-align: center;
     }
     .photo-preview-wrap {
-      margin-top: 0.65rem;
+      margin-top: 0.6rem;
       display: none;
       flex-direction: column;
       align-items: center;
@@ -756,7 +1158,7 @@
     }
     .photo-preview-wrap.visible { display: flex; }
     .photo-preview-wrap img {
-      max-height: 190px;
+      max-height: 185px;
       border-radius: 8px;
       border: 1px solid var(--gris-linea);
     }
@@ -782,14 +1184,14 @@
     }
 
     .privacy-box {
-      padding: 0.72rem 0.85rem;
+      padding: 0.7rem 0.85rem;
       border-radius: 9px;
       border: 1px solid #DFC7AE;
       background: var(--ocre-suave);
       display: flex;
       flex-direction: column;
-      gap: 0.45rem;
-      margin-bottom: 1rem;
+      gap: 0.42rem;
+      margin-bottom: 0.95rem;
     }
     .privacy-check {
       display: flex;
@@ -801,8 +1203,28 @@
     }
     .privacy-check input { margin-top: 0.2rem; accent-color: var(--negro-pizarra); }
 
-    /* Lista de moderación */
-    .mod-tabs { display: flex; gap: 0.45rem; margin-bottom: 0.9rem; }
+    /* Pantalla de confirmación explícita al enviar */
+    .success-screen {
+      display: none;
+      text-align: center;
+      padding: 1.5rem 0.75rem 1rem;
+    }
+    .success-screen.visible { display: block; }
+    .success-check-circle {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: var(--verde-bosque);
+      color: #FFFFFF;
+      font-size: 1.75rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0.85rem;
+    }
+
+    /* Lista de moderación y panel de notificaciones */
+    .mod-tabs { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.9rem; }
     .mod-item {
       border: 1px solid var(--gris-linea);
       background: var(--blanco-puro);
@@ -810,14 +1232,17 @@
       padding: 0.85rem;
       margin-bottom: 0.75rem;
       display: grid;
-      grid-template-columns: 96px 1fr;
+      grid-template-columns: 92px 1fr;
       gap: 0.85rem;
       align-items: start;
     }
     .mod-thumb {
-      width: 96px; height: 96px;
+      width: 92px; height: 92px;
       border-radius: 8px; object-fit: cover;
       background: #ECEEE9; border: 1px solid var(--gris-linea);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display); font-size: 0.72rem; font-weight: 700; color: var(--gris-muted);
+      text-align: center; padding: 0.35rem;
     }
     .mod-actions { margin-top: 0.6rem; display: flex; flex-wrap: wrap; gap: 0.4rem; }
 
@@ -890,13 +1315,13 @@
 
     @media (max-width: 860px) {
       .btn-capas-movil { display: inline-flex; }
-      .visor-cuerpo { flex-direction: column; min-height: 450px; }
+      .visor-cuerpo { flex-direction: column; min-height: 440px; }
       .rail-capas {
         width: 100%;
         border-right: none;
         border-bottom: 1px solid var(--gris-linea);
         padding: 0.8rem;
-        gap: 0.7rem;
+        gap: 0.65rem;
         display: flex;
       }
       .rail-capas.collapsed-mobile { display: none; }
@@ -905,8 +1330,8 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 0.35rem;
       }
-      .map-canvas-wrap { height: 450px; min-height: 450px; }
-      .point-grid { grid-template-columns: 1fr; }
+      .map-canvas-wrap { height: 440px; min-height: 440px; }
+      .point-grid, .feed-grid { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 768px) {
@@ -926,7 +1351,7 @@
       }
       .nav-principal.abierto { display: flex; }
       .nav-principal a { font-size: 1.05rem; padding: 0.2rem 0; }
-      .cat-select-grid { grid-template-columns: 1fr; }
+      .cat-select-grid, .form-row-2 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -968,10 +1393,10 @@
       <div class="contenedor">
         <header class="cabecera-editorial">
           <div>
-            <span class="pildora-seccion">Cartografía social</span>
+            <span class="pildora-seccion">Cartografía social y red territorial</span>
             <h1 class="titulo-pagina">Participa</h1>
             <p class="bajada-pagina">
-              Mapea y explora sistemas de cohabitación con el agua, afectaciones territoriales, procesos de restauración y memoria comunitaria sobre la red hídrica de Colombia. Funciona incluso sin señal de internet en campo.
+              Mapea registros en campo, vincula videos o crónicas a su cuenca, río o quebrada, y comparte convocatorias comunitarias. Funciona incluso sin señal en veredas.
             </p>
           </div>
         </header>
@@ -991,9 +1416,9 @@
                 type="search"
                 id="searchInput"
                 class="search-input"
-                placeholder="Buscar municipio o cuenca en Colombia…"
+                placeholder="Buscar municipio, cuenca, río, quebrada o creador…"
                 autocomplete="off"
-                aria-label="Buscar municipio o cuenca"
+                aria-label="Buscar municipio, cuenca, río, quebrada o creador"
               />
               <button type="button" id="searchClear" class="search-clear" aria-label="Limpiar búsqueda">×</button>
               <div class="search-results" id="searchResults" role="listbox"></div>
@@ -1001,13 +1426,13 @@
 
             <div class="map-tools">
               <button type="button" class="tool-btn is-primary" id="btnOpenCapture">
-                + Mapear punto
+                + Mapear en la cuenca
               </button>
               <button type="button" class="tool-btn is-terracota" id="btnOpenMod" style="display:none;">
                 Moderación (0)
               </button>
               <button type="button" class="tool-btn btn-capas-movil active-oscuro" id="btnCapasMovil" aria-expanded="true">
-                Categorías
+                Filtros
               </button>
               <button type="button" class="tool-btn" id="btnGeo" title="Ir a mi ubicación GPS">
                 Mi ubicación
@@ -1021,9 +1446,6 @@
               <button type="button" class="tool-btn" id="btnColombia">
                 Colombia
               </button>
-              <button type="button" class="tool-btn" id="btnInstallPwa" style="display:none;" title="Instalar Participa como app en el inicio">
-                Instalar app
-              </button>
               <button type="button" class="tool-btn" id="btnAmpliar" aria-expanded="false">
                 Ampliar
               </button>
@@ -1031,23 +1453,39 @@
           </div>
 
           <div class="visor-cuerpo">
-            <aside class="rail-capas" id="railCapas" aria-label="Categorías de cartografía social">
+            <aside class="rail-capas" id="railCapas" aria-label="Filtros de cartografía social">
               <div>
                 <div class="rail-head">
-                  <span class="rail-title">Categorías mapeadas</span>
+                  <span class="rail-title">Ejes territoriales</span>
                   <div class="filter-quick-links">
-                    <button type="button" id="btnCatAll">Todas</button>
-                    <button type="button" id="btnCatNone">Ninguna</button>
+                    <button type="button" id="btnCatAll">Todos</button>
+                    <button type="button" id="btnCatNone">Ninguno</button>
                   </div>
                 </div>
-
                 <div class="cat-filter-list" id="catFilterList"></div>
               </div>
 
               <div class="rail-section">
-                <span class="rail-title">Filtrar por cuenca</span>
+                <span class="rail-title">Tipo de contenido</span>
+                <select id="typeFilterSelect" class="basin-select" aria-label="Filtrar por tipo de contenido">
+                  <option value="">Todos los formatos</option>
+                  <option value="foto">Fotos en campo</option>
+                  <option value="enlace">Videos, pódcast y enlaces</option>
+                  <option value="evento">Encuentros y eventos</option>
+                </select>
+              </div>
+
+              <div class="rail-section">
+                <span class="rail-title">Cuenca hidrográfica</span>
                 <select id="basinFilterSelect" class="basin-select" aria-label="Filtrar aportes por cuenca">
                   <option value="">Todas las cuencas (0)</option>
+                </select>
+              </div>
+
+              <div class="rail-section">
+                <span class="rail-title">Río o quebrada</span>
+                <select id="streamFilterSelect" class="basin-select" aria-label="Filtrar aportes por río o quebrada">
+                  <option value="">Todos los cauces</option>
                 </select>
               </div>
 
@@ -1071,13 +1509,33 @@
 
               <!-- Barra flotante de ajuste manual de ubicación -->
               <div class="pin-picker-bar" id="pinPickerBar">
-                <span>Toca o arrastra el marcador en el mapa</span>
-                <button type="button" class="tool-btn is-primary" id="btnConfirmPin" style="height:30px;padding:0 0.7rem;">
-                  Confirmar ubicación
-                </button>
-                <button type="button" class="tool-btn" id="btnCancelPin" style="height:30px;padding:0 0.65rem;">
-                  Cancelar
-                </button>
+                <div class="pin-picker-top">
+                  <span class="pin-picker-status" id="pinPickerStatus">Toca el mapa o arrastra el pin rojo</span>
+                  <div class="pin-picker-actions">
+                    <button type="button" class="tool-btn" id="btnPinMyGps" style="height:30px;padding:0 0.65rem;" title="Centrar en mi ubicación GPS actual">
+                      Mi GPS
+                    </button>
+                    <button type="button" class="tool-btn is-primary" id="btnConfirmPin" style="height:30px;padding:0 0.7rem;">
+                      Confirmar ubicación
+                    </button>
+                    <button type="button" class="tool-btn" id="btnCancelPin" style="height:30px;padding:0 0.65rem;">
+                      Cancelar
+                    </button>
+                  </div>
+                </div>
+                <div class="pin-search-wrap">
+                  <span class="search-icon" aria-hidden="true">⌕</span>
+                  <input
+                    type="search"
+                    id="pinSearchInput"
+                    class="pin-search-input"
+                    placeholder="Ir a municipio, cuenca, río o quebrada…"
+                    autocomplete="off"
+                    aria-label="Buscar municipio, cuenca, río o quebrada para ubicar el marcador"
+                  />
+                  <button type="button" id="pinSearchClear" class="search-clear" aria-label="Limpiar búsqueda de ubicación">×</button>
+                  <div class="pin-search-results" id="pinSearchResults" role="listbox"></div>
+                </div>
               </div>
 
               <div class="map-hover-tip" id="hoverTip"></div>
@@ -1089,15 +1547,16 @@
               <span class="conv-item"><span class="conv-dot" style="background:#647759"></span>Cohabitación</span>
               <span class="conv-item"><span class="conv-dot" style="background:#B94A34"></span>Afectaciones</span>
               <span class="conv-item"><span class="conv-dot" style="background:#6BA4AC"></span>Restauración</span>
-              <span class="conv-item"><span class="conv-dot" style="background:#B17F4D"></span>Memoria y encuentros</span>
-              <span class="conv-item"><span class="conv-rio"></span>Ríos principales</span>
+              <span class="conv-item"><span class="conv-dot" style="background:#B17F4D"></span>Memoria</span>
+              <span class="conv-item"><span class="conv-event-dot"></span>Próximo encuentro</span>
+              <span class="conv-item"><span class="conv-rio"></span>Ríos</span>
               <span class="conv-item"><span class="conv-quebrada"></span>Quebradas</span>
             </div>
-            <span class="visor-ayuda-txt">Pulsa «+ Mapear punto» para sumar tu registro o toca un marcador</span>
+            <span class="visor-ayuda-txt">Explora el muro abajo o toca un marcador</span>
           </div>
         </div>
 
-        <!-- Ficha detallada del punto comunitario seleccionado -->
+        <!-- Ficha detallada del punto comunitario seleccionado en el mapa -->
         <article class="point-dossier" id="pointDossier" aria-live="polite">
           <div class="point-grid">
             <div class="point-photo-box" id="pointPhotoBox"></div>
@@ -1109,116 +1568,300 @@
               <div class="point-privacy-note" id="pointPrivacyNote" style="display:none;">
                 Por protección comunitaria, este reporte muestra un radio aproximado de 400 metros en lugar de un punto exacto.
               </div>
-              <div class="point-actions">
-                <button type="button" class="tool-btn" id="btnFocusPointMap">Ver en el mapa ↑</button>
-                <a id="btnSharePointWa" href="#" target="_blank" rel="noopener noreferrer" class="tool-btn is-primary">Compartir por WhatsApp</a>
-                <button type="button" class="tool-btn" id="btnCopyPointLink">Copiar enlace</button>
-                <button type="button" class="tool-btn" id="btnClosePointDossier">Cerrar</button>
-              </div>
+              <div class="point-actions" id="pointActionsBar"></div>
             </div>
           </div>
         </article>
+
+        <!-- ====================================================================
+             MURO DE NOVEDADES + AGENDA DE ENCUENTROS + MIS APORTES
+             ==================================================================== -->
+        <section class="community-section" id="communitySection" aria-label="Muro territorial y agenda comunitaria">
+          <div class="community-header">
+            <div class="community-tabs" role="tablist">
+              <button type="button" class="comm-tab-btn active" id="tabFeedMuro" role="tab" aria-selected="true">
+                Muro de novedades (0)
+              </button>
+              <button type="button" class="comm-tab-btn" id="tabFeedAgenda" role="tab" aria-selected="false">
+                Agenda de encuentros (0)
+              </button>
+              <button type="button" class="comm-tab-btn" id="tabFeedMios" role="tab" aria-selected="false">
+                Mis aportes (0)
+              </button>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
+              <button type="button" class="tool-btn is-primary" id="btnOpenCapture2">+ Aportar al muro</button>
+            </div>
+          </div>
+
+          <!-- Suscripción a notificaciones Push por cuenca -->
+          <div class="push-sub-bar" id="pushSubBar">
+            <div class="push-sub-info" id="pushSubInfo">
+              <strong>Avisos territoriales:</strong> Recibe alertas en tu celular cuando se publiquen registros o convocatorias en tu cuenca.
+            </div>
+            <div class="push-sub-controls">
+              <select id="pushBasinSelect" class="basin-select" style="margin-top:0;width:auto;min-width:195px;" aria-label="Cuenca para recibir avisos">
+                <option value="">Todas las cuencas</option>
+              </select>
+              <button type="button" class="tool-btn active-verde" id="btnSubscribePush">Activar avisos</button>
+            </div>
+          </div>
+
+          <!-- Chips de filtros activos (Cuenca / Cauce / Creador) -->
+          <div class="active-filters-bar" id="activeFiltersBar"></div>
+
+          <!-- Contenedor dinámico del Muro / Agenda / Mis aportes -->
+          <div id="communityContent"></div>
+        </section>
       </div>
     </section>
   </main>
 
   <!-- ========================================================================
-       MODAL: + MAPEAR PUNTO (FORMULARIO MÓVIL + OFFLINE + COMPRESIÓN EXIF)
+       BANNER FLOTANTE DE INSTALACIÓN MÓVIL (NO INTRUSIVO)
        ======================================================================== -->
-  <div class="modal-backdrop" id="captureModal" role="dialog" aria-modal="true" aria-labelledby="captureModalTitle">
-    <div class="modal-sheet">
-      <div class="modal-head">
-        <h2 class="modal-title" id="captureModalTitle">Mapear un punto en la cuenca</h2>
-        <button type="button" class="modal-close" id="btnCloseCapture" aria-label="Cerrar formulario">×</button>
+  <div class="pwa-install-banner" id="pwaInstallBanner" role="region" aria-label="Instalar aplicación Participa">
+    <img src="/icon-192.png" alt="Ícono Participa Somos Cuencas" class="pwa-install-icon" />
+    <div class="pwa-install-text">
+      <div class="pwa-install-title">Instala Participa en tu celular</div>
+      <div class="pwa-install-sub" id="pwaInstallSub">
+        Mapea sin señal en veredas y recibe avisos de tu cuenca desde tu pantalla de inicio.
       </div>
-
-      <!-- Estado de sesión Google -->
-      <div class="auth-box" id="authBox">
-        <div class="auth-user-txt" id="authStatusText">
-          Inicia sesión con Google para enviar aportes (se publican tras revisión comunitaria).
-        </div>
-        <div>
-          <button type="button" class="tool-btn is-primary" id="btnGoogleSignIn">Continuar con Google</button>
-          <button type="button" class="tool-btn" id="btnGoogleSignOut" style="display:none;">Salir</button>
-        </div>
-      </div>
-
-      <form id="captureForm">
-        <div class="form-group">
-          <label class="form-label">1. ¿Qué estás registrando?</label>
-          <div class="cat-select-grid" id="catSelectGrid"></div>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="inputTitulo">2. Título breve del punto *</label>
-          <input type="text" id="inputTitulo" class="text-input" maxlength="120" required placeholder="Ej. Baño seco y biofiltro familiar · Vereda San José" />
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="inputFoto">3. Fotografía del punto *</label>
-          <div class="photo-upload-box">
-            <input type="file" id="inputFoto" accept="image/*" style="max-width:100%;font-size:0.82rem;" />
-            <div class="form-hint">Toma una foto en el momento o elige una imagen de tu carrete. Se comprime en tu teléfono y se borran sus metadatos EXIF.</div>
-            <div class="photo-preview-wrap" id="photoPreviewWrap">
-              <img id="photoPreviewImg" alt="Vista previa de la fotografía comprimida" />
-              <span class="exif-badge" id="exifBadge">EXIF limpio · listo</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label">4. Ubicación en la cuenca *</label>
-          <div class="loc-row">
-            <button type="button" class="tool-btn is-primary" id="btnFormGps">Usar mi GPS actual</button>
-            <button type="button" class="tool-btn" id="btnFormPickMap">Ajustar pin en el mapa</button>
-          </div>
-          <div class="detected-basin-pill" id="detectedBasinPill">
-            Aún sin coordenadas: pulsa «Usar mi GPS actual» o «Ajustar pin en el mapa».
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="inputDesc">5. Relato o contexto territorial *</label>
-          <textarea id="inputDesc" class="textarea-input" maxlength="900" required placeholder="Describe cómo funciona este sistema, qué está ocurriendo con el agua o qué memoria guarda este lugar…"></textarea>
-        </div>
-
-        <div class="privacy-box">
-          <label class="privacy-check">
-            <input type="checkbox" id="chkUbicacionDifusa" />
-            <span><strong>Ubicación aproximada (radio de 400 m):</strong> Recomendado para denuncias o afectaciones sensibles para no señalar una vivienda o finca puntual.</span>
-          </label>
-          <label class="privacy-check">
-            <input type="checkbox" id="chkAnonimo" />
-            <span><strong>Publicar como reporte comunitario anónimo</strong> (oculta tu nombre público en la ficha).</span>
-          </label>
-        </div>
-
-        <div id="formFeedback" style="font-size:0.8rem;margin-bottom:0.75rem;color:#8A232D;"></div>
-
-        <div style="display:flex;justify-content:flex-end;gap:0.5rem;">
-          <button type="button" class="tool-btn" id="btnCancelCapture">Cancelar</button>
-          <button type="submit" class="tool-btn is-primary" id="btnSubmitCapture">Enviar reporte</button>
-        </div>
-      </form>
+    </div>
+    <div class="pwa-install-btns">
+      <button type="button" class="tool-btn is-primary" id="btnBannerInstall" style="height:32px;padding:0 0.72rem;font-size:0.74rem;">
+        Instalar app
+      </button>
+      <button type="button" class="tool-btn" id="btnBannerDismiss" style="height:28px;padding:0 0.6rem;font-size:0.71rem;background:transparent;color:#D4D7D0;border-color:rgba(255,255,255,0.22);">
+        Ahora no
+      </button>
     </div>
   </div>
 
   <!-- ========================================================================
-       MODAL: PANEL DE MODERACIÓN (EXCLUSIVO PARA alejoblancop@gmail.com)
+       MODAL: + MAPEAR EN LA CUENCA (FOTO / ENLACE EXTERNO / EVENTO + ÉXITO)
+       ======================================================================== -->
+  <div class="modal-backdrop" id="captureModal" role="dialog" aria-modal="true" aria-labelledby="captureModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h2 class="modal-title" id="captureModalTitle">Mapear en la cuenca</h2>
+        <button type="button" class="modal-close" id="btnCloseCapture" aria-label="Cerrar formulario">×</button>
+      </div>
+
+      <!-- Pantalla de confirmación explícita tras enviar -->
+      <div class="success-screen" id="captureSuccessView">
+        <div class="success-check-circle" aria-hidden="true">✓</div>
+        <h3 style="font-family:var(--font-display);font-size:1.35rem;font-weight:700;color:var(--negro-pizarra);" id="successTitle">
+          ¡Tu aporte quedó registrado!
+        </h3>
+        <p style="font-size:0.9rem;color:var(--gris-grafito);max-width:46ch;margin:0.55rem auto 1.25rem;line-height:1.58;" id="successBody">
+          Entró a revisión comunitaria y pronto aparecerá publicado en el mapa y en el muro de novedades.
+        </p>
+        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:0.55rem;">
+          <button type="button" class="tool-btn is-primary" id="btnSuccessViewMine">Ver en «Mis aportes»</button>
+          <button type="button" class="tool-btn" id="btnSuccessDone">Volver al mapa</button>
+        </div>
+      </div>
+
+      <!-- Vista del formulario -->
+      <div id="captureFormView">
+        <div class="auth-box" id="authBox">
+          <div class="auth-user-txt" id="authStatusText">
+            Inicia sesión con Google para enviar aportes (se publican tras revisión comunitaria).
+          </div>
+          <div>
+            <button type="button" class="tool-btn is-primary" id="btnGoogleSignIn">Continuar con Google</button>
+            <button type="button" class="tool-btn" id="btnGoogleSignOut" style="display:none;">Salir</button>
+          </div>
+        </div>
+
+        <!-- Selector de 3 tipos de aporte -->
+        <div class="mode-switch-grid" role="tablist" aria-label="Tipo de registro">
+          <button type="button" class="mode-tab-btn active" data-mode="foto">Foto en campo</button>
+          <button type="button" class="mode-tab-btn" data-mode="enlace">Contenido externo</button>
+          <button type="button" class="mode-tab-btn" data-mode="evento">Evento / Encuentro</button>
+        </div>
+
+        <form id="captureForm">
+          <div class="form-group">
+            <label class="form-label">1. ¿A qué eje territorial pertenece?</label>
+            <div class="cat-select-grid" id="catSelectGrid"></div>
+          </div>
+
+          <!-- BLOQUE MODO FOTO -->
+          <div id="blockModeFoto" class="form-group">
+            <label class="form-label" for="inputFoto">2. Fotografía del punto *</label>
+            <div class="photo-upload-box">
+              <input type="file" id="inputFoto" accept="image/*" style="max-width:100%;font-size:0.82rem;" />
+              <div class="form-hint">Toma una foto o elige de tu carrete. Se comprime en tu teléfono y se borran sus metadatos EXIF.</div>
+              <div class="photo-preview-wrap" id="photoPreviewWrap">
+                <img id="photoPreviewImg" alt="Vista previa de la fotografía comprimida" />
+                <span class="exif-badge" id="exifBadge">EXIF limpio · listo</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- BLOQUE MODO ENLACE EXTERNO -->
+          <div id="blockModeEnlace" style="display:none;">
+            <div class="form-group">
+              <label class="form-label" for="inputEnlaceUrl">2. Enlace de la publicación (YouTube, Instagram, Facebook, Spotify, Substack) *</label>
+              <input type="url" id="inputEnlaceUrl" class="text-input" placeholder="https://www.youtube.com/watch?v=..." />
+              <div class="form-hint" id="detectedPlatformHint">Si pegas un enlace de YouTube, cargaremos su portada automáticamente.</div>
+            </div>
+
+            <div class="form-row-2 form-group">
+              <div>
+                <label class="form-label" for="inputCreador">Creador, canal o colectivo *</label>
+                <input type="text" id="inputCreador" class="text-input" maxlength="90" placeholder="Ej. Somos Cuencas / Acueducto San José" />
+              </div>
+              <div>
+                <label class="form-label" for="inputFotoCover">Imagen de portada (opcional)</label>
+                <input type="file" id="inputFotoCover" accept="image/*" style="max-width:100%;font-size:0.78rem;padding-top:0.35rem;" />
+              </div>
+            </div>
+          </div>
+
+          <!-- BLOQUE MODO EVENTO -->
+          <div id="blockModeEvento" style="display:none;">
+            <div class="form-row-2 form-group">
+              <div>
+                <label class="form-label" for="inputFechaEvento">2. Fecha del encuentro *</label>
+                <input type="date" id="inputFechaEvento" class="text-input" />
+              </div>
+              <div>
+                <label class="form-label" for="inputHoraEvento">Hora de inicio *</label>
+                <input type="time" id="inputHoraEvento" class="text-input" value="09:00" />
+              </div>
+            </div>
+            <div class="form-row-2 form-group">
+              <div>
+                <label class="form-label" for="inputLugarEvento">Punto de encuentro *</label>
+                <input type="text" id="inputLugarEvento" class="text-input" maxlength="120" placeholder="Ej. Bocatoma Acueducto San José" />
+              </div>
+              <div>
+                <label class="form-label" for="inputEnlaceEvento">Enlace inscripción / WhatsApp (opcional)</label>
+                <input type="url" id="inputEnlaceEvento" class="text-input" placeholder="https://..." />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="inputTitulo" id="labelTitulo">3. Título breve del registro *</label>
+            <input type="text" id="inputTitulo" class="text-input" maxlength="120" required placeholder="Ej. Baño seco y biofiltro familiar · Vereda San José" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">4. Ubicación en la cuenca, río o quebrada *</label>
+            <div class="loc-row">
+              <button type="button" class="tool-btn is-primary" id="btnFormGps">Usar mi GPS actual</button>
+              <button type="button" class="tool-btn" id="btnFormPickMap">Ajustar pin en el mapa</button>
+            </div>
+            <div class="detected-basin-pill" id="detectedBasinPill">
+              Aún sin coordenadas: pulsa «Usar mi GPS actual» o «Ajustar pin en el mapa».
+            </div>
+
+            <div style="margin-top:0.55rem;">
+              <label class="form-label" for="inputCauceNombre" style="font-size:0.75rem;">Río o quebrada asociada (detectado automáticamente o editable)</label>
+              <input type="text" id="inputCauceNombre" class="text-input" maxlength="90" placeholder="Ej. Río Subia o Quebrada Chuscal" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="inputDesc" id="labelDesc">5. Relato o aporte al territorio *</label>
+            <textarea id="inputDesc" class="textarea-input" maxlength="900" required placeholder="Describe qué ocurre en este punto o qué aporta este contenido a la defensa y comprensión de la cuenca…"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="inputProcesoTag">6. Colectivo, acueducto o proceso (opcional)</label>
+            <input type="text" id="inputProcesoTag" class="text-input" maxlength="70" placeholder="Ej. Acueducto San José, EGAC 2026, Veeduría BAMA" />
+          </div>
+
+          <div class="privacy-box" id="privacyBox">
+            <label class="privacy-check">
+              <input type="checkbox" id="chkUbicacionDifusa" />
+              <span><strong>Ubicación aproximada (radio de 400 m):</strong> Recomendado para afectaciones sensibles para no señalar una vivienda puntual.</span>
+            </label>
+            <label class="privacy-check">
+              <input type="checkbox" id="chkAnonimo" />
+              <span><strong>Publicar como reporte comunitario anónimo</strong> (oculta tu nombre en la ficha).</span>
+            </label>
+          </div>
+
+          <div id="formFeedback" style="font-size:0.8rem;margin-bottom:0.75rem;color:#8A232D;"></div>
+
+          <div style="display:flex;justify-content:flex-end;gap:0.5rem;">
+            <button type="button" class="tool-btn" id="btnCancelCapture">Cancelar</button>
+            <button type="submit" class="tool-btn is-primary" id="btnSubmitCapture">Enviar reporte</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: PANEL DE MODERACIÓN Y NOTIFICACIONES PUSH (alejoblancop@gmail.com)
        ======================================================================== -->
   <div class="modal-backdrop" id="modModal" role="dialog" aria-modal="true" aria-labelledby="modModalTitle">
-    <div class="modal-sheet" style="max-width:720px;">
+    <div class="modal-sheet" style="max-width:740px;">
       <div class="modal-head">
-        <h2 class="modal-title" id="modModalTitle">Moderación comunitaria</h2>
+        <h2 class="modal-title" id="modModalTitle">Moderación y avisos comunitarios</h2>
         <button type="button" class="modal-close" id="btnCloseMod" aria-label="Cerrar moderación">×</button>
       </div>
 
       <div class="mod-tabs">
-        <button type="button" class="tool-btn active-oscuro" id="tabModPendientes">Pendientes de revisión</button>
-        <button type="button" class="tool-btn" id="tabModAprobados">Publicados en el mapa</button>
+        <button type="button" class="tool-btn active-oscuro" id="tabModPendientes">Pendientes (0)</button>
+        <button type="button" class="tool-btn" id="tabModAprobados">Publicados (0)</button>
+        <button type="button" class="tool-btn" id="tabModPush">Notificaciones Push</button>
       </div>
 
       <div id="modListContainer"></div>
+
+      <!-- Pestaña privada de envío y gestión de Notificaciones Push -->
+      <div id="modPushContainer" style="display:none;">
+        <div class="info-box" style="background:var(--verde-suave);border:1px solid #C6D3BF;border-radius:10px;padding:0.85rem;margin-bottom:1rem;">
+          <div style="font-family:var(--font-display);font-weight:700;font-size:0.9rem;color:var(--verde-bosque-oscuro);" id="pushSubscribersSummary">
+            Cargando dispositivos suscritos…
+          </div>
+          <div style="font-size:0.76rem;color:var(--gris-grafito);margin-top:0.2rem;">
+            Envía avisos directos a los celulares que instalaron Participa o activaron notificaciones.
+          </div>
+        </div>
+
+        <form id="pushBroadcastForm" style="background:var(--blanco-puro);border:1px solid var(--gris-linea);border-radius:10px;padding:1rem;margin-bottom:1.15rem;">
+          <div class="form-row-2 form-group">
+            <div>
+              <label class="form-label" for="pushTitleInput">Título del aviso *</label>
+              <input type="text" id="pushTitleInput" class="text-input" maxlength="90" required placeholder="Ej. Asamblea Acueducto San José" />
+            </div>
+            <div>
+              <label class="form-label" for="pushTargetBasinSelect">Destinatarios *</label>
+              <select id="pushTargetBasinSelect" class="basin-select" style="margin-top:0;height:38px;">
+                <option value="">Toda la comunidad suscrita</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="pushBodyInput">Mensaje breve *</label>
+            <textarea id="pushBodyInput" class="textarea-input" style="min-height:66px;" maxlength="220" required placeholder="Ej. Este sábado a las 9:00 a. m. nos encontramos en la bocatoma. Consulta el punto exacto en Participa."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="pushUrlInput">Enlace al tocar la notificación</label>
+            <input type="text" id="pushUrlInput" class="text-input" value="/participa.html" placeholder="/participa.html?punto=..." />
+          </div>
+
+          <div id="pushSendFeedback" style="font-size:0.78rem;margin-bottom:0.65rem;color:var(--verde-bosque-oscuro);"></div>
+
+          <div style="display:flex;justify-content:flex-end;">
+            <button type="submit" class="tool-btn is-primary" id="btnSendPushSubmit">Enviar notificación ahora</button>
+          </div>
+        </form>
+
+        <div class="rail-title" style="margin-bottom:0.55rem;">Historial de notificaciones enviadas</div>
+        <div id="pushHistoryList"></div>
+      </div>
     </div>
   </div>
 
@@ -1267,16 +1910,24 @@
       collection,
       addDoc,
       getDocs,
+      getDoc,
+      setDoc,
       doc,
       updateDoc,
       deleteDoc,
       query,
       where,
+      increment,
       serverTimestamp
     } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+    import {
+      getMessaging,
+      getToken,
+      isSupported as isMessagingSupported
+    } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js';
 
     // =========================================================================
-    // 1. CONFIGURACIÓN FIREBASE Y CLOUDFLARE R2
+    // 1. CONFIGURACIÓN FIREBASE, VAPID WEB PUSH Y CLOUDFLARE R2
     // =========================================================================
     const firebaseConfig = {
       apiKey: "AIzaSyDaHQSv6R0Lp5cercT73ZM3-1EZ9nwutw0",
@@ -1287,6 +1938,7 @@
       appId: "1:1014399122828:web:fb844146357e3a2ae22aa9"
     };
 
+    const VAPID_PUBLIC_KEY = "BIwl-yZJDhL4U0P3Q50LEprMjczsX1CRu5FS9AxKk5-D49z4vLCFqEzcGZ1sSFNGFN1MR24XhmGynCuV0A9NpEo";
     const ADMIN_EMAIL = 'alejoblancop@gmail.com';
     const R2_BASE = 'https://pub-1abdd15afd85479caca305b2856ba585.r2.dev';
     const URL_CUENCAS = `${R2_BASE}/cuencas-colombia.geojson.json`;
@@ -1302,9 +1954,10 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
     const googleProvider = new GoogleAuthProvider();
+    let messagingInstance = null;
 
     // =========================================================================
-    // 2. CATEGORÍAS DE CARTOGRAFÍA SOCIAL
+    // 2. EJES TERRITORIALES Y REACCIONES CON PROPÓSITO
     // =========================================================================
     const CATEGORIES = {
       cohabitacion: {
@@ -1312,29 +1965,42 @@
         label: 'Sistemas de cohabitación',
         short: 'Cohabitación',
         sub: 'Baños secos, biofiltros, cosecha de lluvia, reservorios, acueductos',
-        color: '#647759'
+        color: '#647759',
+        reactionLabel: 'Me inspira'
       },
       afectacion: {
         key: 'afectacion',
         label: 'Afectaciones y alertas',
         short: 'Afectación',
         sub: 'Minería, vertimientos, ocupación de rondas, deforestación',
-        color: '#B94A34'
+        color: '#B94A34',
+        reactionLabel: 'Confirmo en territorio'
       },
       restauracion: {
         key: 'restauracion',
         label: 'Restauración y cuidado',
         short: 'Restauración',
         sub: 'Reforestaciones, aislamiento de nacimientos, recuperación',
-        color: '#6BA4AC'
+        color: '#6BA4AC',
+        reactionLabel: 'Me inspira'
       },
       memoria: {
         key: 'memoria',
         label: 'Memoria y encuentros',
         short: 'Memoria',
-        sub: 'Recorridos de cuenca, puntos comunitarios, mediciones, asambleas',
-        color: '#B17F4D'
+        sub: 'Recorridos de cuenca, crónicas, mediciones, asambleas',
+        color: '#B17F4D',
+        reactionLabel: 'Acompaño'
       }
+    };
+
+    const PLATFORM_LABELS = {
+      youtube: 'YouTube',
+      instagram: 'Instagram',
+      facebook: 'Facebook',
+      spotify: 'Spotify',
+      substack: 'Substack',
+      web: 'Enlace web'
     };
 
     // =========================================================================
@@ -1356,22 +2022,36 @@
 
     let approvedReports = [];
     let pendingReports = [];
+    let myReports = [];
+    let userReactionsSet = new Set(); // IDs de reportes donde currentUser ya reaccionó
+
     let activeCategories = new Set(Object.keys(CATEGORIES));
+    let selectedTypeFilter = '';
     let selectedBasinFilter = '';
+    let selectedStreamFilter = '';
+    let selectedCreatorFilter = '';
     let selectedReport = null;
+    let activeCommunityTab = 'muro'; // 'muro' | 'agenda' | 'mios'
 
     // Estado del formulario de captura
+    let formMode = 'foto'; // 'foto' | 'enlace' | 'evento'
     let formCategory = 'cohabitacion';
     let formPhotoBlob = null;
     let formPhotoMime = 'image/webp';
-    let formLocation = null; // { lat, lng, codSzh, nomSzh }
+    let formAutoThumbUrl = '';
+    let formLocation = null; // { lat, lng, codSzh, nomSzh, cauceNombre, cauceTipo }
+    let riversSearchList = [];
     let pickingPinMode = false;
     let pickerMarker = null;
-    let modTab = 'pendientes';
+    let previousFormLocation = null;
+
+    let modTab = 'pendientes'; // 'pendientes' | 'aprobados' | 'push'
+    let pushSubscribersList = [];
+    let pushHistoryItems = [];
     let deferredInstallPrompt = null;
 
     // =========================================================================
-    // 4. UTILIDADES GEOGRÁFICAS Y DE TEXTO
+    // 4. UTILIDADES GEOGRÁFICAS, DETECCIÓN DE RÍOS/QUEBRADAS Y ENLACES
     // =========================================================================
     function normText(s) {
       return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -1452,7 +2132,102 @@
       return { codSzh: '', nomSzh: 'Fuera de subzona continental' };
     }
 
-    // Genera un círculo geográfico de 400 m de radio para reportes difusos
+    function approxDistMeters(lng1, lat1, lng2, lat2) {
+      const kx = 111320 * Math.cos(((lat1 + lat2) * 0.5) * Math.PI / 180);
+      const ky = 110540;
+      return Math.hypot((lng2 - lng1) * kx, (lat2 - lat1) * ky);
+    }
+
+    function minDistToGeometry(lng, lat, geom) {
+      if (!geom || !geom.coordinates) return Infinity;
+      let best = Infinity;
+      const scanCoords = (coords) => {
+        for (let i = 0; i < coords.length; i++) {
+          const d = approxDistMeters(lng, lat, coords[i][0], coords[i][1]);
+          if (d < best) best = d;
+        }
+      };
+      if (geom.type === 'LineString') scanCoords(geom.coordinates);
+      else if (geom.type === 'MultiLineString') geom.coordinates.forEach(scanCoords);
+      else if (geom.type === 'Polygon') geom.coordinates.forEach(scanCoords);
+      else if (geom.type === 'MultiPolygon') geom.coordinates.forEach(p => p.forEach(scanCoords));
+      return best;
+    }
+
+    // Detecta el río o quebrada con nombre oficial más cercano al pin (dentro de 2.5 km)
+    function detectNearestStream(lng, lat, codSzh) {
+      let bestName = '';
+      let bestTipo = '';
+      let bestDist = 2500; // radio máximo 2.5 km
+
+      const qGeo = codSzh ? quebradasCache[codSzh] : null;
+      if (qGeo && qGeo.features) {
+        for (const f of qGeo.features) {
+          const nom = getStreamName(f.properties);
+          if (nom === 'Cauce sin nombre oficial') continue;
+          const b = getGeomBounds(f.geometry);
+          if (!b) continue;
+          if (lng < b[0][0] - 0.03 || lng > b[1][0] + 0.03 || lat < b[0][1] - 0.03 || lat > b[1][1] + 0.03) continue;
+          const d = minDistToGeometry(lng, lat, f.geometry);
+          if (d < bestDist) {
+            bestDist = d;
+            bestName = nom;
+            bestTipo = 'quebrada';
+          }
+        }
+      }
+
+      if (riosGeo && riosGeo.features) {
+        for (const f of riosGeo.features) {
+          const nom = getStreamName(f.properties);
+          if (nom === 'Cauce sin nombre oficial') continue;
+          const b = getGeomBounds(f.geometry);
+          if (!b) continue;
+          if (lng < b[0][0] - 0.04 || lng > b[1][0] + 0.04 || lat < b[0][1] - 0.04 || lat > b[1][1] + 0.04) continue;
+          const d = minDistToGeometry(lng, lat, f.geometry);
+          if (d < bestDist) {
+            bestDist = d;
+            bestName = nom;
+            bestTipo = 'rio';
+          }
+        }
+      }
+
+      return { cauceNombre: bestName, cauceTipo: bestTipo };
+    }
+
+    // Parseo de URLs externas (YouTube con miniatura automática, Instagram, Facebook, Spotify, Substack)
+    function parseExternalContentUrl(rawUrl) {
+      const clean = String(rawUrl || '').trim();
+      if (!clean) return { plataforma: '', thumbUrl: '' };
+      try {
+        const u = new URL(clean);
+        const host = u.hostname.toLowerCase();
+        if (host.includes('youtube.com') || host.includes('youtu.be')) {
+          let vid = '';
+          if (host.includes('youtu.be')) {
+            vid = u.pathname.replace(/^\//, '').split('/')[0];
+          } else if (u.pathname.startsWith('/shorts/')) {
+            vid = u.pathname.replace('/shorts/', '').split('/')[0];
+          } else {
+            vid = u.searchParams.get('v') || '';
+          }
+          vid = vid.replace(/[^a-zA-Z0-9_-]/g, '');
+          return {
+            plataforma: 'youtube',
+            thumbUrl: vid ? `https://i.ytimg.com/vi/${vid}/hqdefault.jpg` : ''
+          };
+        }
+        if (host.includes('instagram.com')) return { plataforma: 'instagram', thumbUrl: '' };
+        if (host.includes('facebook.com') || host.includes('fb.watch')) return { plataforma: 'facebook', thumbUrl: '' };
+        if (host.includes('spotify.com')) return { plataforma: 'spotify', thumbUrl: '' };
+        if (host.includes('substack.com')) return { plataforma: 'substack', thumbUrl: '' };
+        return { plataforma: 'web', thumbUrl: '' };
+      } catch (_) {
+        return { plataforma: 'web', thumbUrl: '' };
+      }
+    }
+
     function createDiffuseCirclePolygon(lng, lat, radiusMeters = 400, steps = 40) {
       const coords = [];
       const earthR = 6378137;
@@ -1492,6 +2267,11 @@
         anchors.push(...chosen);
       });
       anchors.sort((a, b) => b.span - a.span);
+      riversSearchList = anchors.map((it) => ({
+        nombre: it.nombre,
+        lng: it.center[0],
+        lat: it.center[1]
+      }));
       return {
         type: 'FeatureCollection',
         features: anchors.map((it, idx) => ({
@@ -1565,8 +2345,96 @@
     }
 
     // =========================================================================
-    // 5. COMPRESIÓN DE IMAGEN EN EL TELÉFONO Y LIMPIEZA DE METADATOS EXIF
+    // 5. LECTURA LOCAL DE GPS EXIF (ANTES DE BORRAR METADATOS) Y COMPRESIÓN WEBP
     // =========================================================================
+    async function extractExifGps(file) {
+      try {
+        if (!file || !file.slice) return null;
+        const buf = await file.slice(0, 196608).arrayBuffer();
+        const view = new DataView(buf);
+        if (view.byteLength < 12 || view.getUint16(0, false) !== 0xFFD8) return null;
+
+        let offset = 2;
+        while (offset + 4 < view.byteLength) {
+          const marker = view.getUint16(offset, false);
+          if ((marker & 0xFF00) !== 0xFF00) break;
+          const segLen = view.getUint16(offset + 2, false);
+          if (marker === 0xFFE1 && offset + 10 < view.byteLength) {
+            if (view.getUint32(offset + 4, false) === 0x45786966 && view.getUint16(offset + 8, false) === 0x0000) {
+              const tiffStart = offset + 10;
+              const endian = view.getUint16(tiffStart, false);
+              const little = endian === 0x4949;
+              if (!little && endian !== 0x4D4D) return null;
+              if (view.getUint16(tiffStart + 2, little) !== 0x002A) return null;
+
+              const ifd0Offset = view.getUint32(tiffStart + 4, little);
+              const ifd0Pos = tiffStart + ifd0Offset;
+              if (ifd0Pos + 2 > view.byteLength) return null;
+              const entries = view.getUint16(ifd0Pos, little);
+
+              let gpsOffset = 0;
+              for (let i = 0; i < entries; i++) {
+                const entPos = ifd0Pos + 2 + i * 12;
+                if (entPos + 12 > view.byteLength) break;
+                if (view.getUint16(entPos, little) === 0x8825) {
+                  gpsOffset = view.getUint32(entPos + 8, little);
+                  break;
+                }
+              }
+              if (!gpsOffset) return null;
+
+              const gpsPos = tiffStart + gpsOffset;
+              if (gpsPos + 2 > view.byteLength) return null;
+              const gpsCount = view.getUint16(gpsPos, little);
+
+              let latRef = 'N', lngRef = 'W', latVals = null, lngVals = null;
+              const readRationals3 = (relOff) => {
+                const p = tiffStart + relOff;
+                if (p + 24 > view.byteLength) return null;
+                const out = [];
+                for (let k = 0; k < 3; k++) {
+                  const num = view.getUint32(p + k * 8, little);
+                  const den = view.getUint32(p + k * 8 + 4, little);
+                  out.push(den ? num / den : 0);
+                }
+                return out;
+              };
+
+              for (let i = 0; i < gpsCount; i++) {
+                const ep = gpsPos + 2 + i * 12;
+                if (ep + 12 > view.byteLength) break;
+                const tag = view.getUint16(ep, little);
+                if (tag === 0x0001) {
+                  const ch = String.fromCharCode(view.getUint8(ep + 8));
+                  if (ch === 'N' || ch === 'S') latRef = ch;
+                } else if (tag === 0x0003) {
+                  const ch = String.fromCharCode(view.getUint8(ep + 8));
+                  if (ch === 'E' || ch === 'W') lngRef = ch;
+                } else if (tag === 0x0002) {
+                  latVals = readRationals3(view.getUint32(ep + 8, little));
+                } else if (tag === 0x0004) {
+                  lngVals = readRationals3(view.getUint32(ep + 8, little));
+                }
+              }
+
+              if (latVals && lngVals) {
+                let lat = latVals[0] + latVals[1] / 60 + latVals[2] / 3600;
+                let lng = lngVals[0] + lngVals[1] / 60 + lngVals[2] / 3600;
+                if (latRef === 'S') lat = -lat;
+                if (lngRef === 'W') lng = -lng;
+                if (Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && !(lat === 0 && lng === 0)) {
+                  return { lat, lng };
+                }
+              }
+            }
+          }
+          if (segLen < 2) break;
+          offset += 2 + segLen;
+        }
+      } catch (_) {}
+      return null;
+    }
+
     async function compressAndStripExif(file, maxDim = 1280, quality = 0.80) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -1590,7 +2458,6 @@
             canvas.width = w;
             canvas.height = h;
             const ctx = canvas.getContext('2d');
-            // Dibujar en canvas crea un mapa de píxeles nuevo y elimina 100% de metadatos EXIF
             ctx.drawImage(img, 0, 0, w, h);
 
             canvas.toBlob(
@@ -1691,30 +2558,56 @@
       if (!auth.currentUser) throw new Error('Inicia sesión para sincronizar.');
       const idToken = await auth.currentUser.getIdToken();
 
-      const fd = new FormData();
-      const ext = photoMime === 'image/jpeg' ? 'jpg' : 'webp';
-      fd.append('file', photoBlob, `aporte.${ext}`);
+      let finalFotoUrl = payload.fotoUrl || '';
+      let finalFotoKey = '';
 
-      const uploadRes = await fetch('/api/subir-foto', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${idToken}` },
-        body: fd
-      });
-      const uploadJson = await uploadRes.json();
-      if (!uploadRes.ok || !uploadJson.ok || !uploadJson.url) {
-        throw new Error(uploadJson.error || 'No se pudo subir la imagen.');
+      if (photoBlob) {
+        const fd = new FormData();
+        const ext = photoMime === 'image/jpeg' ? 'jpg' : 'webp';
+        fd.append('file', photoBlob, `aporte.${ext}`);
+
+        const uploadRes = await fetch('/api/subir-foto', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${idToken}` },
+          body: fd
+        });
+        const uploadJson = await uploadRes.json();
+        if (!uploadRes.ok || !uploadJson.ok || !uploadJson.url) {
+          throw new Error(uploadJson.error || 'No se pudo subir la imagen.');
+        }
+        finalFotoUrl = uploadJson.url;
+        finalFotoKey = uploadJson.key || '';
       }
+
+      const autorPublico = payload.anonimo
+        ? 'Aporte comunitario'
+        : (payload.creadorNombre || auth.currentUser.displayName || 'Participante');
 
       await addDoc(collection(db, 'aportes_cuencas'), {
         ...payload,
-        fotoUrl: uploadJson.url,
-        fotoKey: uploadJson.key || '',
+        fotoUrl: finalFotoUrl,
+        fotoKey: finalFotoKey,
         estado: 'pendiente',
+        reaccionesCount: 0,
         autorUid: auth.currentUser.uid,
         autorEmail: auth.currentUser.email || '',
-        autorNombre: payload.anonimo ? 'Aporte comunitario' : (auth.currentUser.displayName || 'Participante'),
+        autorNombre: autorPublico,
         creadoEn: serverTimestamp()
       });
+
+      // Notificar al administrador por Telegram y Resend en segundo plano
+      fetch('/api/notificar-moderacion', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tipo: payload.tipoAporte || 'foto',
+          titulo: payload.titulo,
+          cuenca: payload.cauceNombre ? `${payload.nomSzh} (${payload.cauceNombre})` : payload.nomSzh,
+          autor: `${autorPublico} (${auth.currentUser.email || ''})`,
+          fechaEvento: payload.fechaEvento || '',
+          descripcion: payload.descripcion
+        })
+      }).catch(() => {});
     }
 
     async function syncOfflineQueue() {
@@ -1737,6 +2630,7 @@
         }
       }
       await updateOfflineBanner();
+      await loadMyReports();
       if (isAdminUser) await loadAdminPending();
     }
 
@@ -1773,6 +2667,9 @@
             szhFeaturesMap[code].push(feat);
           }
         });
+
+        // Llenar selector de suscripción Push con todas las cuencas
+        populateAllBasinsPushSelect();
       } catch (e) {
         console.warn('Error cargando capas base R2:', e);
       }
@@ -1780,29 +2677,95 @@
       initMap();
       await loadApprovedReports();
       await updateOfflineBanner();
+      checkMobileInstallBanner();
+    }
+
+    function populateAllBasinsPushSelect() {
+      const entries = Object.entries(saludDict)
+        .map(([code, r]) => ({ code, nombre: r.nombre }))
+        .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+
+      const opts = ['<option value="">Todas las cuencas de Colombia</option>']
+        .concat(entries.map(e => `<option value="${e.code}">${escapeHtml(e.nombre)}</option>`))
+        .join('');
+
+      const userSel = document.getElementById('pushBasinSelect');
+      if (userSel) userSel.innerHTML = opts;
+
+      const adminSel = document.getElementById('pushTargetBasinSelect');
+      if (adminSel) {
+        adminSel.innerHTML = ['<option value="">Toda la comunidad suscrita</option>']
+          .concat(entries.map(e => `<option value="${e.code}">Suscriptores de: ${escapeHtml(e.nombre)}</option>`))
+          .join('');
+      }
     }
 
     async function loadApprovedReports() {
       try {
         const q = query(collection(db, 'aportes_cuencas'), where('estado', '==', 'aprobado'));
         const snap = await getDocs(q);
-        approvedReports = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        approvedReports = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => {
+            const ta = a.creadoEn && a.creadoEn.seconds ? a.creadoEn.seconds : 0;
+            const tb = b.creadoEn && b.creadoEn.seconds ? b.creadoEn.seconds : 0;
+            return tb - ta;
+          });
       } catch (err) {
         console.warn('No se pudieron leer aportes aprobados aún:', err);
         approvedReports = [];
       }
 
-      updateCategoryCounts();
-      populateBasinSelect();
-      refreshMapPoints();
+      if (currentUser) await loadUserReactions();
 
-      // Abrir punto compartido si viene ?punto=ID en la URL
+      updateCategoryCounts();
+      populateTerritorialFilterSelects();
+      refreshMapPoints();
+      renderCommunitySection();
+
       const params = new URLSearchParams(window.location.search);
       const targetId = params.get('punto');
       if (targetId) {
         const found = approvedReports.find(r => r.id === targetId);
         if (found) openPointDossier(found, true);
       }
+    }
+
+    async function loadUserReactions() {
+      userReactionsSet.clear();
+      if (!currentUser || !approvedReports.length) return;
+      // Cargar estado de reacción del usuario actual sobre los reportes visibles (máx 40 recientes para cuidar lecturas)
+      const recent = approvedReports.slice(0, 40);
+      await Promise.all(
+        recent.map(async (r) => {
+          try {
+            const rDoc = await getDoc(doc(db, 'aportes_cuencas', r.id, 'reacciones', currentUser.uid));
+            if (rDoc.exists()) userReactionsSet.add(r.id);
+          } catch (_) {}
+        })
+      );
+    }
+
+    async function loadMyReports() {
+      if (!currentUser) {
+        myReports = [];
+        renderCommunitySection();
+        return;
+      }
+      try {
+        const q = query(collection(db, 'aportes_cuencas'), where('autorUid', '==', currentUser.uid));
+        const snap = await getDocs(q);
+        myReports = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => {
+            const ta = a.creadoEn && a.creadoEn.seconds ? a.creadoEn.seconds : 0;
+            const tb = b.creadoEn && b.creadoEn.seconds ? b.creadoEn.seconds : 0;
+            return tb - ta;
+          });
+      } catch (_) {
+        myReports = [];
+      }
+      renderCommunitySection();
     }
 
     async function loadAdminPending() {
@@ -1814,6 +2777,8 @@
         const modBtn = document.getElementById('btnOpenMod');
         modBtn.style.display = 'inline-flex';
         modBtn.textContent = `Moderación (${pendingReports.length})`;
+        document.getElementById('tabModPendientes').textContent = `Pendientes (${pendingReports.length})`;
+        document.getElementById('tabModAprobados').textContent = `Publicados (${approvedReports.length})`;
       } catch (err) {
         console.warn('Error cargando pendientes:', err);
       }
@@ -1877,8 +2842,8 @@
         map.addSource('quebradas', { type: 'geojson', data: EMPTY_FC });
         map.addSource('quebradas-point-labels', { type: 'geojson', data: EMPTY_FC });
 
-        // Fuentes comunitarias (puntos aprobados con clústeres + círculos difusos de 400m)
         map.addSource('aportes-diffuse', { type: 'geojson', data: EMPTY_FC });
+        map.addSource('eventos-points', { type: 'geojson', data: EMPTY_FC });
         map.addSource('aportes-points', {
           type: 'geojson',
           data: EMPTY_FC,
@@ -1928,7 +2893,6 @@
           }
         }, firstSymbolId);
 
-        // Radios difusos de 400 m para afectaciones sensibles
         map.addLayer({
           id: 'aportes-diffuse-fill',
           type: 'fill',
@@ -1942,7 +2906,6 @@
           paint: { 'line-color': '#B94A34', 'line-width': 1.6, 'line-dasharray': [2, 2] }
         }, firstSymbolId);
 
-        // Etiquetas de quebradas y ríos
         map.addLayer({
           id: 'quebradas-point-labels',
           type: 'symbol',
@@ -2001,7 +2964,7 @@
           paint: { 'text-color': '#FFFFFF' }
         });
 
-        // Marcadores individuales por categoría
+        // Marcadores individuales por eje territorial
         map.addLayer({
           id: 'aportes-unclustered',
           type: 'circle',
@@ -2009,9 +2972,22 @@
           filter: ['!', ['has', 'point_count']],
           paint: {
             'circle-color': ['get', 'color'],
-            'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 7, 12, 10],
+            'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 7, 12, 10.5],
             'circle-stroke-width': 2.5,
             'circle-stroke-color': '#FFFFFF'
+          }
+        });
+
+        // Marcadores distintivos para próximos encuentros/eventos
+        map.addLayer({
+          id: 'eventos-markers',
+          type: 'circle',
+          source: 'eventos-points',
+          paint: {
+            'circle-color': '#B17F4D',
+            'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 8.5, 12, 12],
+            'circle-stroke-width': 3,
+            'circle-stroke-color': '#1C1E1D'
           }
         });
 
@@ -2024,11 +3000,10 @@
     }
 
     async function loadQuebradasForPoint(lng, lat) {
-      if (!map || !styleReady) return;
+      if (!map || !styleReady) return null;
       const detected = detectWatershedAt(lng, lat);
       const code = detected.codSzh;
-      if (!code || currentZoomQuebradasCode === code) return;
-      currentZoomQuebradasCode = code;
+      if (!code) return null;
 
       if (!(code in quebradasCache)) {
         try {
@@ -2041,9 +3016,13 @@
           quebradasCache[code] = null;
         }
       }
-      const qGeo = quebradasCache[code];
-      map.getSource('quebradas').setData(qGeo || EMPTY_FC);
-      map.getSource('quebradas-point-labels').setData(qGeo ? buildQuebradaLabelCollection(qGeo) : EMPTY_FC);
+      if (currentZoomQuebradasCode !== code) {
+        currentZoomQuebradasCode = code;
+        const qGeo = quebradasCache[code];
+        map.getSource('quebradas').setData(qGeo || EMPTY_FC);
+        map.getSource('quebradas-point-labels').setData(qGeo ? buildQuebradaLabelCollection(qGeo) : EMPTY_FC);
+      }
+      return code;
     }
 
     function bindMapInteractions() {
@@ -2056,20 +3035,21 @@
         }
       });
 
-      map.on('mousemove', 'aportes-unclustered', (e) => {
-        map.getCanvas().style.cursor = 'pointer';
-        const f = e.features && e.features[0];
-        if (!f) return;
-        const p = f.properties;
-        hoverTip.innerHTML = `<strong>${escapeHtml(p.titulo)}</strong> · <span>${escapeHtml(p.catLabel)}</span>`;
-        hoverTip.style.display = 'block';
-        hoverTip.style.left = Math.min(e.point.x + 14, map.getContainer().clientWidth - 275) + 'px';
-        hoverTip.style.top  = Math.max(e.point.y - 44, 12) + 'px';
-      });
-
-      map.on('mouseleave', 'aportes-unclustered', () => {
-        map.getCanvas().style.cursor = pickingPinMode ? 'crosshair' : '';
-        hoverTip.style.display = 'none';
+      ['aportes-unclustered', 'eventos-markers'].forEach(lyr => {
+        map.on('mousemove', lyr, (e) => {
+          map.getCanvas().style.cursor = 'pointer';
+          const f = e.features && e.features[0];
+          if (!f) return;
+          const p = f.properties;
+          hoverTip.innerHTML = `<strong>${escapeHtml(p.titulo)}</strong> · <span>${escapeHtml(p.catLabel)}</span>`;
+          hoverTip.style.display = 'block';
+          hoverTip.style.left = Math.min(e.point.x + 14, map.getContainer().clientWidth - 285) + 'px';
+          hoverTip.style.top  = Math.max(e.point.y - 44, 12) + 'px';
+        });
+        map.on('mouseleave', lyr, () => {
+          map.getCanvas().style.cursor = pickingPinMode ? 'crosshair' : '';
+          hoverTip.style.display = 'none';
+        });
       });
 
       map.on('click', 'aportes-clusters', async (e) => {
@@ -2088,22 +3068,40 @@
         if (rep) openPointDossier(rep, false);
       });
 
-      // Clic general en el mapa (para elegir ubicación si está activo el modo pin)
+      map.on('click', 'eventos-markers', (e) => {
+        if (pickingPinMode) return;
+        const f = e.features && e.features[0];
+        if (!f) return;
+        const rep = approvedReports.find(r => r.id === f.properties.id);
+        if (rep) openPointDossier(rep, false);
+      });
+
       map.on('click', (e) => {
         if (!pickingPinMode) return;
         setPickerLocation(e.lngLat.lng, e.lngLat.lat);
       });
     }
 
-    function refreshMapPoints() {
-      if (!map || !styleReady) return;
-      const filtered = approvedReports.filter(r => {
-        if (!activeCategories.has(r.categoria)) return false;
+    function getFilteredReports() {
+      return approvedReports.filter(r => {
+        const catKey = r.categoria || 'cohabitacion';
+        if (!activeCategories.has(catKey)) return false;
+        const tipo = r.tipoAporte || 'foto';
+        if (selectedTypeFilter && tipo !== selectedTypeFilter) return false;
         if (selectedBasinFilter && r.codSzh !== selectedBasinFilter) return false;
+        if (selectedStreamFilter && normText(r.cauceNombre) !== selectedStreamFilter) return false;
+        if (selectedCreatorFilter && normText(r.autorNombre) !== selectedCreatorFilter) return false;
         return true;
       });
+    }
+
+    function refreshMapPoints() {
+      if (!map || !styleReady) return;
+      const filtered = getFilteredReports();
+      const todayIso = new Date().toISOString().slice(0, 10);
 
       const pointFeatures = [];
+      const eventFeatures = [];
       const diffuseFeatures = [];
 
       filtered.forEach(r => {
@@ -2120,25 +3118,39 @@
           });
         }
 
-        pointFeatures.push({
-          type: 'Feature',
-          properties: {
-            id: r.id,
-            titulo: r.titulo,
-            categoria: r.categoria,
-            catLabel: cat.short,
-            color: cat.color
-          },
-          geometry: { type: 'Point', coordinates: [lng, lat] }
-        });
+        const isUpcomingEvent = r.tipoAporte === 'evento' && r.fechaEvento && r.fechaEvento >= todayIso;
+        if (isUpcomingEvent) {
+          eventFeatures.push({
+            type: 'Feature',
+            properties: {
+              id: r.id,
+              titulo: r.titulo,
+              catLabel: `Encuentro · ${r.fechaEvento}`
+            },
+            geometry: { type: 'Point', coordinates: [lng, lat] }
+          });
+        } else {
+          pointFeatures.push({
+            type: 'Feature',
+            properties: {
+              id: r.id,
+              titulo: r.titulo,
+              categoria: r.categoria,
+              catLabel: r.tipoAporte === 'enlace' ? `${PLATFORM_LABELS[r.plataforma] || 'Enlace'} · ${cat.short}` : cat.short,
+              color: cat.color
+            },
+            geometry: { type: 'Point', coordinates: [lng, lat] }
+          });
+        }
       });
 
       map.getSource('aportes-points').setData({ type: 'FeatureCollection', features: pointFeatures });
+      map.getSource('eventos-points').setData({ type: 'FeatureCollection', features: eventFeatures });
       map.getSource('aportes-diffuse').setData({ type: 'FeatureCollection', features: diffuseFeatures });
     }
 
     // =========================================================================
-    // 9. UI DE FILTROS, DETALLE DE PUNTO Y CAPTURA MÓVIL
+    // 9. UI DE FILTROS TERRITORIALES, MURO DE NOVEDADES, AGENDA Y REACCIONES
     // =========================================================================
     function renderCategoryFilters() {
       const listEl = document.getElementById('catFilterList');
@@ -2166,6 +3178,7 @@
           else activeCategories.delete(k);
           chk.closest('.cat-filter-row').classList.toggle('unchecked', !chk.checked);
           refreshMapPoints();
+          renderCommunitySection();
         });
       });
     }
@@ -2178,21 +3191,543 @@
       });
     }
 
-    function populateBasinSelect() {
-      const sel = document.getElementById('basinFilterSelect');
+    function populateTerritorialFilterSelects() {
+      const basinSel = document.getElementById('basinFilterSelect');
+      const streamSel = document.getElementById('streamFilterSelect');
+
       const mapBasins = new Map();
+      const mapStreams = new Map();
+
       approvedReports.forEach(r => {
         if (r.codSzh) {
           const cur = mapBasins.get(r.codSzh) || { nombre: r.nomSzh || `Subzona ${r.codSzh}`, count: 0 };
           cur.count += 1;
           mapBasins.set(r.codSzh, cur);
         }
+        if (r.cauceNombre && String(r.cauceNombre).trim()) {
+          const key = normText(r.cauceNombre);
+          const curS = mapStreams.get(key) || { nombre: String(r.cauceNombre).trim(), count: 0 };
+          curS.count += 1;
+          mapStreams.set(key, curS);
+        }
       });
-      const opts = [`<option value="">Todas las cuencas (${approvedReports.length})</option>`];
+
+      const basinOpts = [`<option value="">Todas las cuencas (${approvedReports.length})</option>`];
       mapBasins.forEach((v, code) => {
-        opts.push(`<option value="${code}">${escapeHtml(v.nombre)} (${v.count})</option>`);
+        basinOpts.push(`<option value="${code}" ${selectedBasinFilter === code ? 'selected' : ''}>${escapeHtml(v.nombre)} (${v.count})</option>`);
       });
-      sel.innerHTML = opts.join('');
+      basinSel.innerHTML = basinOpts.join('');
+
+      const streamOpts = [`<option value="">Todos los ríos y quebradas (${mapStreams.size})</option>`];
+      mapStreams.forEach((v, key) => {
+        streamOpts.push(`<option value="${key}" ${selectedStreamFilter === key ? 'selected' : ''}>${escapeHtml(v.nombre)} (${v.count})</option>`);
+      });
+      streamSel.innerHTML = streamOpts.join('');
+    }
+
+    function renderActiveFilterChips() {
+      const bar = document.getElementById('activeFiltersBar');
+      const chips = [];
+
+      if (selectedBasinFilter) {
+        const bName = (saludDict[selectedBasinFilter] && saludDict[selectedBasinFilter].nombre) || `Cuenca ${selectedBasinFilter}`;
+        chips.push(`<span class="filter-chip">Cuenca: ${escapeHtml(bName)} <button type="button" data-clear-filter="basin" aria-label="Quitar filtro de cuenca">×</button></span>`);
+      }
+      if (selectedStreamFilter) {
+        const rep = approvedReports.find(r => normText(r.cauceNombre) === selectedStreamFilter);
+        const sLabel = rep ? rep.cauceNombre : selectedStreamFilter;
+        chips.push(`<span class="filter-chip">Cauce: ${escapeHtml(sLabel)} <button type="button" data-clear-filter="stream" aria-label="Quitar filtro de cauce">×</button></span>`);
+      }
+      if (selectedCreatorFilter) {
+        const rep = approvedReports.find(r => normText(r.autorNombre) === selectedCreatorFilter);
+        const cLabel = rep ? rep.autorNombre : selectedCreatorFilter;
+        chips.push(`<span class="filter-chip">Creador / Colectivo: ${escapeHtml(cLabel)} <button type="button" data-clear-filter="creator" aria-label="Quitar filtro de creador">×</button></span>`);
+      }
+      if (selectedTypeFilter) {
+        const tMap = { foto: 'Fotos en campo', enlace: 'Videos y enlaces', evento: 'Encuentros y eventos' };
+        chips.push(`<span class="filter-chip">Formato: ${tMap[selectedTypeFilter] || selectedTypeFilter} <button type="button" data-clear-filter="type" aria-label="Quitar filtro de formato">×</button></span>`);
+      }
+
+      if (!chips.length) {
+        bar.classList.remove('visible');
+        bar.innerHTML = '';
+        return;
+      }
+
+      bar.innerHTML = chips.join('') + `<button type="button" class="mini-btn" id="btnClearAllChips">Limpiar filtros</button>`;
+      bar.classList.add('visible');
+
+      bar.querySelectorAll('[data-clear-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const which = btn.dataset.clearFilter;
+          if (which === 'basin') { selectedBasinFilter = ''; document.getElementById('basinFilterSelect').value = ''; }
+          if (which === 'stream') { selectedStreamFilter = ''; document.getElementById('streamFilterSelect').value = ''; }
+          if (which === 'creator') { selectedCreatorFilter = ''; }
+          if (which === 'type') { selectedTypeFilter = ''; document.getElementById('typeFilterSelect').value = ''; }
+          refreshMapPoints();
+          renderCommunitySection();
+        });
+      });
+
+      const clearAll = document.getElementById('btnClearAllChips');
+      if (clearAll) {
+        clearAll.addEventListener('click', () => {
+          selectedBasinFilter = '';
+          selectedStreamFilter = '';
+          selectedCreatorFilter = '';
+          selectedTypeFilter = '';
+          document.getElementById('basinFilterSelect').value = '';
+          document.getElementById('streamFilterSelect').value = '';
+          document.getElementById('typeFilterSelect').value = '';
+          refreshMapPoints();
+          renderCommunitySection();
+        });
+      }
+    }
+
+    function renderCommunitySection() {
+      renderActiveFilterChips();
+      const filtered = getFilteredReports();
+      const todayIso = new Date().toISOString().slice(0, 10);
+
+      const muroItems = filtered.filter(r => (r.tipoAporte || 'foto') !== 'evento');
+      const agendaItems = approvedReports
+        .filter(r => r.tipoAporte === 'evento' && (!r.fechaEvento || r.fechaEvento >= todayIso))
+        .sort((a, b) => String(a.fechaEvento || '').localeCompare(String(b.fechaEvento || '')));
+
+      document.getElementById('tabFeedMuro').textContent = `Muro de novedades (${muroItems.length})`;
+      document.getElementById('tabFeedAgenda').textContent = `Agenda de encuentros (${agendaItems.length})`;
+      document.getElementById('tabFeedMios').textContent = `Mis aportes (${myReports.length})`;
+
+      document.getElementById('tabFeedMuro').classList.toggle('active', activeCommunityTab === 'muro');
+      document.getElementById('tabFeedAgenda').classList.toggle('active', activeCommunityTab === 'agenda');
+      document.getElementById('tabFeedMios').classList.toggle('active', activeCommunityTab === 'mios');
+
+      const container = document.getElementById('communityContent');
+
+      if (activeCommunityTab === 'muro') {
+        if (!muroItems.length) {
+          container.innerHTML = `<div style="padding:2rem 1rem;text-align:center;border:1px dashed var(--gris-linea);border-radius:12px;background:var(--blanco-puro);color:var(--gris-muted);font-size:0.9rem;">
+            Aún no hay publicaciones visibles con estos filtros. Pulsa <strong>«+ Mapear en la cuenca»</strong> para compartir el primer registro o video territorial.
+          </div>`;
+          return;
+        }
+
+        container.innerHTML = `<div class="feed-grid">${muroItems.map(r => buildFeedCardHtml(r)).join('')}</div>`;
+        bindFeedCardEvents(container);
+      } else if (activeCommunityTab === 'agenda') {
+        if (!agendaItems.length) {
+          container.innerHTML = `<div style="padding:2rem 1rem;text-align:center;border:1px dashed var(--gris-linea);border-radius:12px;background:var(--blanco-puro);color:var(--gris-muted);font-size:0.9rem;">
+            No hay encuentros o asambleas programadas próximamente. Puedes convocar uno pulsando <strong>«+ Mapear en la cuenca» → «Evento / Encuentro»</strong>.
+          </div>`;
+          return;
+        }
+
+        container.innerHTML = agendaItems.map(ev => buildEventCardHtml(ev)).join('');
+        bindEventCardEvents(container);
+      } else if (activeCommunityTab === 'mios') {
+        if (!currentUser) {
+          container.innerHTML = `<div style="padding:2rem 1rem;text-align:center;border:1px solid var(--gris-linea);border-radius:12px;background:var(--blanco-puro);font-size:0.9rem;">
+            <p style="color:var(--gris-grafito);margin-bottom:0.75rem;">Inicia sesión con Google para ver el estado de tus aportes (<em>En revisión</em> o <em>Publicado</em>) y administrarlos.</p>
+            <button type="button" class="tool-btn is-primary" id="btnSignInFromMios">Continuar con Google</button>
+          </div>`;
+          const btn = document.getElementById('btnSignInFromMios');
+          if (btn) btn.addEventListener('click', () => document.getElementById('btnGoogleSignIn').click());
+          return;
+        }
+
+        if (!myReports.length) {
+          container.innerHTML = `<div style="padding:2rem 1rem;text-align:center;border:1px dashed var(--gris-linea);border-radius:12px;background:var(--blanco-puro);color:var(--gris-muted);font-size:0.9rem;">
+            Todavía no has enviado aportes desde esta cuenta.
+          </div>`;
+          return;
+        }
+
+        container.innerHTML = `<div class="feed-grid">${myReports.map(r => buildFeedCardHtml(r, true)).join('')}</div>`;
+        bindFeedCardEvents(container);
+      }
+    }
+
+    function buildFeedCardHtml(r, isOwnerView = false) {
+      const cat = CATEGORIES[r.categoria] || CATEGORIES.cohabitacion;
+      const isLink = r.tipoAporte === 'enlace';
+      const platName = PLATFORM_LABELS[r.plataforma] || 'Enlace';
+      const badgeTxt = isLink ? `${platName} · ${cat.short}` : `Foto en campo · ${cat.short}`;
+      const shareUrl = `${window.location.origin}/participa.html?punto=${encodeURIComponent(r.id)}`;
+      const waMsg = `Mira este registro en la cartografía social de Somos Cuencas: *${r.titulo}* (${r.nomSzh || 'Colombia'}). ${shareUrl}`;
+      const reacted = userReactionsSet.has(r.id);
+      const count = Number(r.reaccionesCount || 0);
+
+      const mediaHtml = r.fotoUrl
+        ? `<img src="${escapeHtml(r.fotoUrl)}" alt="${escapeHtml(r.titulo)}" loading="lazy" />`
+        : `<div class="feed-media-placeholder">
+             <span style="font-family:var(--font-display);font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--verde-bosque-oscuro);">${escapeHtml(platName)}</span>
+             <div style="font-family:var(--font-display);font-size:1.15rem;font-weight:700;color:var(--negro-pizarra);">${escapeHtml(r.titulo)}</div>
+             <span style="font-size:0.76rem;color:var(--gris-muted);">Contenido externo vinculado al territorio</span>
+           </div>`;
+
+      const statusBadge = isOwnerView
+        ? `<span class="pill" style="background:${r.estado === 'aprobado' ? 'var(--verde-suave)' : 'var(--ocre-suave)'};color:${r.estado === 'aprobado' ? 'var(--verde-bosque-oscuro)' : 'var(--ocre-oscuro)'};font-size:0.68rem;padding:0.16rem 0.52rem;border-radius:999px;font-family:var(--font-display);font-weight:700;">
+             ${r.estado === 'aprobado' ? 'Publicado' : 'En revisión'}
+           </span>`
+        : '';
+
+      return `
+        <article class="feed-card" data-rep-id="${r.id}">
+          <div>
+            <div class="feed-media">
+              ${mediaHtml}
+              <span class="feed-type-badge" style="background:${cat.color}">${escapeHtml(badgeTxt)}</span>
+            </div>
+            <div class="feed-body">
+              <div class="feed-pills-row">
+                ${statusBadge}
+                ${r.codSzh ? `<button type="button" class="geo-tag-btn" data-filter-basin="${r.codSzh}">Cuenca: ${escapeHtml(r.nomSzh || r.codSzh)}</button>` : ''}
+                ${r.cauceNombre ? `<button type="button" class="geo-tag-btn stream" data-filter-stream="${normText(r.cauceNombre)}">${escapeHtml(r.cauceNombre)}</button>` : ''}
+              </div>
+              <h3 class="feed-title">${escapeHtml(r.titulo)}</h3>
+              <div class="feed-author">
+                Por <button type="button" data-filter-creator="${normText(r.autorNombre)}">${escapeHtml(r.autorNombre || 'Comunidad')}</button>
+                ${r.procesoTag ? ` · <span>#${escapeHtml(r.procesoTag)}</span>` : ''}
+                ${r.fechaTexto ? ` · <span>${escapeHtml(r.fechaTexto)}</span>` : ''}
+              </div>
+              <p class="feed-desc">${escapeHtml(r.descripcion || '')}</p>
+            </div>
+          </div>
+
+          <div class="feed-footer">
+            <div>
+              ${r.estado === 'aprobado'
+                ? `<button type="button" class="reaction-btn ${reacted ? 'reacted' : ''}" data-react-id="${r.id}">
+                     <span>${reacted ? '✓' : '+'} ${cat.reactionLabel}</span>
+                     <span style="font-family:var(--font-mono);font-size:0.7rem;">(${count})</span>
+                   </button>`
+                : `<span style="font-size:0.73rem;color:var(--gris-muted);">Pendiente de aprobación</span>`}
+            </div>
+
+            <div class="feed-share-group">
+              <button type="button" class="mini-btn" data-fly-id="${r.id}">Ver en mapa ↑</button>
+              ${isLink && r.enlaceUrl ? `<a href="${escapeHtml(r.enlaceUrl)}" target="_blank" rel="noopener noreferrer" class="mini-btn">Abrir ${escapeHtml(platName)} ↗</a>` : ''}
+              ${r.estado === 'aprobado' ? `<a href="https://wa.me/?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener noreferrer" class="mini-btn wa">WhatsApp</a>` : ''}
+              ${r.estado === 'aprobado' ? `<button type="button" class="mini-btn" data-copy-url="${escapeHtml(shareUrl)}">Copiar</button>` : ''}
+              ${r.estado === 'aprobado' ? `<button type="button" class="mini-btn" data-png-id="${r.id}">Tarjeta PNG</button>` : ''}
+              ${isOwnerView ? `<button type="button" class="mini-btn" style="background:var(--terracota);color:#fff;border-color:var(--terracota);" data-delete-own-id="${r.id}">Eliminar</button>` : ''}
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function buildEventCardHtml(ev) {
+      const parts = String(ev.fechaEvento || '2026-12-01').split('-');
+      const months = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
+      const day = parts[2] || '01';
+      const mon = months[(Number(parts[1]) || 1) - 1] || 'MES';
+      const shareUrl = `${window.location.origin}/participa.html?punto=${encodeURIComponent(ev.id)}`;
+      const waMsg = `Convocatoria territorial en Somos Cuencas: *${ev.titulo}* (${ev.fechaEvento}${ev.horaEvento ? ` · ${ev.horaEvento}` : ''}, ${ev.lugarEvento || ev.nomSzh || ''}). Ubicación en el mapa: ${shareUrl}`;
+
+      return `
+        <article class="event-card">
+          <div style="display:flex;gap:1rem;align-items:flex-start;flex:1;min-width:260px;">
+            <div class="event-date-box">
+              <div class="event-date-day">${escapeHtml(day)}</div>
+              <div class="event-date-mon">${escapeHtml(mon)}</div>
+            </div>
+            <div>
+              <div class="feed-pills-row">
+                <span class="point-cat-pill" style="background:#B17F4D;font-size:0.68rem;">Encuentro comunitario</span>
+                ${ev.codSzh ? `<button type="button" class="geo-tag-btn" data-filter-basin="${ev.codSzh}">Cuenca: ${escapeHtml(ev.nomSzh || ev.codSzh)}</button>` : ''}
+                ${ev.cauceNombre ? `<button type="button" class="geo-tag-btn stream" data-filter-stream="${normText(ev.cauceNombre)}">${escapeHtml(ev.cauceNombre)}</button>` : ''}
+              </div>
+              <h3 class="feed-title">${escapeHtml(ev.titulo)}</h3>
+              <div class="feed-author">
+                <strong>Hora:</strong> ${escapeHtml(ev.horaEvento || 'Por confirmar')} · <strong>Punto de encuentro:</strong> ${escapeHtml(ev.lugarEvento || 'Ver pin en mapa')} · Convoca: ${escapeHtml(ev.autorNombre || 'Comunidad')}
+              </div>
+              <p class="feed-desc">${escapeHtml(ev.descripcion || '')}</p>
+            </div>
+          </div>
+
+          <div class="feed-share-group" style="align-self:center;">
+            <button type="button" class="mini-btn" data-fly-id="${ev.id}">Ver en mapa ↑</button>
+            <button type="button" class="mini-btn" data-ics-id="${ev.id}">Agendar (.ics)</button>
+            ${ev.enlaceEvento ? `<a href="${escapeHtml(ev.enlaceEvento)}" target="_blank" rel="noopener noreferrer" class="mini-btn">Inscripción ↗</a>` : ''}
+            <a href="https://wa.me/?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener noreferrer" class="mini-btn wa">WhatsApp</a>
+          </div>
+        </article>
+      `;
+    }
+
+    function bindFeedCardEvents(container) {
+      container.querySelectorAll('[data-filter-basin]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedBasinFilter = btn.dataset.filterBasin;
+          document.getElementById('basinFilterSelect').value = selectedBasinFilter;
+          refreshMapPoints();
+          renderCommunitySection();
+        });
+      });
+
+      container.querySelectorAll('[data-filter-stream]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedStreamFilter = btn.dataset.filterStream;
+          document.getElementById('streamFilterSelect').value = selectedStreamFilter;
+          refreshMapPoints();
+          renderCommunitySection();
+        });
+      });
+
+      container.querySelectorAll('[data-filter-creator]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedCreatorFilter = btn.dataset.filterCreator;
+          refreshMapPoints();
+          renderCommunitySection();
+        });
+      });
+
+      container.querySelectorAll('[data-fly-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const rep = approvedReports.find(r => r.id === btn.dataset.flyId) || myReports.find(r => r.id === btn.dataset.flyId);
+          if (rep) {
+            document.getElementById('visorCaja').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            openPointDossier(rep, true);
+          }
+        });
+      });
+
+      container.querySelectorAll('[data-copy-url]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(btn.dataset.copyUrl);
+            btn.textContent = '¡Copiado!';
+            setTimeout(() => { btn.textContent = 'Copiar'; }, 1600);
+          } catch (_) {}
+        });
+      });
+
+      container.querySelectorAll('[data-png-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const rep = approvedReports.find(r => r.id === btn.dataset.pngId);
+          if (rep) downloadSocialPngCard(rep);
+        });
+      });
+
+      container.querySelectorAll('[data-react-id]').forEach(btn => {
+        btn.addEventListener('click', () => toggleTerritorialReaction(btn.dataset.reactId));
+      });
+
+      container.querySelectorAll('[data-delete-own-id]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          if (!confirm('¿Eliminar este aporte definitivamente del mapa y de tu historial?')) return;
+          const id = btn.dataset.deleteOwnId;
+          const rep = myReports.find(r => r.id === id);
+          btn.disabled = true;
+          try {
+            await deleteReportCompletely(id, rep && rep.fotoKey);
+            await Promise.all([loadApprovedReports(), loadMyReports()]);
+          } catch (err) {
+            alert('No se pudo eliminar: ' + err.message);
+            btn.disabled = false;
+          }
+        });
+      });
+    }
+
+    function bindEventCardEvents(container) {
+      bindFeedCardEvents(container);
+      container.querySelectorAll('[data-ics-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const ev = approvedReports.find(r => r.id === btn.dataset.icsId);
+          if (ev) downloadEventIcs(ev);
+        });
+      });
+    }
+
+    // Reacción territorial 1 voto por usuario autenticado
+    async function toggleTerritorialReaction(reportId) {
+      if (!currentUser) {
+        document.getElementById('captureModal').classList.add('open');
+        document.getElementById('formFeedback').textContent = 'Inicia sesión con Google para respaldar registros en el territorio.';
+        return;
+      }
+
+      const rep = approvedReports.find(r => r.id === reportId);
+      if (!rep) return;
+
+      const already = userReactionsSet.has(reportId);
+      const delta = already ? -1 : 1;
+      const reactionDocRef = doc(db, 'aportes_cuencas', reportId, 'reacciones', currentUser.uid);
+      const parentDocRef = doc(db, 'aportes_cuencas', reportId);
+
+      // Actualización optimista inmediata en interfaz
+      if (already) userReactionsSet.delete(reportId);
+      else userReactionsSet.add(reportId);
+      rep.reaccionesCount = Math.max(0, Number(rep.reaccionesCount || 0) + delta);
+      renderCommunitySection();
+
+      try {
+        if (already) {
+          await deleteDoc(reactionDocRef);
+        } else {
+          await setDoc(reactionDocRef, {
+            tipo: rep.categoria || 'cohabitacion',
+            creadoEn: serverTimestamp()
+          });
+        }
+        await updateDoc(parentDocRef, {
+          reaccionesCount: increment(delta)
+        });
+      } catch (err) {
+        // Revertir si falló la red
+        if (already) userReactionsSet.add(reportId);
+        else userReactionsSet.delete(reportId);
+        rep.reaccionesCount = Math.max(0, Number(rep.reaccionesCount || 0) - delta);
+        renderCommunitySection();
+      }
+    }
+
+    // Descargar calendario .ics para Google Calendar / Apple Calendar / Outlook
+    function downloadEventIcs(ev) {
+      const dateClean = String(ev.fechaEvento || '2026-12-10').replace(/-/g, '');
+      const timeClean = String(ev.horaEvento || '09:00').replace(':', '') + '00';
+      const dtStart = `${dateClean}T${timeClean}`;
+      const ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Somos Cuencas//Participa//ES',
+        'BEGIN:VEVENT',
+        `UID:${ev.id}@somoscuencas.com`,
+        `DTSTAMP:${dateClean}T000000Z`,
+        `DTSTART:${dtStart}`,
+        `SUMMARY:${String(ev.titulo || 'Encuentro Somos Cuencas').replace(/\n/g, ' ')}`,
+        `LOCATION:${String(ev.lugarEvento || ev.nomSzh || 'Colombia').replace(/\n/g, ' ')}`,
+        `DESCRIPTION:${String(ev.descripcion || '').replace(/\n/g, ' ')} (${window.location.origin}/participa.html?punto=${ev.id})`,
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `encuentro-somos-cuencas-${dateClean}.ics`;
+      a.click();
+    }
+
+    // Generador de Tarjeta PNG compartible (1080x1350) para estados de WhatsApp e historias
+    async function downloadSocialPngCard(rep) {
+      const cat = CATEGORIES[rep.categoria] || CATEGORIES.cohabitacion;
+      const w = 1080, h = 1350, pad = 72;
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      ctx.fillStyle = '#F8F9F6';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#D4D7D0';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(36, 36, w - 72, h - 72);
+
+      // Encabezado editorial
+      ctx.fillStyle = '#647759';
+      ctx.font = '700 28px Outfit, sans-serif';
+      ctx.fillText('SOMOS CUENCAS', pad, 108);
+
+      ctx.fillStyle = '#5E6560';
+      ctx.font = '600 18px Outfit, sans-serif';
+      const rightTag = 'CARTOGRAFÍA SOCIAL';
+      ctx.fillText(rightTag, w - pad - ctx.measureText(rightTag).width, 106);
+
+      // Píldora de categoría
+      ctx.fillStyle = cat.color;
+      ctx.fillRect(pad, 146, 330, 42);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 18px Outfit, sans-serif';
+      ctx.fillText(cat.label.toUpperCase(), pad + 18, 173);
+
+      // Título
+      ctx.fillStyle = '#1C1E1D';
+      ctx.font = '700 46px Outfit, sans-serif';
+      const words = String(rep.titulo || '').split(/\s+/);
+      const lines = [];
+      let cur = '';
+      words.forEach(wd => {
+        const test = cur ? `${cur} ${wd}` : wd;
+        if (ctx.measureText(test).width > w - pad * 2 && cur) { lines.push(cur); cur = wd; }
+        else cur = test;
+      });
+      if (cur) lines.push(cur);
+      let y = 248;
+      lines.slice(0, 2).forEach(ln => { ctx.fillText(ln, pad, y); y += 56; });
+
+      // Subtítulo cuenca y cauce
+      ctx.fillStyle = '#4F6045';
+      ctx.font = '600 22px Inter, sans-serif';
+      const locLine = [rep.nomSzh ? `Cuenca: ${rep.nomSzh}` : '', rep.cauceNombre || ''].filter(Boolean).join(' · ');
+      ctx.fillText(locLine || 'Colombia', pad, y + 8);
+
+      // Recuadro de imagen o cita territorial
+      const boxY = y + 40;
+      const boxH = 540;
+      ctx.fillStyle = '#ECEEE9';
+      ctx.fillRect(pad, boxY, w - pad * 2, boxH);
+
+      if (rep.fotoUrl) {
+        try {
+          const img = await new Promise((resolve, reject) => {
+            const im = new Image();
+            im.crossOrigin = 'anonymous';
+            im.onload = () => resolve(im);
+            im.onerror = reject;
+            im.src = rep.fotoUrl;
+          });
+          const scale = Math.max((w - pad * 2) / img.width, boxH / img.height);
+          const dw = img.width * scale;
+          const dh = img.height * scale;
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(pad, boxY, w - pad * 2, boxH);
+          ctx.clip();
+          ctx.drawImage(img, pad + ((w - pad * 2) - dw) / 2, boxY + (boxH - dh) / 2, dw, dh);
+          ctx.restore();
+        } catch (_) {}
+      }
+
+      // Relato
+      ctx.fillStyle = '#3A3F3D';
+      ctx.font = '400 24px Inter, sans-serif';
+      const descWords = String(rep.descripcion || '').split(/\s+/);
+      const dLines = [];
+      let dCur = '';
+      descWords.forEach(wd => {
+        const test = dCur ? `${dCur} ${wd}` : wd;
+        if (ctx.measureText(test).width > w - pad * 2 && dCur) { dLines.push(dCur); dCur = wd; }
+        else dCur = test;
+      });
+      if (dCur) dLines.push(dCur);
+      let dy = boxY + boxH + 54;
+      dLines.slice(0, 4).forEach(ln => { ctx.fillText(ln, pad, dy); dy += 36; });
+
+      // Pie de tarjeta
+      ctx.strokeStyle = '#D4D7D0';
+      ctx.beginPath();
+      ctx.moveTo(pad, h - 106);
+      ctx.lineTo(w - pad, h - 106);
+      ctx.stroke();
+
+      ctx.fillStyle = '#4F6045';
+      ctx.font = '600 20px Outfit, sans-serif';
+      ctx.fillText(`Por ${rep.autorNombre || 'Comunidad'}`, pad, h - 66);
+
+      ctx.fillStyle = '#5E6560';
+      ctx.font = '500 18px "IBM Plex Mono", monospace';
+      const dom = 'somoscuencas.com/participa';
+      ctx.fillText(dom, w - pad - ctx.measureText(dom).width, h - 66);
+
+      const a = document.createElement('a');
+      a.download = `somos-cuencas-${rep.id.slice(0, 8)}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
     }
 
     function openPointDossier(rep, flyToPoint = false) {
@@ -2203,17 +3738,20 @@
 
       photoBox.innerHTML = rep.fotoUrl
         ? `<img src="${escapeHtml(rep.fotoUrl)}" alt="${escapeHtml(rep.titulo)}" loading="lazy" />`
-        : `<span style="font-size:0.82rem;color:var(--gris-muted);">Sin fotografía adjunta</span>`;
+        : `<span style="font-size:0.85rem;color:var(--gris-muted);padding:1rem;text-align:center;">${escapeHtml(PLATFORM_LABELS[rep.plataforma] || 'Registro territorial')}</span>`;
 
       const pill = document.getElementById('pointCatPill');
-      pill.textContent = cat.label;
-      pill.style.background = cat.color;
+      pill.textContent = rep.tipoAporte === 'evento' ? `Encuentro · ${rep.fechaEvento || ''}` : cat.label;
+      pill.style.background = rep.tipoAporte === 'evento' ? '#B17F4D' : cat.color;
 
       document.getElementById('pointTitle').textContent = rep.titulo;
-      const fechaTxt = rep.fechaTexto || 'Registro comunitario';
-      const cuencaTxt = rep.nomSzh ? `Cuenca: ${rep.nomSzh}` : '';
-      const autorTxt = rep.autorNombre ? `Por: ${rep.autorNombre}` : '';
-      document.getElementById('pointMeta').textContent = [cuencaTxt, autorTxt, fechaTxt].filter(Boolean).join(' · ');
+      const metaParts = [
+        rep.nomSzh ? `Cuenca: ${rep.nomSzh}` : '',
+        rep.cauceNombre ? `Cauce: ${rep.cauceNombre}` : '',
+        rep.autorNombre ? `Por: ${rep.autorNombre}` : '',
+        rep.fechaEvento ? `Fecha: ${rep.fechaEvento} ${rep.horaEvento || ''}` : (rep.fechaTexto || '')
+      ].filter(Boolean);
+      document.getElementById('pointMeta').textContent = metaParts.join(' · ');
       document.getElementById('pointDesc').textContent = rep.descripcion || '';
       document.getElementById('pointPrivacyNote').style.display = rep.ubicacionDifusa ? 'block' : 'none';
 
@@ -2222,7 +3760,36 @@
       window.history.replaceState({}, '', url.toString());
 
       const waMsg = `Aporte en la cartografía social de Somos Cuencas: *${rep.titulo}* (${cat.label}${rep.nomSzh ? ` · ${rep.nomSzh}` : ''}). Míralo en el mapa: ${url.toString()}`;
-      document.getElementById('btnSharePointWa').href = `https://wa.me/?text=${encodeURIComponent(waMsg)}`;
+      const actionsBar = document.getElementById('pointActionsBar');
+      actionsBar.innerHTML = `
+        <button type="button" class="tool-btn" id="btnFocusPointMap">Ver en el mapa ↑</button>
+        ${rep.enlaceUrl ? `<a href="${escapeHtml(rep.enlaceUrl)}" target="_blank" rel="noopener noreferrer" class="tool-btn is-ocre">Abrir ${escapeHtml(PLATFORM_LABELS[rep.plataforma] || 'enlace')} ↗</a>` : ''}
+        ${rep.tipoAporte === 'evento' ? `<button type="button" class="tool-btn" id="btnDossierIcs">Agendar (.ics)</button>` : ''}
+        <a href="https://wa.me/?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener noreferrer" class="tool-btn is-primary">Compartir por WhatsApp</a>
+        <button type="button" class="tool-btn" id="btnCopyPointLink">Copiar enlace</button>
+        <button type="button" class="tool-btn" id="btnClosePointDossier">Cerrar</button>
+      `;
+
+      document.getElementById('btnFocusPointMap').addEventListener('click', () => {
+        document.getElementById('visorCaja').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (map) map.flyTo({ center: [Number(rep.lng), Number(rep.lat)], zoom: 14 });
+      });
+      if (document.getElementById('btnDossierIcs')) {
+        document.getElementById('btnDossierIcs').addEventListener('click', () => downloadEventIcs(rep));
+      }
+      document.getElementById('btnCopyPointLink').addEventListener('click', async (e) => {
+        try {
+          await navigator.clipboard.writeText(window.location.href);
+          e.currentTarget.textContent = 'Enlace copiado';
+          setTimeout(() => { e.currentTarget.textContent = 'Copiar enlace'; }, 1800);
+        } catch (_) {}
+      });
+      document.getElementById('btnClosePointDossier').addEventListener('click', () => {
+        box.classList.remove('visible');
+        const u = new URL(window.location.href);
+        u.searchParams.delete('punto');
+        window.history.replaceState({}, '', u.toString());
+      });
 
       box.classList.add('visible');
       if (flyToPoint && map && styleReady) {
@@ -2230,6 +3797,46 @@
         loadQuebradasForPoint(Number(rep.lng), Number(rep.lat));
       } else {
         setTimeout(() => box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+      }
+    }
+
+    // =========================================================================
+    // 10. FORMULARIO UNIFICADO (FOTO / ENLACE EXTERNO / EVENTO) + PIN EN MAPA
+    // =========================================================================
+    function switchFormMode(nextMode) {
+      formMode = nextMode;
+      document.querySelectorAll('.mode-tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === nextMode);
+      });
+
+      document.getElementById('blockModeFoto').style.display = nextMode === 'foto' ? 'block' : 'none';
+      document.getElementById('blockModeEnlace').style.display = nextMode === 'enlace' ? 'block' : 'none';
+      document.getElementById('blockModeEvento').style.display = nextMode === 'evento' ? 'block' : 'none';
+      document.getElementById('privacyBox').style.display = nextMode === 'evento' ? 'none' : 'flex';
+
+      const lblTit = document.getElementById('labelTitulo');
+      const inpTit = document.getElementById('inputTitulo');
+      const lblDesc = document.getElementById('labelDesc');
+      const subBtn = document.getElementById('btnSubmitCapture');
+
+      if (nextMode === 'foto') {
+        lblTit.textContent = '3. Título breve del registro *';
+        inpTit.placeholder = 'Ej. Baño seco y biofiltro familiar · Vereda San José';
+        lblDesc.textContent = '5. Relato o contexto territorial *';
+        subBtn.textContent = 'Enviar registro';
+      } else if (nextMode === 'enlace') {
+        lblTit.textContent = '3. Título del video, pódcast o crónica *';
+        inpTit.placeholder = 'Ej. El ABC de la amenaza minera en Silvania';
+        lblDesc.textContent = '5. ¿Qué aporta este contenido a la cuenca o quebrada? *';
+        subBtn.textContent = 'Vincular contenido';
+      } else {
+        lblTit.textContent = '3. Nombre del encuentro, taller o asamblea *';
+        inpTit.placeholder = 'Ej. Asamblea Acueducto San José de las Palmas';
+        lblDesc.textContent = '5. Agenda, recomendaciones y qué llevar *';
+        subBtn.textContent = 'Enviar convocatoria';
+        // Seleccionar por defecto Memoria y encuentros
+        formCategory = 'memoria';
+        renderCaptureCategoryGrid();
       }
     }
 
@@ -2249,7 +3856,6 @@
         btn.addEventListener('click', () => {
           formCategory = btn.dataset.choice;
           grid.querySelectorAll('.cat-choice-btn').forEach(b => b.classList.toggle('selected', b.dataset.choice === formCategory));
-          // Protección por defecto para afectaciones sensibles
           const isAlert = formCategory === 'afectacion';
           document.getElementById('chkUbicacionDifusa').checked = isAlert;
           document.getElementById('chkAnonimo').checked = isAlert;
@@ -2257,19 +3863,39 @@
       });
     }
 
-    function setFormLocation(lng, lat) {
+    async function setFormLocation(lng, lat, sourceLabel = '') {
       const detected = detectWatershedAt(lng, lat);
+      if (detected.codSzh && !(detected.codSzh in quebradasCache)) {
+        await loadQuebradasForPoint(lng, lat);
+      }
+      const streamDet = detectNearestStream(lng, lat, detected.codSzh);
+
       formLocation = {
         lat: Number(lat.toFixed(6)),
         lng: Number(lng.toFixed(6)),
         codSzh: detected.codSzh,
-        nomSzh: detected.nomSzh
+        nomSzh: detected.nomSzh,
+        cauceNombre: streamDet.cauceNombre,
+        cauceTipo: streamDet.cauceTipo
       };
+
+      const cauceInput = document.getElementById('inputCauceNombre');
+      if (cauceInput && streamDet.cauceNombre) {
+        cauceInput.value = streamDet.cauceNombre;
+      }
+
+      const prefix = sourceLabel ? `${sourceLabel} ` : 'Ubicación lista ';
+      const streamInfo = streamDet.cauceNombre ? ` · Cauce cercano: ${streamDet.cauceNombre}` : '';
       document.getElementById('detectedBasinPill').textContent =
-        `Ubicación lista (${formLocation.lat}, ${formLocation.lng}) · Cuenca: ${formLocation.nomSzh}`;
+        `${prefix}(${formLocation.lat}, ${formLocation.lng}) · Cuenca: ${formLocation.nomSzh}${streamInfo}`;
+
+      const statusEl = document.getElementById('pinPickerStatus');
+      if (statusEl) {
+        statusEl.textContent = `Cuenca: ${formLocation.nomSzh}${streamInfo}`;
+      }
     }
 
-    function setPickerLocation(lng, lat) {
+    function setPickerLocation(lng, lat, flyToSpot = false, zoomLevel = 14.5) {
       if (!map) return;
       if (!pickerMarker) {
         pickerMarker = new maplibregl.Marker({ color: '#B94A34', draggable: true })
@@ -2283,15 +3909,28 @@
         pickerMarker.setLngLat([lng, lat]);
       }
       setFormLocation(lng, lat);
+      if (flyToSpot && styleReady) {
+        map.flyTo({ center: [lng, lat], zoom: Math.max(map.getZoom(), zoomLevel), duration: 750 });
+      }
     }
 
-    function exitPinPickerMode(reopenModal = true) {
+    function exitPinPickerMode(reopenModal = true, restorePrevious = false) {
       pickingPinMode = false;
       document.getElementById('pinPickerBar').classList.remove('visible');
+      document.getElementById('pinSearchResults').classList.remove('open');
       if (map) map.getCanvas().style.cursor = '';
       if (pickerMarker) {
         pickerMarker.remove();
         pickerMarker = null;
+      }
+      if (restorePrevious) {
+        formLocation = previousFormLocation;
+        const pill = document.getElementById('detectedBasinPill');
+        if (formLocation) {
+          pill.textContent = `Ubicación lista (${formLocation.lat}, ${formLocation.lng}) · Cuenca: ${formLocation.nomSzh}`;
+        } else {
+          pill.textContent = 'Aún sin coordenadas: pulsa «Usar mi GPS actual» o «Ajustar pin en el mapa».';
+        }
       }
       if (reopenModal) {
         document.getElementById('captureModal').classList.add('open');
@@ -2299,31 +3938,77 @@
     }
 
     // =========================================================================
-    // 10. MODERACIÓN DE ADMINISTRADOR (alejoblancop@gmail.com)
+    // 11. ELIMINACIÓN COMPLETA (FIRESTORE + R2) Y MODERACIÓN + PUSH ADMIN
     // =========================================================================
-    function renderModerationList() {
-      const container = document.getElementById('modListContainer');
-      const list = modTab === 'pendientes' ? pendingReports : approvedReports;
+    async function deleteReportCompletely(reportId, fotoKey) {
+      await deleteDoc(doc(db, 'aportes_cuencas', reportId));
+      if (fotoKey && auth.currentUser) {
+        try {
+          const idToken = await auth.currentUser.getIdToken();
+          await fetch('/api/subir-foto', {
+            method: 'DELETE',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${idToken}`
+            },
+            body: JSON.stringify({ key: fotoKey })
+          });
+        } catch (_) {}
+      }
+    }
 
-      if (!list.length) {
-        container.innerHTML = `<p style="font-size:0.85rem;color:var(--gris-muted);padding:1rem 0;">No hay aportes en esta bandeja.</p>`;
+    function renderModerationList() {
+      const listContainer = document.getElementById('modListContainer');
+      const pushContainer = document.getElementById('modPushContainer');
+
+      document.getElementById('tabModPendientes').classList.toggle('active-oscuro', modTab === 'pendientes');
+      document.getElementById('tabModAprobados').classList.toggle('active-oscuro', modTab === 'aprobados');
+      document.getElementById('tabModPush').classList.toggle('active-oscuro', modTab === 'push');
+
+      if (modTab === 'push') {
+        listContainer.style.display = 'none';
+        pushContainer.style.display = 'block';
+        loadAdminPushDashboard();
         return;
       }
 
-      container.innerHTML = list.map(rep => {
+      pushContainer.style.display = 'none';
+      listContainer.style.display = 'block';
+
+      const list = modTab === 'pendientes' ? pendingReports : approvedReports;
+      if (!list.length) {
+        listContainer.innerHTML = `<p style="font-size:0.85rem;color:var(--gris-muted);padding:1rem 0;">No hay aportes en esta bandeja.</p>`;
+        return;
+      }
+
+      listContainer.innerHTML = list.map(rep => {
         const cat = CATEGORIES[rep.categoria] || CATEGORIES.cohabitacion;
+        const tipoTxt = rep.tipoAporte === 'enlace'
+          ? `Enlace (${PLATFORM_LABELS[rep.plataforma] || 'Web'})`
+          : rep.tipoAporte === 'evento'
+            ? `Evento (${rep.fechaEvento || ''})`
+            : 'Foto en campo';
+
+        const thumbHtml = rep.fotoUrl
+          ? `<img class="mod-thumb" src="${escapeHtml(rep.fotoUrl)}" alt="" />`
+          : `<div class="mod-thumb">${escapeHtml(tipoTxt)}</div>`;
+
         return `
           <div class="mod-item" data-id="${rep.id}">
-            <img class="mod-thumb" src="${escapeHtml(rep.fotoUrl || '')}" alt="" />
+            ${thumbHtml}
             <div>
-              <span class="point-cat-pill" style="background:${cat.color};font-size:0.66rem;padding:0.15rem 0.5rem;">${cat.label}</span>
+              <div style="display:flex;flex-wrap:wrap;gap:0.35rem;align-items:center;">
+                <span class="point-cat-pill" style="background:${cat.color};font-size:0.66rem;padding:0.15rem 0.5rem;">${cat.label}</span>
+                <span class="geo-tag-btn">${escapeHtml(tipoTxt)}</span>
+              </div>
               <div style="font-family:var(--font-display);font-weight:700;font-size:0.95rem;margin-top:0.25rem;">${escapeHtml(rep.titulo)}</div>
               <div style="font-size:0.75rem;color:var(--gris-muted);margin-top:0.15rem;">
-                Cuenca: <strong>${escapeHtml(rep.nomSzh || '—')}</strong> · Coords: ${rep.lat}, ${rep.lng} ${rep.ubicacionDifusa ? '(Difusa 400m)' : '(Exacta)'}
+                Cuenca: <strong>${escapeHtml(rep.nomSzh || '—')}</strong>${rep.cauceNombre ? ` · Cauce: <strong>${escapeHtml(rep.cauceNombre)}</strong>` : ''} · Coords: ${rep.lat}, ${rep.lng}
               </div>
               <div style="font-size:0.74rem;color:var(--gris-muted);">
                 Autor: ${escapeHtml(rep.autorNombre || '')} (${escapeHtml(rep.autorEmail || '')})
               </div>
+              ${rep.enlaceUrl ? `<div style="font-size:0.74rem;margin-top:0.15rem;"><a href="${escapeHtml(rep.enlaceUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--azul-rio-oscuro);text-decoration:underline;">${escapeHtml(rep.enlaceUrl)}</a></div>` : ''}
               <p style="font-size:0.8rem;color:var(--gris-grafito);margin-top:0.35rem;">${escapeHtml(rep.descripcion || '')}</p>
               <div class="mod-actions">
                 ${modTab === 'pendientes'
@@ -2336,18 +4021,19 @@
         `;
       }).join('');
 
-      container.querySelectorAll('[data-mod-act]').forEach(btn => {
+      listContainer.querySelectorAll('[data-mod-act]').forEach(btn => {
         btn.addEventListener('click', async () => {
           const id = btn.dataset.id;
           const act = btn.dataset.modAct;
+          const targetObj = list.find(x => x.id === id);
           btn.disabled = true;
           try {
             if (act === 'approve') {
               await updateDoc(doc(db, 'aportes_cuencas', id), { estado: 'aprobado' });
             } else if (act === 'delete') {
-              await deleteDoc(doc(db, 'aportes_cuencas', id));
+              await deleteReportCompletely(id, targetObj && targetObj.fotoKey);
             }
-            await Promise.all([loadApprovedReports(), loadAdminPending()]);
+            await Promise.all([loadApprovedReports(), loadAdminPending(), loadMyReports()]);
             renderModerationList();
           } catch (err) {
             alert('Error actualizando el registro: ' + err.message);
@@ -2357,8 +4043,130 @@
       });
     }
 
+    async function loadAdminPushDashboard() {
+      if (!isAdminUser) return;
+      try {
+        const [subsSnap, histSnap] = await Promise.all([
+          getDocs(collection(db, 'suscriptores_push')),
+          getDocs(collection(db, 'historial_push'))
+        ]);
+        pushSubscribersList = subsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        pushHistoryItems = histSnap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => {
+            const ta = a.enviadoEn && a.enviadoEn.seconds ? a.enviadoEn.seconds : 0;
+            const tb = b.enviadoEn && b.enviadoEn.seconds ? b.enviadoEn.seconds : 0;
+            return tb - ta;
+          });
+
+        document.getElementById('pushSubscribersSummary').textContent =
+          `Dispositivos suscritos activos: ${pushSubscribersList.length}`;
+
+        const histEl = document.getElementById('pushHistoryList');
+        if (!pushHistoryItems.length) {
+          histEl.innerHTML = `<p style="font-size:0.8rem;color:var(--gris-muted);">Aún no has enviado notificaciones push desde este panel.</p>`;
+        } else {
+          histEl.innerHTML = pushHistoryItems.map(h => `
+            <div style="border:1px solid var(--gris-linea);background:var(--blanco-puro);border-radius:8px;padding:0.7rem 0.85rem;margin-bottom:0.55rem;">
+              <div style="display:flex;justify-content:space-between;gap:0.5rem;">
+                <strong style="font-family:var(--font-display);font-size:0.86rem;">${escapeHtml(h.title)}</strong>
+                <span style="font-family:var(--font-mono);font-size:0.7rem;color:var(--verde-bosque-oscuro);">Enviado a ${h.sentCount || 0}/${h.totalCount || 0}</span>
+              </div>
+              <div style="font-size:0.78rem;color:var(--gris-grafito);margin-top:0.2rem;">${escapeHtml(h.body)}</div>
+              <div style="font-size:0.71rem;color:var(--gris-muted);margin-top:0.2rem;">Audiencia: ${escapeHtml(h.nomSzh || 'Toda la comunidad')} · Enlace: ${escapeHtml(h.url || '/participa.html')}</div>
+            </div>
+          `).join('');
+        }
+      } catch (err) {
+        document.getElementById('pushSubscribersSummary').textContent = 'No se pudo cargar la lista de suscriptores.';
+      }
+    }
+
     // =========================================================================
-    // 11. EVENTOS DE AUTENTICACIÓN, FORMULARIO, PWA E INTERFAZ
+    // 12. SUSCRIPCIÓN A NOTIFICACIONES PUSH (FCM) Y BANNER DE INSTALACIÓN MÓVIL
+    // =========================================================================
+    async function subscribeUserToPush() {
+      const infoEl = document.getElementById('pushSubInfo');
+      if (!currentUser) {
+        document.getElementById('captureModal').classList.add('open');
+        document.getElementById('formFeedback').textContent = 'Inicia sesión con Google para activar avisos de tu cuenca.';
+        return;
+      }
+
+      try {
+        const supported = await isMessagingSupported();
+        if (!supported || !('Notification' in window) || !('serviceWorker' in navigator)) {
+          infoEl.innerHTML = '<strong>Aviso:</strong> Tu navegador actual no admite notificaciones web. En iPhone, agrega primero Participa a tu pantalla de inicio.';
+          return;
+        }
+
+        const permission = await Notification.requestPermission();
+        if (permission !== 'granted') {
+          infoEl.innerHTML = '<strong>Permiso denegado:</strong> Activa las notificaciones para somoscuencas.com en los ajustes de tu navegador.';
+          return;
+        }
+
+        const swReg = await navigator.serviceWorker.ready;
+        if (!messagingInstance) messagingInstance = getMessaging(app);
+
+        const fcmToken = await getToken(messagingInstance, {
+          vapidKey: VAPID_PUBLIC_KEY,
+          serviceWorkerRegistration: swReg
+        });
+
+        if (!fcmToken) {
+          infoEl.innerHTML = 'No se pudo generar el token de notificaciones en este dispositivo.';
+          return;
+        }
+
+        const chosenSzh = document.getElementById('pushBasinSelect').value;
+        const chosenName = chosenSzh && saludDict[chosenSzh] ? saludDict[chosenSzh].nombre : 'Todas las cuencas';
+        const subDocId = `${currentUser.uid}_${fcmToken.slice(0, 16)}`;
+
+        await setDoc(doc(db, 'suscriptores_push', subDocId), {
+          token: fcmToken,
+          uid: currentUser.uid,
+          email: currentUser.email || '',
+          codSzh: chosenSzh,
+          nomSzh: chosenName,
+          actualizadoEn: serverTimestamp()
+        });
+
+        infoEl.innerHTML = `<strong>¡Avisos activados!</strong> Recibirás notificaciones sobre <strong>${escapeHtml(chosenName)}</strong> en este dispositivo.`;
+        document.getElementById('btnSubscribePush').textContent = 'Avisos activos ✓';
+      } catch (err) {
+        infoEl.innerHTML = `No se pudieron activar los avisos (${escapeHtml(err.message)}).`;
+      }
+    }
+
+    function checkMobileInstallBanner() {
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (isStandalone) return;
+
+      const dismissedAt = Number(localStorage.getItem('sc_pwa_dismissed_at') || 0);
+      const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+      if (dismissedAt && (Date.now() - dismissedAt) < sevenDaysMs) return;
+
+      const ua = navigator.userAgent || '';
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(ua);
+      const isIos = /iPhone|iPad|iPod/i.test(ua);
+      if (!isMobile) return;
+
+      setTimeout(() => {
+        const banner = document.getElementById('pwaInstallBanner');
+        const sub = document.getElementById('pwaInstallSub');
+        const installBtn = document.getElementById('btnBannerInstall');
+
+        if (isIos && !deferredInstallPrompt) {
+          sub.textContent = 'En iPhone: toca el ícono Compartir (cuadro con flecha) abajo y elige «Agregar a pantalla de inicio».';
+          installBtn.style.display = 'none';
+        }
+        banner.classList.add('visible');
+      }, 3200);
+    }
+
+    // =========================================================================
+    // 13. EVENTOS DE AUTENTICACIÓN, FORMULARIOS, BUSCADOR Y NAVEGACIÓN
     // =========================================================================
     getRedirectResult(auth).catch(() => {});
 
@@ -2375,6 +4183,10 @@
         statusTxt.innerHTML = `Conectado como <strong>${escapeHtml(user.displayName || user.email)}</strong>`;
         btnIn.style.display = 'none';
         btnOut.style.display = 'inline-flex';
+        await loadMyReports();
+        await loadUserReactions();
+        renderCommunitySection();
+
         if (isAdminUser) {
           await loadAdminPending();
         } else {
@@ -2386,6 +4198,9 @@
         btnIn.style.display = 'inline-flex';
         btnOut.style.display = 'none';
         modBtn.style.display = 'none';
+        myReports = [];
+        userReactionsSet.clear();
+        renderCommunitySection();
       }
     });
 
@@ -2403,7 +4218,12 @@
 
     document.getElementById('btnGoogleSignOut').addEventListener('click', () => signOut(auth));
 
-    // Foto: compresión en cliente + limpieza EXIF
+    // Cambio de modo en el formulario (Foto / Enlace / Evento)
+    document.querySelectorAll('.mode-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchFormMode(btn.dataset.mode));
+    });
+
+    // Foto principal (Modo Foto)
     document.getElementById('inputFoto').addEventListener('change', async (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -2414,15 +4234,51 @@
       wrap.classList.add('visible');
 
       try {
-        const res = await compressAndStripExif(file, 1280, 0.80);
+        const [exifGps, res] = await Promise.all([
+          extractExifGps(file),
+          compressAndStripExif(file, 1280, 0.80)
+        ]);
         formPhotoBlob = res.blob;
         formPhotoMime = res.mime;
         img.src = URL.createObjectURL(res.blob);
         const kb = Math.round(res.blob.size / 1024);
-        badge.textContent = `EXIF limpio · ${res.width}×${res.height} px · ${kb} KB`;
+
+        if (exifGps && !formLocation) {
+          await setFormLocation(exifGps.lng, exifGps.lat, 'GPS detectado en la foto ');
+          badge.textContent = `Ubicación de foto leída · EXIF borrado · ${kb} KB`;
+        } else {
+          badge.textContent = `EXIF limpio · ${res.width}×${res.height} px · ${kb} KB`;
+        }
       } catch (err) {
         formPhotoBlob = null;
         badge.textContent = err.message;
+      }
+    });
+
+    // Detección de plataforma y portada automática en Modo Enlace Externo
+    document.getElementById('inputEnlaceUrl').addEventListener('input', (e) => {
+      const parsed = parseExternalContentUrl(e.target.value);
+      const hint = document.getElementById('detectedPlatformHint');
+      formAutoThumbUrl = parsed.thumbUrl || '';
+      if (!parsed.plataforma) {
+        hint.textContent = 'Si pegas un enlace de YouTube, cargaremos su portada automáticamente.';
+      } else if (parsed.plataforma === 'youtube' && parsed.thumbUrl) {
+        hint.textContent = '✓ Video de YouTube detectado: usaremos su miniatura oficial automáticamente.';
+      } else {
+        hint.textContent = `✓ Plataforma detectada: ${PLATFORM_LABELS[parsed.plataforma] || parsed.plataforma}. Puedes adjuntar una captura de portada opcional al lado.`;
+      }
+    });
+
+    // Portada opcional en Modo Enlace Externo
+    document.getElementById('inputFotoCover').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) { formPhotoBlob = null; return; }
+      try {
+        const res = await compressAndStripExif(file, 1280, 0.80);
+        formPhotoBlob = res.blob;
+        formPhotoMime = res.mime;
+      } catch (_) {
+        formPhotoBlob = null;
       }
     });
 
@@ -2435,8 +4291,8 @@
       }
       pill.textContent = 'Obteniendo coordenadas GPS…';
       navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          setFormLocation(pos.coords.longitude, pos.coords.latitude);
+        async (pos) => {
+          await setFormLocation(pos.coords.longitude, pos.coords.latitude);
           if (map && styleReady) {
             map.flyTo({ center: [pos.coords.longitude, pos.coords.latitude], zoom: 13.5 });
           }
@@ -2450,20 +4306,52 @@
 
     // Modo selector de pin sobre el mapa
     document.getElementById('btnFormPickMap').addEventListener('click', () => {
+      previousFormLocation = formLocation ? { ...formLocation } : null;
       document.getElementById('captureModal').classList.remove('open');
       pickingPinMode = true;
       document.getElementById('pinPickerBar').classList.add('visible');
+      if (map) map.getCanvas().style.cursor = 'crosshair';
+
+      if (formLocation) {
+        setPickerLocation(formLocation.lng, formLocation.lat, true, 15);
+        return;
+      }
+
       if (map) {
-        map.getCanvas().style.cursor = 'crosshair';
-        const center = formLocation ? [formLocation.lng, formLocation.lat] : [map.getCenter().lng, map.getCenter().lat];
-        setPickerLocation(center[0], center[1]);
+        const c = map.getCenter();
+        setPickerLocation(c.lng, c.lat, false);
+      }
+
+      if (navigator.geolocation) {
+        document.getElementById('pinPickerStatus').textContent = 'Buscando tu ubicación actual para acercar el mapa…';
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            if (!pickingPinMode) return;
+            setPickerLocation(pos.coords.longitude, pos.coords.latitude, true, 14.5);
+          },
+          () => {
+            if (!pickingPinMode) return;
+            document.getElementById('pinPickerStatus').textContent = 'Busca tu municipio, río o quebrada abajo o toca el mapa';
+          },
+          { enableHighAccuracy: true, timeout: 8000 }
+        );
       }
     });
 
-    document.getElementById('btnConfirmPin').addEventListener('click', () => exitPinPickerMode(true));
-    document.getElementById('btnCancelPin').addEventListener('click', () => exitPinPickerMode(true));
+    document.getElementById('btnPinMyGps').addEventListener('click', () => {
+      if (!navigator.geolocation) return;
+      document.getElementById('pinPickerStatus').textContent = 'Centrando en tu GPS actual…';
+      navigator.geolocation.getCurrentPosition(
+        (pos) => setPickerLocation(pos.coords.longitude, pos.coords.latitude, true, 15),
+        () => { document.getElementById('pinPickerStatus').textContent = 'No se pudo leer el GPS. Usa el buscador abajo.'; },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    });
 
-    // Envío del formulario (online o guardado en cola offline IndexedDB)
+    document.getElementById('btnConfirmPin').addEventListener('click', () => exitPinPickerMode(true, false));
+    document.getElementById('btnCancelPin').addEventListener('click', () => exitPinPickerMode(true, true));
+
+    // Envío del formulario unificado (Foto / Enlace / Evento) con pantalla explícita de éxito
     document.getElementById('captureForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const fb = document.getElementById('formFeedback');
@@ -2474,7 +4362,7 @@
         fb.textContent = 'Primero inicia sesión con tu cuenta de Google arriba.';
         return;
       }
-      if (!formPhotoBlob) {
+      if (formMode === 'foto' && !formPhotoBlob) {
         fb.textContent = 'Adjunta o toma una fotografía antes de enviar.';
         return;
       }
@@ -2485,15 +4373,44 @@
 
       const titulo = document.getElementById('inputTitulo').value.trim();
       const descripcion = document.getElementById('inputDesc').value.trim();
-      const ubicacionDifusa = document.getElementById('chkUbicacionDifusa').checked;
-      const anonimo = document.getElementById('chkAnonimo').checked;
+      const cauceNombre = document.getElementById('inputCauceNombre').value.trim();
+      const procesoTag = document.getElementById('inputProcesoTag').value.trim();
+      const ubicacionDifusa = formMode !== 'evento' && document.getElementById('chkUbicacionDifusa').checked;
+      const anonimo = formMode !== 'evento' && document.getElementById('chkAnonimo').checked;
 
-      // Si pide ubicación difusa, desplazamos ligeramente el centro guardado (~120 m) para mayor resguardo
+      let enlaceUrl = '';
+      let plataforma = '';
+      let creadorNombre = '';
+      let fechaEvento = '';
+      let horaEvento = '';
+      let lugarEvento = '';
+      let enlaceEvento = '';
+
+      if (formMode === 'enlace') {
+        enlaceUrl = document.getElementById('inputEnlaceUrl').value.trim();
+        creadorNombre = document.getElementById('inputCreador').value.trim();
+        if (!enlaceUrl) {
+          fb.textContent = 'Pega el enlace de la publicación externa.';
+          return;
+        }
+        const parsed = parseExternalContentUrl(enlaceUrl);
+        plataforma = parsed.plataforma;
+      } else if (formMode === 'evento') {
+        fechaEvento = document.getElementById('inputFechaEvento').value;
+        horaEvento = document.getElementById('inputHoraEvento').value;
+        lugarEvento = document.getElementById('inputLugarEvento').value.trim();
+        enlaceEvento = document.getElementById('inputEnlaceEvento').value.trim();
+        if (!fechaEvento) {
+          fb.textContent = 'Selecciona la fecha del encuentro.';
+          return;
+        }
+      }
+
       let saveLat = formLocation.lat;
       let saveLng = formLocation.lng;
       if (ubicacionDifusa) {
         const angle = Math.random() * 2 * Math.PI;
-        const offsetDeg = 0.0011; // ~120 m dentro del círculo de 400 m
+        const offsetDeg = 0.0011;
         saveLat = Number((saveLat + offsetDeg * Math.sin(angle)).toFixed(5));
         saveLng = Number((saveLng + offsetDeg * Math.cos(angle)).toFixed(5));
       }
@@ -2502,6 +4419,7 @@
       const fechaTexto = now.toLocaleDateString('es-CO', { year: 'numeric', month: 'short', day: 'numeric' });
 
       const payload = {
+        tipoAporte: formMode,
         categoria: formCategory,
         titulo,
         descripcion,
@@ -2509,30 +4427,52 @@
         lng: saveLng,
         codSzh: formLocation.codSzh,
         nomSzh: formLocation.nomSzh,
+        cauceNombre,
+        cauceNorm: normText(cauceNombre),
+        procesoTag,
+        procesoNorm: normText(procesoTag),
         ubicacionDifusa,
         anonimo,
-        fechaTexto
+        fechaTexto,
+        fotoUrl: formMode === 'enlace' && !formPhotoBlob ? formAutoThumbUrl : '',
+        enlaceUrl,
+        plataforma,
+        creadorNombre,
+        fechaEvento,
+        horaEvento,
+        lugarEvento,
+        enlaceEvento
       };
 
       const submitBtn = document.getElementById('btnSubmitCapture');
       submitBtn.disabled = true;
       submitBtn.textContent = 'Enviando…';
 
+      const showExplicitSuccess = (isOfflineQueued) => {
+        document.getElementById('captureFormView').style.display = 'none';
+        const sucView = document.getElementById('captureSuccessView');
+        document.getElementById('successTitle').textContent = isOfflineQueued
+          ? 'Guardado sin conexión en tu teléfono'
+          : '¡Tu aporte quedó registrado con éxito!';
+        document.getElementById('successBody').textContent = isOfflineQueued
+          ? 'En cuanto recuperes señal de internet, se subirá automáticamente y pasará a revisión comunitaria.'
+          : `Quedó asociado a ${formLocation.nomSzh}${cauceNombre ? ` (${cauceNombre})` : ''}. Entró a revisión comunitaria y pronto aparecerá publicado en el mapa y en el muro.`;
+        sucView.classList.add('visible');
+
+        document.getElementById('captureForm').reset();
+        document.getElementById('photoPreviewWrap').classList.remove('visible');
+        formPhotoBlob = null;
+        formAutoThumbUrl = '';
+        fb.textContent = '';
+      };
+
       try {
         if (!navigator.onLine) throw new Error('offline');
         await uploadSingleReport(payload, formPhotoBlob, formPhotoMime);
-        fb.style.color = '#3F5339';
-        fb.textContent = '¡Reporte enviado! Quedó en revisión comunitaria y pronto aparecerá en el mapa.';
+        await loadMyReports();
         if (isAdminUser) await loadAdminPending();
-        setTimeout(() => {
-          document.getElementById('captureModal').classList.remove('open');
-          document.getElementById('captureForm').reset();
-          document.getElementById('photoPreviewWrap').classList.remove('visible');
-          formPhotoBlob = null;
-          fb.textContent = '';
-        }, 1600);
+        showExplicitSuccess(false);
       } catch (err) {
-        // Guardar en cola local sin conexión (IndexedDB)
         await enqueueOfflineReport({
           payload,
           photoBlob: formPhotoBlob,
@@ -2540,71 +4480,151 @@
           savedAt: now.toISOString()
         });
         await updateOfflineBanner();
-        fb.style.color = '#6E451B';
-        fb.textContent = 'Sin señal de internet: tu reporte y la foto quedaron guardados en este teléfono y se subirán automáticamente cuando vuelva la conexión.';
-        setTimeout(() => {
-          document.getElementById('captureModal').classList.remove('open');
-          document.getElementById('captureForm').reset();
-          document.getElementById('photoPreviewWrap').classList.remove('visible');
-          formPhotoBlob = null;
-          fb.textContent = '';
-        }, 2200);
+        showExplicitSuccess(true);
       } finally {
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Enviar reporte';
+        switchFormMode(formMode);
       }
     });
 
-    // Controles generales
-    document.getElementById('btnOpenCapture').addEventListener('click', () => {
+    function openCaptureModal() {
+      document.getElementById('captureSuccessView').classList.remove('visible');
+      document.getElementById('captureFormView').style.display = 'block';
       document.getElementById('captureModal').classList.add('open');
-    });
-    document.getElementById('btnCloseCapture').addEventListener('click', () => {
+    }
+
+    document.getElementById('btnOpenCapture').addEventListener('click', openCaptureModal);
+    document.getElementById('btnOpenCapture2').addEventListener('click', openCaptureModal);
+    document.getElementById('btnCloseCapture').addEventListener('click', () => document.getElementById('captureModal').classList.remove('open'));
+    document.getElementById('btnCancelCapture').addEventListener('click', () => document.getElementById('captureModal').classList.remove('open'));
+    document.getElementById('btnSuccessDone').addEventListener('click', () => document.getElementById('captureModal').classList.remove('open'));
+    document.getElementById('btnSuccessViewMine').addEventListener('click', () => {
       document.getElementById('captureModal').classList.remove('open');
-    });
-    document.getElementById('btnCancelCapture').addEventListener('click', () => {
-      document.getElementById('captureModal').classList.remove('open');
+      activeCommunityTab = 'mios';
+      renderCommunitySection();
+      document.getElementById('communitySection').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
 
+    // Pestañas del muro comunitario
+    document.getElementById('tabFeedMuro').addEventListener('click', () => { activeCommunityTab = 'muro'; renderCommunitySection(); });
+    document.getElementById('tabFeedAgenda').addEventListener('click', () => { activeCommunityTab = 'agenda'; renderCommunitySection(); });
+    document.getElementById('tabFeedMios').addEventListener('click', () => { activeCommunityTab = 'mios'; renderCommunitySection(); });
+
+    // Suscripción Push del usuario
+    document.getElementById('btnSubscribePush').addEventListener('click', subscribeUserToPush);
+
+    // Panel de Moderación y Envío de Push (Admin)
     document.getElementById('btnOpenMod').addEventListener('click', () => {
       document.getElementById('modModal').classList.add('open');
       renderModerationList();
     });
-    document.getElementById('btnCloseMod').addEventListener('click', () => {
-      document.getElementById('modModal').classList.remove('open');
-    });
-    document.getElementById('tabModPendientes').addEventListener('click', () => {
-      modTab = 'pendientes';
-      document.getElementById('tabModPendientes').classList.add('active-oscuro');
-      document.getElementById('tabModAprobados').classList.remove('active-oscuro');
-      renderModerationList();
-    });
-    document.getElementById('tabModAprobados').addEventListener('click', () => {
-      modTab = 'aprobados';
-      document.getElementById('tabModAprobados').classList.add('active-oscuro');
-      document.getElementById('tabModPendientes').classList.remove('active-oscuro');
-      renderModerationList();
+    document.getElementById('btnCloseMod').addEventListener('click', () => document.getElementById('modModal').classList.remove('open'));
+    document.getElementById('tabModPendientes').addEventListener('click', () => { modTab = 'pendientes'; renderModerationList(); });
+    document.getElementById('tabModAprobados').addEventListener('click', () => { modTab = 'aprobados'; renderModerationList(); });
+    document.getElementById('tabModPush').addEventListener('click', () => { modTab = 'push'; renderModerationList(); });
+
+    document.getElementById('pushBroadcastForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!isAdminUser || !auth.currentUser) return;
+      const fb = document.getElementById('pushSendFeedback');
+      const btn = document.getElementById('btnSendPushSubmit');
+      const title = document.getElementById('pushTitleInput').value.trim();
+      const body = document.getElementById('pushBodyInput').value.trim();
+      const url = document.getElementById('pushUrlInput').value.trim() || '/participa.html';
+      const targetSzh = document.getElementById('pushTargetBasinSelect').value;
+
+      const targetTokens = Array.from(new Set(
+        pushSubscribersList
+          .filter(s => !targetSzh || !s.codSzh || s.codSzh === targetSzh)
+          .map(s => s.token)
+          .filter(Boolean)
+      ));
+
+      if (!targetTokens.length) {
+        fb.style.color = '#8A232D';
+        fb.textContent = 'No hay dispositivos suscritos para esa selección todavía.';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Enviando avisos…';
+      fb.textContent = '';
+
+      try {
+        const idToken = await auth.currentUser.getIdToken();
+        const res = await fetch('/api/enviar-push', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${idToken}`
+          },
+          body: JSON.stringify({ title, body, url, tokens: targetTokens })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || 'Error enviando notificación.');
+
+        const nomSzh = targetSzh && saludDict[targetSzh] ? saludDict[targetSzh].nombre : 'Toda la comunidad';
+        await addDoc(collection(db, 'historial_push'), {
+          title,
+          body,
+          url,
+          codSzh: targetSzh,
+          nomSzh,
+          sentCount: data.sent || 0,
+          totalCount: data.total || targetTokens.length,
+          enviadoPor: auth.currentUser.email,
+          enviadoEn: serverTimestamp()
+        });
+
+        fb.style.color = '#3F5339';
+        fb.textContent = `✓ Aviso enviado a ${data.sent} de ${data.total} dispositivos suscritos.`;
+        document.getElementById('pushBroadcastForm').reset();
+        document.getElementById('pushUrlInput').value = '/participa.html';
+        await loadAdminPushDashboard();
+      } catch (err) {
+        fb.style.color = '#8A232D';
+        fb.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Enviar notificación ahora';
+      }
     });
 
+    // Filtros del riel lateral
     document.getElementById('btnCatAll').addEventListener('click', () => {
       activeCategories = new Set(Object.keys(CATEGORIES));
       renderCategoryFilters();
       updateCategoryCounts();
       refreshMapPoints();
+      renderCommunitySection();
     });
     document.getElementById('btnCatNone').addEventListener('click', () => {
       activeCategories.clear();
       renderCategoryFilters();
       updateCategoryCounts();
       refreshMapPoints();
+      renderCommunitySection();
+    });
+
+    document.getElementById('typeFilterSelect').addEventListener('change', (e) => {
+      selectedTypeFilter = e.target.value;
+      refreshMapPoints();
+      renderCommunitySection();
     });
 
     document.getElementById('basinFilterSelect').addEventListener('change', (e) => {
       selectedBasinFilter = e.target.value;
       refreshMapPoints();
+      renderCommunitySection();
       if (selectedBasinFilter && szhBounds[selectedBasinFilter] && map) {
         map.fitBounds(szhBounds[selectedBasinFilter], { padding: { top: 54, bottom: 54, left: 48, right: 48 }, maxZoom: 11.4 });
       }
+    });
+
+    document.getElementById('streamFilterSelect').addEventListener('change', (e) => {
+      selectedStreamFilter = e.target.value;
+      refreshMapPoints();
+      renderCommunitySection();
     });
 
     document.getElementById('toggleQuebradas').addEventListener('change', (e) => {
@@ -2615,81 +4635,164 @@
       });
     });
 
-    document.getElementById('btnFocusPointMap').addEventListener('click', () => {
-      if (!selectedReport || !map) return;
-      document.getElementById('visorCaja').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      map.flyTo({ center: [Number(selectedReport.lng), Number(selectedReport.lat)], zoom: 14 });
-    });
-
-    document.getElementById('btnCopyPointLink').addEventListener('click', async () => {
-      const btn = document.getElementById('btnCopyPointLink');
-      try {
-        await navigator.clipboard.writeText(window.location.href);
-        btn.textContent = 'Enlace copiado';
-        setTimeout(() => { btn.textContent = 'Copiar enlace'; }, 1800);
-      } catch (_) {}
-    });
-
-    document.getElementById('btnClosePointDossier').addEventListener('click', () => {
-      document.getElementById('pointDossier').classList.remove('visible');
-      const url = new URL(window.location.href);
-      url.searchParams.delete('punto');
-      window.history.replaceState({}, '', url.toString());
-    });
-
-    // Buscador rápido
-    const searchInput = document.getElementById('searchInput');
-    const searchClear = document.getElementById('searchClear');
-    const searchResults = document.getElementById('searchResults');
-    searchInput.addEventListener('input', () => {
-      const q = normText(searchInput.value);
-      searchClear.classList.toggle('visible', q.length > 0);
-      if (q.length < 2) { searchResults.classList.remove('open'); return; }
+    // Buscador territorial unificado (municipios, cuencas, ríos, quebradas y creadores)
+    function searchTerritorialPlaces(rawQuery) {
+      const q = normText(rawQuery);
+      if (q.length < 2) return [];
       const matches = [];
-      for (const [code, rec] of Object.entries(saludDict)) {
-        if (normText(rec.nombre).includes(q)) matches.push({ kind: 'cuenca', code, main: rec.nombre, sub: 'Cuenca hidrográfica' });
-        if (matches.length >= 4) break;
-      }
+
       for (const m of mpiosList) {
         if (normText(m.n).includes(q) || normText(m.d).includes(q)) {
-          matches.push({ kind: 'mpio', mpio: m, main: m.n, sub: `${m.d} · Municipio` });
-          if (matches.length >= 9) break;
+          matches.push({ kind: 'mpio', tag: 'Municipio', lng: m.lng, lat: m.lat, zoom: 13.2, main: m.n, sub: `${m.d} · Municipio` });
+          if (matches.length >= 4) break;
         }
       }
-      if (!matches.length) {
-        searchResults.innerHTML = '<div style="padding:0.7rem;font-size:0.8rem;color:var(--gris-muted);">Sin coincidencias.</div>';
-        searchResults.classList.add('open');
-        return;
+
+      let cCount = 0;
+      for (const [code, rec] of Object.entries(saludDict)) {
+        if (normText(rec.nombre).includes(q)) {
+          const b = szhBounds[code];
+          const center = b ? [(b[0][0] + b[1][0]) / 2, (b[0][1] + b[1][1]) / 2] : null;
+          matches.push({ kind: 'cuenca', tag: 'Cuenca', code, lng: center ? center[0] : null, lat: center ? center[1] : null, zoom: 11.2, main: rec.nombre, sub: 'Subzona hidrográfica' });
+          cCount++;
+          if (cCount >= 4) break;
+        }
       }
-      searchResults.innerHTML = matches.map((it, i) => `
-        <button type="button" class="search-item" data-idx="${i}">
-          <div>
-            <div class="search-item-main">${escapeHtml(it.main)}</div>
-            <div class="search-item-sub">${escapeHtml(it.sub)}</div>
-          </div>
-          <span class="search-tag ${it.kind}">${it.kind === 'mpio' ? 'Municipio' : 'Cuenca'}</span>
-        </button>
-      `).join('');
-      searchResults.classList.add('open');
-      searchResults.querySelectorAll('.search-item').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const picked = matches[Number(btn.dataset.idx)];
-          searchInput.value = picked.main;
-          searchResults.classList.remove('open');
-          if (picked.kind === 'cuenca' && szhBounds[picked.code]) {
-            map.fitBounds(szhBounds[picked.code], { padding: { top: 54, bottom: 54, left: 48, right: 48 }, maxZoom: 11.4 });
-          } else if (picked.kind === 'mpio') {
-            map.flyTo({ center: [picked.mpio.lng, picked.mpio.lat], zoom: 12 });
-            loadQuebradasForPoint(picked.mpio.lng, picked.mpio.lat);
+
+      let rCount = 0;
+      for (const r of riversSearchList) {
+        if (normText(r.nombre).includes(q)) {
+          matches.push({ kind: 'rio', tag: 'Río', lng: r.lng, lat: r.lat, zoom: 12.2, main: r.nombre, sub: 'Río principal' });
+          rCount++;
+          if (rCount >= 3) break;
+        }
+      }
+
+      const seenQ = new Set();
+      for (const [szhCode, qGeo] of Object.entries(quebradasCache)) {
+        if (!qGeo || !qGeo.features) continue;
+        for (const f of qGeo.features) {
+          const nom = getStreamName(f.properties);
+          if (nom === 'Cauce sin nombre oficial') continue;
+          const nk = normText(nom);
+          if (nk.includes(q) && !seenQ.has(`${szhCode}:${nk}`)) {
+            const b = getGeomBounds(f.geometry);
+            if (b) {
+              seenQ.add(`${szhCode}:${nk}`);
+              const basinName = (saludDict[szhCode] && saludDict[szhCode].nombre) || `Cuenca ${szhCode}`;
+              matches.push({
+                kind: 'quebrada',
+                tag: 'Quebrada',
+                lng: (b[0][0] + b[1][0]) / 2,
+                lat: (b[0][1] + b[1][1]) / 2,
+                zoom: 14.8,
+                main: nom,
+                sub: `Quebrada en ${basinName}`
+              });
+            }
           }
+          if (seenQ.size >= 3) break;
+        }
+        if (seenQ.size >= 3) break;
+      }
+
+      // Buscar creadores / colectivos con publicaciones aprobadas
+      const seenCreators = new Set();
+      for (const rep of approvedReports) {
+        const cn = normText(rep.autorNombre);
+        if (cn && cn.includes(q) && !seenCreators.has(cn)) {
+          seenCreators.add(cn);
+          matches.push({
+            kind: 'creador',
+            tag: 'Creador',
+            creatorNorm: cn,
+            lng: null,
+            lat: null,
+            main: rep.autorNombre,
+            sub: 'Filtrar aportes de este creador o colectivo'
+          });
+          if (seenCreators.size >= 3) break;
+        }
+      }
+
+      return matches.slice(0, 12);
+    }
+
+    function bindSearchWidget(inputEl, clearEl, resultsEl, onPickPlace) {
+      inputEl.addEventListener('input', () => {
+        const val = inputEl.value;
+        clearEl.classList.toggle('visible', val.trim().length > 0);
+        if (normText(val).length < 2) {
+          resultsEl.classList.remove('open');
+          return;
+        }
+        const matches = searchTerritorialPlaces(val);
+        if (!matches.length) {
+          resultsEl.innerHTML = '<div style="padding:0.7rem;font-size:0.78rem;color:var(--gris-muted);">Sin coincidencias. Si buscas una quebrada, acerca primero su municipio o cuenca.</div>';
+          resultsEl.classList.add('open');
+          return;
+        }
+        resultsEl.innerHTML = matches.map((it, i) => `
+          <button type="button" class="search-item" data-idx="${i}">
+            <div>
+              <div class="search-item-main">${escapeHtml(it.main)}</div>
+              <div class="search-item-sub">${escapeHtml(it.sub)}</div>
+            </div>
+            <span class="search-tag ${it.kind}">${it.tag}</span>
+          </button>
+        `).join('');
+        resultsEl.classList.add('open');
+        resultsEl.querySelectorAll('.search-item').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const picked = matches[Number(btn.dataset.idx)];
+            inputEl.value = picked.main;
+            resultsEl.classList.remove('open');
+            onPickPlace(picked);
+          });
         });
       });
-    });
-    searchClear.addEventListener('click', () => {
-      searchInput.value = '';
-      searchClear.classList.remove('visible');
-      searchResults.classList.remove('open');
-    });
+
+      clearEl.addEventListener('click', () => {
+        inputEl.value = '';
+        clearEl.classList.remove('visible');
+        resultsEl.classList.remove('open');
+      });
+    }
+
+    bindSearchWidget(
+      document.getElementById('searchInput'),
+      document.getElementById('searchClear'),
+      document.getElementById('searchResults'),
+      (picked) => {
+        if (picked.kind === 'creador') {
+          selectedCreatorFilter = picked.creatorNorm;
+          refreshMapPoints();
+          renderCommunitySection();
+          document.getElementById('communitySection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else if (picked.kind === 'cuenca' && szhBounds[picked.code]) {
+          selectedBasinFilter = picked.code;
+          document.getElementById('basinFilterSelect').value = picked.code;
+          refreshMapPoints();
+          renderCommunitySection();
+          map.fitBounds(szhBounds[picked.code], { padding: { top: 54, bottom: 54, left: 48, right: 48 }, maxZoom: 11.4 });
+          if (picked.lng !== null) loadQuebradasForPoint(picked.lng, picked.lat);
+        } else if (picked.lng !== null && picked.lat !== null) {
+          map.flyTo({ center: [picked.lng, picked.lat], zoom: picked.zoom || 12.5 });
+          loadQuebradasForPoint(picked.lng, picked.lat);
+        }
+      }
+    );
+
+    bindSearchWidget(
+      document.getElementById('pinSearchInput'),
+      document.getElementById('pinSearchClear'),
+      document.getElementById('pinSearchResults'),
+      (picked) => {
+        if (picked.lng !== null && picked.lat !== null) {
+          setPickerLocation(picked.lng, picked.lat, true, picked.zoom || 13.5);
+        }
+      }
+    );
 
     // Herramientas mapa
     document.getElementById('btnGeo').addEventListener('click', () => {
@@ -2746,7 +4849,6 @@
       if (map) setTimeout(() => map.resize(), 60);
     });
 
-    // Menú móvil del header
     const btnMenu = document.getElementById('btn-menu-movil');
     const navPrincipal = document.getElementById('nav-principal');
     if (btnMenu && navPrincipal) {
@@ -2756,7 +4858,7 @@
       });
     }
 
-    // Sincronización online/offline + registro Service Worker + instalación PWA
+    // Banner instalación móvil + Service Worker
     window.addEventListener('online', syncOfflineQueue);
     window.addEventListener('offline', updateOfflineBanner);
     document.getElementById('btnSyncOffline').addEventListener('click', syncOfflineQueue);
@@ -2764,15 +4866,21 @@
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
-      document.getElementById('btnInstallPwa').style.display = 'inline-flex';
+      const btn = document.getElementById('btnBannerInstall');
+      if (btn) btn.style.display = 'inline-flex';
     });
 
-    document.getElementById('btnInstallPwa').addEventListener('click', async () => {
+    document.getElementById('btnBannerInstall').addEventListener('click', async () => {
       if (!deferredInstallPrompt) return;
       deferredInstallPrompt.prompt();
       await deferredInstallPrompt.userChoice;
       deferredInstallPrompt = null;
-      document.getElementById('btnInstallPwa').style.display = 'none';
+      document.getElementById('pwaInstallBanner').classList.remove('visible');
+    });
+
+    document.getElementById('btnBannerDismiss').addEventListener('click', () => {
+      localStorage.setItem('sc_pwa_dismissed_at', String(Date.now()));
+      document.getElementById('pwaInstallBanner').classList.remove('visible');
     });
 
     if ('serviceWorker' in navigator) {
