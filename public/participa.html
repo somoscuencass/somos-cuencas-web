@@ -12,7 +12,7 @@
   <meta name="theme-color" content="#647759" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Participa" />
+  <meta name="apple-mobile-web-app-title" content="Somos Cuencas" />
 
   <!-- Tipografías oficiales: Outfit, Inter e IBM Plex Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -716,6 +716,92 @@
       display: flex;
       flex-wrap: wrap;
       gap: 0.45rem;
+    }
+
+
+    /* Separación visual clara entre el Mapa y el Muro Comunitario */
+    .community-section {
+      margin-top: 3.1rem;
+      padding-top: 2.65rem;
+      border-top: 2px solid var(--gris-linea);
+      position: relative;
+    }
+    .community-section-intro {
+      margin-bottom: 1.35rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 0.75rem 1.5rem;
+    }
+    .community-section-kicker {
+      font-family: var(--font-display);
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--verde-bosque-oscuro);
+    }
+    .community-section-title {
+      margin-top: 0.2rem;
+      font-family: var(--font-display);
+      font-size: clamp(1.45rem, 2.6vw, 1.95rem);
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--negro-pizarra);
+    }
+    .community-section-sub {
+      margin-top: 0.3rem;
+      font-size: 0.88rem;
+      color: var(--gris-grafito);
+      max-width: 64ch;
+    }
+
+    /* Imágenes clicables para ver en su proporción original (vertical u horizontal) */
+    .point-photo-box, .feed-media { cursor: zoom-in; }
+    .lightbox-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 420;
+      background: rgba(18, 20, 19, 0.90);
+      backdrop-filter: blur(4px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .lightbox-backdrop.open { display: flex; }
+    .lightbox-img {
+      max-width: 94vw;
+      max-height: 82dvh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 10px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5);
+      background: #1C1E1D;
+    }
+    .lightbox-bar {
+      margin-top: 0.75rem;
+      max-width: 94vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      color: #F8F9F6;
+      font-family: var(--font-display);
+      font-size: 0.88rem;
+    }
+    .lightbox-close {
+      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(255,255,255,0.12);
+      color: #FFFFFF;
+      border-radius: 8px;
+      padding: 0.35rem 0.8rem;
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      font-weight: 600;
     }
 
     /* ========================================================================
@@ -1624,6 +1710,14 @@
              MURO DE NOVEDADES + AGENDA DE ENCUENTROS + MIS APORTES
              ==================================================================== -->
         <section class="community-section" id="communitySection" aria-label="Muro territorial y agenda comunitaria">
+          <div class="community-section-intro">
+            <div>
+              <div class="community-section-kicker">Memoria viva y convocatorias</div>
+              <h2 class="community-section-title">Muro territorial y agenda de encuentros</h2>
+              <p class="community-section-sub">Explora los registros compartidos por las comunidades, filtra por cuenca o cauce, y consulta las próximas asambleas y recorridos.</p>
+            </div>
+          </div>
+
           <div class="community-header">
             <div class="community-tabs" role="tablist">
               <button type="button" class="comm-tab-btn active" id="tabFeedMuro" role="tab" aria-selected="true">
@@ -1686,7 +1780,7 @@
   <div class="pwa-install-banner" id="pwaInstallBanner" role="region" aria-label="Instalar aplicación Participa">
     <img src="/icon-192.png" alt="Ícono Participa Somos Cuencas" class="pwa-install-icon" />
     <div class="pwa-install-text">
-      <div class="pwa-install-title">Instala Participa en tu celular</div>
+      <div class="pwa-install-title">Instala Somos Cuencas en tu celular</div>
       <div class="pwa-install-sub" id="pwaInstallSub">
         Mapea sin señal en veredas y recibe avisos de tu cuenca desde tu pantalla de inicio.
       </div>
@@ -1940,6 +2034,17 @@
         <div class="rail-title" style="margin-bottom:0.55rem;">Historial de notificaciones enviadas</div>
         <div id="pushHistoryList"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       VISOR AMPLIADO DE IMAGEN EN PROPORCIÓN ORIGINAL (VERTICAL U HORIZONTAL)
+       ======================================================================== -->
+  <div class="lightbox-backdrop" id="photoLightbox" role="dialog" aria-modal="true" aria-label="Imagen ampliada">
+    <img id="lightboxImg" class="lightbox-img" alt="Vista ampliada en formato original" />
+    <div class="lightbox-bar">
+      <span id="lightboxCaption"></span>
+      <button type="button" class="lightbox-close" id="btnCloseLightbox">Cerrar ×</button>
     </div>
   </div>
 
@@ -3788,6 +3893,11 @@
     }
 
     function bindFeedCardEvents(container) {
+      container.querySelectorAll('.feed-media img, .event-card img').forEach(imgEl => {
+        imgEl.style.cursor = 'zoom-in';
+        imgEl.addEventListener('click', () => openPhotoLightbox(imgEl.src, imgEl.alt || ''));
+      });
+
       container.querySelectorAll('[data-filter-basin]').forEach(btn => {
         btn.addEventListener('click', () => {
           selectedBasinFilter = btn.dataset.filterBasin;
@@ -4070,6 +4180,26 @@
       a.click();
     }
 
+    function openPhotoLightbox(url, caption = '') {
+      if (!url) return;
+      const lb = document.getElementById('photoLightbox');
+      const img = document.getElementById('lightboxImg');
+      const cap = document.getElementById('lightboxCaption');
+      if (!lb || !img) return;
+      img.src = url;
+      if (cap) cap.textContent = caption;
+      lb.classList.add('open');
+    }
+
+    document.getElementById('btnCloseLightbox').addEventListener('click', () => {
+      document.getElementById('photoLightbox').classList.remove('open');
+    });
+    document.getElementById('photoLightbox').addEventListener('click', (e) => {
+      if (e.target.id === 'photoLightbox') {
+        document.getElementById('photoLightbox').classList.remove('open');
+      }
+    });
+
     function openPointDossier(rep, flyToPoint = false) {
       selectedReport = rep;
       const cat = CATEGORIES[rep.categoria] || CATEGORIES.cohabitacion;
@@ -4077,8 +4207,9 @@
       const photoBox = document.getElementById('pointPhotoBox');
 
       photoBox.innerHTML = rep.fotoUrl
-        ? `<img src="${escapeHtml(rep.fotoUrl)}" alt="${escapeHtml(rep.titulo)}" loading="lazy" />`
+        ? `<img src="${escapeHtml(rep.fotoUrl)}" alt="${escapeHtml(rep.titulo)}" loading="lazy" title="Toca para ver en formato completo" />`
         : `<span style="font-size:0.85rem;color:var(--gris-muted);padding:1rem;text-align:center;">${escapeHtml(PLATFORM_LABELS[rep.plataforma] || 'Registro territorial')}</span>`;
+      photoBox.onclick = rep.fotoUrl ? () => openPhotoLightbox(rep.fotoUrl, rep.titulo) : null;
 
       const pill = document.getElementById('pointCatPill');
       pill.textContent = rep.tipoAporte === 'evento' ? `Encuentro · ${rep.fechaEvento || ''}` : cat.label;
@@ -4164,6 +4295,23 @@
       const inpTit = document.getElementById('inputTitulo');
       const lblDesc = document.getElementById('labelDesc');
       const subBtn = document.getElementById('btnSubmitCapture');
+
+      // Si estamos editando y ya existe una imagen guardada, mostrar su vista previa también al cambiar de pestaña
+      if (editingReport && editingReport.fotoUrl && !formPhotoBlob) {
+        if (nextMode === 'evento') {
+          document.getElementById('eventPhotoPreviewImg').src = editingReport.fotoUrl;
+          document.getElementById('eventExifBadge').textContent = 'Afiche/imagen actual guardada';
+          document.getElementById('eventPhotoPreviewWrap').classList.add('visible');
+        } else if (nextMode === 'foto') {
+          document.getElementById('photoPreviewImg').src = editingReport.fotoUrl;
+          document.getElementById('exifBadge').textContent = 'Imagen actual guardada';
+          document.getElementById('photoPreviewWrap').classList.add('visible');
+        } else if (nextMode === 'enlace') {
+          document.getElementById('coverPhotoPreviewImg').src = editingReport.fotoUrl;
+          document.getElementById('coverExifBadge').textContent = 'Portada actual guardada';
+          document.getElementById('coverPhotoPreviewWrap').classList.add('visible');
+        }
+      }
 
       if (nextMode === 'foto') {
         lblTit.textContent = '3. Título breve del registro *';

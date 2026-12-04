@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
   <link rel="icon" type="image/svg+xml" href="/isotipo-somos-cuencas.svg" />
+  <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Amenazas en cuencas — Somos Cuencas</title>
   <meta name="description" content="Explora qué afecta la disponibilidad hídrica, qué áreas protegen el territorio y cómo se distribuye la población en las 316 subzonas hidrográficas de Colombia. Datos oficiales IDEAM, MADS, RUNAP y DANE." />
@@ -1750,6 +1750,18 @@
             </div>
           </div>
 
+          <!-- Llamado a la acción hacia Participa contextualizado a la cuenca -->
+          <div class="share-strip" style="background:var(--verde-suave);border-color:#C6D3BF;">
+            <div class="share-strip-txt">
+              <strong>¿Vives o trabajas en esta cuenca?</strong> Suma registros en campo, alertas, videos o convocatorias de tu territorio en la cartografía social.
+            </div>
+            <div class="share-strip-btns">
+              <a id="btnGoParticipaBasin" href="/participa.html" class="tool-btn is-primary">
+                Mapear en Participa →
+              </a>
+            </div>
+          </div>
+
           <!-- Nivel 2b y Nivel 3: Acordeones cerrados por defecto -->
           <div class="accordion-stack">
             <details class="editorial-acc" id="actionAcc">
@@ -2514,25 +2526,26 @@
             }
           }, beforeLabels);
 
-          // Ríos principales
+          // Ríos principales (sin fragmentación visual entre tramos poligonales y lineales)
           map.addLayer({
             id: 'main-rivers-fill',
             type: 'fill',
             source: 'main-rivers',
+            filter: ['==', ['geometry-type'], 'Polygon'],
             paint: {
               'fill-color': '#1B5872',
-              'fill-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0.68, 8, 0.86, 12, 0.94]
+              'fill-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0.78, 8, 0.88, 12, 0.95]
             }
           }, beforeLabels);
           map.addLayer({
             id: 'main-rivers-outline',
             type: 'line',
             source: 'main-rivers',
-            layout: { 'line-cap': 'round', 'line-join': 'round' },
+            layout: { 'line-cap': 'round', 'line-join': 'round', 'line-miter-limit': 2 },
             paint: {
               'line-color': '#1B5872',
-              'line-width': ['interpolate', ['linear'], ['zoom'], 4.5, 1.15, 8, 2.0, 13, 2.9],
-              'line-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0.74, 8, 0.86, 13, 0.94]
+              'line-width': ['interpolate', ['linear'], ['zoom'], 4.5, 1.35, 8, 2.2, 13, 3.0],
+              'line-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0.82, 8, 0.90, 13, 0.96]
             }
           }, beforeLabels);
 
@@ -3434,6 +3447,8 @@
           : ' No cuenta con áreas protegidas registradas.';
         const waMsg = `Diagnóstico de *${basinPhrase}* en Somos Cuencas:${waIuaPart}${waProtPart} Explora el mapa aquí: ${shareUrl}`;
         document.getElementById('btnShareWa').href = `https://wa.me/?text=${encodeURIComponent(waMsg)}`;
+        const pLink = document.getElementById('btnGoParticipaBasin');
+        if (pLink) pLink.href = `/participa.html?szh=${encodeURIComponent(code)}`;
 
         // Resetear cajón de detalle
         document.getElementById('dimDrawer').classList.remove('visible');
