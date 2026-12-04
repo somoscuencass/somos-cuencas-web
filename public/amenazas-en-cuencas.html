@@ -2488,11 +2488,11 @@
           }, firstWaterLayerId || firstSymbolLayerId);
 
           map.addSource('cuencas', { type: 'geojson', data: cuencasGeo });
-          map.addSource('main-rivers', { type: 'geojson', data: riosGeo || EMPTY_FC });
+          map.addSource('main-rivers', { type: 'geojson', data: riosGeo || EMPTY_FC, tolerance: 0.05, buffer: 256 });
           map.addSource('river-labels', { type: 'geojson', data: buildRiverLabelCollection(riosGeo) });
           map.addSource('spotlight-mask', { type: 'geojson', data: EMPTY_FC });
           map.addSource('presiones-local', { type: 'geojson', data: EMPTY_FC });
-          map.addSource('quebradas', { type: 'geojson', data: EMPTY_FC });
+          map.addSource('quebradas', { type: 'geojson', data: EMPTY_FC, tolerance: 0.05, buffer: 256 });
           map.addSource('quebradas-point-labels', { type: 'geojson', data: EMPTY_FC });
           map.addSource('highlighted-stream', { type: 'geojson', data: EMPTY_FC });
           map.addSource('connector-line', { type: 'geojson', data: EMPTY_FC });
@@ -2526,7 +2526,51 @@
             }
           }, beforeLabels);
 
-          // Ríos principales (sin fragmentación visual entre tramos poligonales y lineales)
+          // Polígonos locales RUNAP y Páramos (debajo de ríos y quebradas para no tapar ni fragmentar los cauces)
+          map.addLayer({
+            id: 'local-runap-fill',
+            type: 'fill',
+            source: 'presiones-local',
+            filter: ['==', ['get', 'tipo'], 'runap'],
+            paint: { 'fill-color': '#4A7C44', 'fill-opacity': 0.36 }
+          }, beforeLabels);
+          map.addLayer({
+            id: 'local-runap-line',
+            type: 'line',
+            source: 'presiones-local',
+            filter: ['==', ['get', 'tipo'], 'runap'],
+            paint: { 'line-color': '#254723', 'line-width': 1.4 }
+          }, beforeLabels);
+
+          map.addLayer({
+            id: 'local-paramo-fill',
+            type: 'fill',
+            source: 'presiones-local',
+            filter: ['==', ['get', 'tipo'], 'paramo'],
+            paint: { 'fill-color': '#2D8696', 'fill-opacity': 0.44 }
+          }, beforeLabels);
+          map.addLayer({
+            id: 'local-paramo-line',
+            type: 'line',
+            source: 'presiones-local',
+            filter: ['==', ['get', 'tipo'], 'paramo'],
+            paint: { 'line-color': '#134B56', 'line-width': 1.6, 'line-dasharray': [3, 1.5] }
+          }, beforeLabels);
+
+          // Quebradas locales (sobre RUNAP/Páramos y con continuidad visual)
+          map.addLayer({
+            id: 'quebradas-line',
+            type: 'line',
+            source: 'quebradas',
+            layout: { 'line-cap': 'round', 'line-join': 'round' },
+            paint: {
+              'line-color': '#5596A0',
+              'line-width': ['interpolate', ['linear'], ['zoom'], 7.5, 0.95, 10.5, 1.4, 14, 2.0],
+              'line-opacity': ['interpolate', ['linear'], ['zoom'], 7, 0.72, 10, 0.92, 14, 0.96]
+            }
+          }, beforeLabels);
+
+          // Ríos principales (encima de RUNAP, Páramos y quebradas, sin simplificación agresiva)
           map.addLayer({
             id: 'main-rivers-fill',
             type: 'fill',
@@ -2534,7 +2578,7 @@
             filter: ['==', ['geometry-type'], 'Polygon'],
             paint: {
               'fill-color': '#1B5872',
-              'fill-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0.78, 8, 0.88, 12, 0.95]
+              'fill-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0.82, 8, 0.90, 12, 0.96]
             }
           }, beforeLabels);
           map.addLayer({
@@ -2544,12 +2588,12 @@
             layout: { 'line-cap': 'round', 'line-join': 'round', 'line-miter-limit': 2 },
             paint: {
               'line-color': '#1B5872',
-              'line-width': ['interpolate', ['linear'], ['zoom'], 4.5, 1.35, 8, 2.2, 13, 3.0],
-              'line-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0.82, 8, 0.90, 13, 0.96]
+              'line-width': ['interpolate', ['linear'], ['zoom'], 4.5, 1.45, 8, 2.3, 13, 3.1],
+              'line-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0.86, 8, 0.92, 13, 0.98]
             }
           }, beforeLabels);
 
-          // Máscara de enfoque
+          // Máscara de enfoque (oscurece/atenúa solo el exterior de la cuenca seleccionada; el interior es hueco transparente)
           map.addLayer({
             id: 'spotlight-mask-fill',
             type: 'fill',
@@ -2557,50 +2601,6 @@
             paint: {
               'fill-color': '#F4F4EF',
               'fill-opacity': 0.68
-            }
-          }, beforeLabels);
-
-          // Polígonos locales RUNAP y Páramos
-          map.addLayer({
-            id: 'local-runap-fill',
-            type: 'fill',
-            source: 'presiones-local',
-            filter: ['==', ['get', 'tipo'], 'runap'],
-            paint: { 'fill-color': '#4A7C44', 'fill-opacity': 0.40 }
-          }, beforeLabels);
-          map.addLayer({
-            id: 'local-runap-line',
-            type: 'line',
-            source: 'presiones-local',
-            filter: ['==', ['get', 'tipo'], 'runap'],
-            paint: { 'line-color': '#254723', 'line-width': 1.5 }
-          }, beforeLabels);
-
-          map.addLayer({
-            id: 'local-paramo-fill',
-            type: 'fill',
-            source: 'presiones-local',
-            filter: ['==', ['get', 'tipo'], 'paramo'],
-            paint: { 'fill-color': '#2D8696', 'fill-opacity': 0.50 }
-          }, beforeLabels);
-          map.addLayer({
-            id: 'local-paramo-line',
-            type: 'line',
-            source: 'presiones-local',
-            filter: ['==', ['get', 'tipo'], 'paramo'],
-            paint: { 'line-color': '#134B56', 'line-width': 1.8, 'line-dasharray': [3, 1.5] }
-          }, beforeLabels);
-
-          // Quebradas locales (idéntico al visor del Home)
-          map.addLayer({
-            id: 'quebradas-line',
-            type: 'line',
-            source: 'quebradas',
-            layout: { 'line-cap': 'round', 'line-join': 'round' },
-            paint: {
-              'line-color': '#5596A0',
-              'line-width': ['interpolate', ['linear'], ['zoom'], 7.5, 0.85, 10.5, 1.3, 14, 1.9],
-              'line-opacity': ['interpolate', ['linear'], ['zoom'], 7, 0.68, 10, 0.90, 14, 0.96]
             }
           }, beforeLabels);
 
@@ -2827,16 +2827,24 @@
         const normWanted = normText(name);
         const collected = [];
 
+        const stripHydroPrefix = (s) => normText(s).replace(/^(rio|quebrada|q\.|r\.|cano|arroyo|zanjon|brazo)\s+/i, '').trim();
+        const coreWanted = stripHydroPrefix(name);
         const qGeo = quebradasCache[code];
         if (name !== 'Cauce sin nombre oficial') {
           if (qGeo && qGeo.features) {
             qGeo.features.forEach(f => {
-              if (normText(getStreamName(f.properties)) === normWanted) collected.push(f);
+              const fn = getStreamName(f.properties);
+              if (normText(fn) === normWanted || (coreWanted.length >= 4 && stripHydroPrefix(fn) === coreWanted)) {
+                collected.push(f);
+              }
             });
           }
           if (riosGeo && riosGeo.features) {
             riosGeo.features.forEach(f => {
-              if (normText(getStreamName(f.properties)) === normWanted) collected.push(f);
+              const fn = getStreamName(f.properties);
+              if (normText(fn) === normWanted || (coreWanted.length >= 4 && stripHydroPrefix(fn) === coreWanted)) {
+                collected.push(f);
+              }
             });
           }
         }
