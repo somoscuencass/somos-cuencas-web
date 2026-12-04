@@ -1780,6 +1780,10 @@
               <div>
                 <label class="form-label" for="inputFotoCover">Imagen de portada (opcional)</label>
                 <input type="file" id="inputFotoCover" accept="image/*" style="max-width:100%;font-size:0.78rem;padding-top:0.35rem;" />
+                <div class="photo-preview-wrap" id="coverPhotoPreviewWrap" style="margin-top:0.45rem;">
+                  <img id="coverPhotoPreviewImg" alt="Vista previa de portada" style="max-height:110px;" />
+                  <span class="exif-badge" id="coverExifBadge">Portada lista</span>
+                </div>
               </div>
             </div>
           </div>
@@ -1804,6 +1808,17 @@
               <div>
                 <label class="form-label" for="inputEnlaceEvento">Enlace inscripción / WhatsApp (opcional)</label>
                 <input type="url" id="inputEnlaceEvento" class="text-input" placeholder="https://..." />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="inputFotoEvento">Afiche o fotografía del encuentro (opcional)</label>
+              <div class="photo-upload-box">
+                <input type="file" id="inputFotoEvento" accept="image/*" style="max-width:100%;font-size:0.82rem;" />
+                <div class="form-hint">Sube la pieza gráfica o foto del lugar. Se comprime automáticamente y se borran sus metadatos EXIF.</div>
+                <div class="photo-preview-wrap" id="eventPhotoPreviewWrap">
+                  <img id="eventPhotoPreviewImg" alt="Vista previa del afiche o foto del encuentro" />
+                  <span class="exif-badge" id="eventExifBadge">EXIF limpio · listo</span>
+                </div>
               </div>
             </div>
           </div>
@@ -2097,6 +2112,7 @@
     let activeCommunityTab = 'muro'; // 'muro' | 'agenda' | 'mios'
 
     // Estado del formulario de captura
+    let editingReport = null; // Objeto cuando se edita un aporte existente
     let formMode = 'foto'; // 'foto' | 'enlace' | 'evento'
     let formCategory = 'cohabitacion';
     let formPhotoBlob = null;
@@ -3717,6 +3733,7 @@
               ${r.estado === 'aprobado' ? `<a href="https://wa.me/?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener noreferrer" class="mini-btn wa">WhatsApp</a>` : ''}
               ${r.estado === 'aprobado' ? `<button type="button" class="mini-btn" data-copy-url="${escapeHtml(shareUrl)}">Copiar</button>` : ''}
               ${r.estado === 'aprobado' ? `<button type="button" class="mini-btn" data-png-id="${r.id}">Tarjeta PNG</button>` : ''}
+              ${(isOwnerView || Boolean(currentUser && (r.autorUid === currentUser.uid || isAdminUser))) ? `<button type="button" class="mini-btn" style="border-color:var(--negro-pizarra);" data-edit-id="${r.id}">Editar</button>` : ''}
               ${isOwnerView ? `<button type="button" class="mini-btn" style="background:var(--terracota);color:#fff;border-color:var(--terracota);" data-delete-own-id="${r.id}">Eliminar</button>` : ''}
             </div>
           </div>
@@ -3732,6 +3749,11 @@
       const shareUrl = `${window.location.origin}/participa.html?punto=${encodeURIComponent(ev.id)}`;
       const waMsg = `Convocatoria territorial en Somos Cuencas: *${ev.titulo}* (${ev.fechaEvento}${ev.horaEvento ? ` · ${ev.horaEvento}` : ''}, ${ev.lugarEvento || ev.nomSzh || ''}). Ubicación en el mapa: ${shareUrl}`;
 
+      const canEditEv = Boolean(currentUser && (ev.autorUid === currentUser.uid || isAdminUser));
+      const evThumbHtml = ev.fotoUrl
+        ? `<img src="${escapeHtml(ev.fotoUrl)}" alt="${escapeHtml(ev.titulo)}" loading="lazy" style="width:96px;height:96px;object-fit:cover;border-radius:10px;border:1px solid var(--gris-linea);flex-shrink:0;" />`
+        : '';
+
       return `
         <article class="event-card">
           <div style="display:flex;gap:1rem;align-items:flex-start;flex:1;min-width:260px;">
@@ -3739,6 +3761,7 @@
               <div class="event-date-day">${escapeHtml(day)}</div>
               <div class="event-date-mon">${escapeHtml(mon)}</div>
             </div>
+            ${evThumbHtml}
             <div>
               <div class="feed-pills-row">
                 <span class="point-cat-pill" style="background:#B17F4D;font-size:0.68rem;">Encuentro comunitario</span>
@@ -3758,6 +3781,7 @@
             <button type="button" class="mini-btn" data-ics-id="${ev.id}">Agendar (.ics)</button>
             ${ev.enlaceEvento ? `<a href="${escapeHtml(ev.enlaceEvento)}" target="_blank" rel="noopener noreferrer" class="mini-btn">Inscripción ↗</a>` : ''}
             <a href="https://wa.me/?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener noreferrer" class="mini-btn wa">WhatsApp</a>
+            ${canEditEv ? `<button type="button" class="mini-btn" style="border-color:var(--negro-pizarra);" data-edit-id="${ev.id}">Editar</button>` : ''}
           </div>
         </article>
       `;
@@ -3819,6 +3843,16 @@
 
       container.querySelectorAll('[data-react-id]').forEach(btn => {
         btn.addEventListener('click', () => toggleTerritorialReaction(btn.dataset.reactId));
+      });
+
+      container.querySelectorAll('[data-edit-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.editId;
+          const rep = myReports.find(r => r.id === id)
+            || approvedReports.find(r => r.id === id)
+            || pendingReports.find(r => r.id === id);
+          if (rep) openCaptureModal(rep);
+        });
       });
 
       container.querySelectorAll('[data-delete-own-id]').forEach(btn => {
@@ -4065,16 +4099,22 @@
       url.searchParams.set('punto', rep.id);
       window.history.replaceState({}, '', url.toString());
 
+      const canEditPoint = Boolean(currentUser && (rep.autorUid === currentUser.uid || isAdminUser));
       const waMsg = `Aporte en la cartografía social de Somos Cuencas: *${rep.titulo}* (${cat.label}${rep.nomSzh ? ` · ${rep.nomSzh}` : ''}). Míralo en el mapa: ${url.toString()}`;
       const actionsBar = document.getElementById('pointActionsBar');
       actionsBar.innerHTML = `
         <button type="button" class="tool-btn" id="btnFocusPointMap">Ver en el mapa ↑</button>
         ${rep.enlaceUrl ? `<a href="${escapeHtml(rep.enlaceUrl)}" target="_blank" rel="noopener noreferrer" class="tool-btn is-ocre">Abrir ${escapeHtml(PLATFORM_LABELS[rep.plataforma] || 'enlace')} ↗</a>` : ''}
         ${rep.tipoAporte === 'evento' ? `<button type="button" class="tool-btn" id="btnDossierIcs">Agendar (.ics)</button>` : ''}
+        ${canEditPoint ? `<button type="button" class="tool-btn" id="btnEditPointDossier" style="border-color:var(--negro-pizarra);">Editar aporte</button>` : ''}
         <a href="https://wa.me/?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener noreferrer" class="tool-btn is-primary">Compartir por WhatsApp</a>
         <button type="button" class="tool-btn" id="btnCopyPointLink">Copiar enlace</button>
         <button type="button" class="tool-btn" id="btnClosePointDossier">Cerrar</button>
       `;
+
+      if (document.getElementById('btnEditPointDossier')) {
+        document.getElementById('btnEditPointDossier').addEventListener('click', () => openCaptureModal(rep));
+      }
 
       document.getElementById('btnFocusPointMap').addEventListener('click', () => {
         document.getElementById('visorCaja').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -4140,9 +4180,13 @@
         inpTit.placeholder = 'Ej. Asamblea Acueducto San José de las Palmas';
         lblDesc.textContent = '5. Agenda, recomendaciones y qué llevar *';
         subBtn.textContent = 'Enviar convocatoria';
-        // Seleccionar por defecto Memoria y encuentros
-        formCategory = 'memoria';
-        renderCaptureCategoryGrid();
+        if (!editingReport) {
+          formCategory = 'memoria';
+          renderCaptureCategoryGrid();
+        }
+      }
+      if (editingReport) {
+        subBtn.textContent = 'Guardar cambios';
       }
     }
 
@@ -4382,6 +4426,7 @@
                 ${modTab === 'pendientes'
                   ? `<button type="button" class="tool-btn is-primary" data-mod-act="approve" data-id="${rep.id}" style="height:32px;">Aprobar y publicar</button>`
                   : ''}
+                <button type="button" class="tool-btn" data-mod-act="edit" data-id="${rep.id}" style="height:32px;">Editar</button>
                 <button type="button" class="tool-btn is-terracota" data-mod-act="delete" data-id="${rep.id}" style="height:32px;">Eliminar</button>
               </div>
             </div>
@@ -4396,7 +4441,12 @@
           const targetObj = list.find(x => x.id === id);
           btn.disabled = true;
           try {
-            if (act === 'approve') {
+            if (act === 'edit') {
+              btn.disabled = false;
+              document.getElementById('modModal').classList.remove('open');
+              if (targetObj) openCaptureModal(targetObj);
+              return;
+            } else if (act === 'approve') {
               await updateDoc(doc(db, 'aportes_cuencas', id), { estado: 'aprobado' });
             } else if (act === 'delete') {
               await deleteReportCompletely(id, targetObj && targetObj.fotoKey);
@@ -4779,13 +4829,53 @@
     // Portada opcional en Modo Enlace Externo
     document.getElementById('inputFotoCover').addEventListener('change', async (e) => {
       const file = e.target.files && e.target.files[0];
-      if (!file) { formPhotoBlob = null; return; }
+      const wrap = document.getElementById('coverPhotoPreviewWrap');
+      const img = document.getElementById('coverPhotoPreviewImg');
+      const badge = document.getElementById('coverExifBadge');
+      if (!file) { formPhotoBlob = null; if (wrap) wrap.classList.remove('visible'); return; }
       try {
         const res = await compressAndStripExif(file, 1280, 0.80);
         formPhotoBlob = res.blob;
         formPhotoMime = res.mime;
+        if (img && wrap && badge) {
+          img.src = URL.createObjectURL(res.blob);
+          badge.textContent = `EXIF limpio · ${Math.round(res.blob.size / 1024)} KB`;
+          wrap.classList.add('visible');
+        }
       } catch (_) {
         formPhotoBlob = null;
+      }
+    });
+
+    // Afiche o foto opcional en Modo Evento / Encuentro
+    document.getElementById('inputFotoEvento').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) { formPhotoBlob = null; return; }
+      const badge = document.getElementById('eventExifBadge');
+      const wrap = document.getElementById('eventPhotoPreviewWrap');
+      const img = document.getElementById('eventPhotoPreviewImg');
+      badge.textContent = 'Procesando y limpiando metadatos EXIF…';
+      wrap.classList.add('visible');
+
+      try {
+        const [exifGps, res] = await Promise.all([
+          extractExifGps(file),
+          compressAndStripExif(file, 1280, 0.80)
+        ]);
+        formPhotoBlob = res.blob;
+        formPhotoMime = res.mime;
+        img.src = URL.createObjectURL(res.blob);
+        const kb = Math.round(res.blob.size / 1024);
+
+        if (exifGps && !formLocation) {
+          await setFormLocation(exifGps.lng, exifGps.lat, 'GPS detectado en la imagen ');
+          badge.textContent = `Ubicación leída · EXIF borrado · ${kb} KB`;
+        } else {
+          badge.textContent = `EXIF limpio · ${res.width}×${res.height} px · ${kb} KB`;
+        }
+      } catch (err) {
+        formPhotoBlob = null;
+        badge.textContent = err.message;
       }
     });
 
@@ -4886,7 +4976,8 @@
         fb.textContent = 'Primero inicia sesión con tu cuenta de Google arriba.';
         return;
       }
-      if (formMode === 'foto' && !formPhotoBlob) {
+      const hasExistingPhoto = Boolean(editingReport && editingReport.fotoUrl);
+      if (formMode === 'foto' && !formPhotoBlob && !hasExistingPhoto) {
         fb.textContent = 'Adjunta o toma una fotografía antes de enviar.';
         return;
       }
@@ -4932,7 +5023,8 @@
 
       let saveLat = formLocation.lat;
       let saveLng = formLocation.lng;
-      if (ubicacionDifusa) {
+      const wasAlreadyDiffuse = Boolean(editingReport && editingReport.ubicacionDifusa);
+      if (ubicacionDifusa && !wasAlreadyDiffuse) {
         const angle = Math.random() * 2 * Math.PI;
         const offsetDeg = 0.0011;
         saveLat = Number((saveLat + offsetDeg * Math.sin(angle)).toFixed(5));
@@ -4940,7 +5032,9 @@
       }
 
       const now = new Date();
-      const fechaTexto = now.toLocaleDateString('es-CO', { year: 'numeric', month: 'short', day: 'numeric' });
+      const fechaTexto = editingReport && editingReport.fechaTexto
+        ? editingReport.fechaTexto
+        : now.toLocaleDateString('es-CO', { year: 'numeric', month: 'short', day: 'numeric' });
 
       const payload = {
         tipoAporte: formMode,
@@ -4959,7 +5053,7 @@
         ubicacionDifusa,
         anonimo,
         fechaTexto,
-        fotoUrl: formMode === 'enlace' && !formPhotoBlob ? formAutoThumbUrl : '',
+        fotoUrl: formMode === 'enlace' && !formPhotoBlob ? formAutoThumbUrl : (editingReport ? (editingReport.fotoUrl || '') : ''),
         enlaceUrl,
         plataforma,
         creadorNombre,
@@ -4971,8 +5065,121 @@
 
       const submitBtn = document.getElementById('btnSubmitCapture');
       submitBtn.disabled = true;
-      submitBtn.textContent = 'Enviando…';
+      submitBtn.textContent = editingReport ? 'Guardando cambios…' : 'Enviando…';
 
+      const resetFormPreviews = () => {
+        document.getElementById('captureForm').reset();
+        document.getElementById('photoPreviewWrap').classList.remove('visible');
+        document.getElementById('eventPhotoPreviewWrap').classList.remove('visible');
+        document.getElementById('coverPhotoPreviewWrap').classList.remove('visible');
+        clearHighlightedStream();
+        formPhotoBlob = null;
+        formAutoThumbUrl = '';
+        fb.textContent = '';
+      };
+
+      // Rama 1: Edición de un aporte existente
+      if (editingReport) {
+        try {
+          if (!navigator.onLine) {
+            fb.textContent = 'Necesitas conexión a internet para guardar cambios en un aporte ya enviado.';
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Guardar cambios';
+            return;
+          }
+
+          const idToken = await auth.currentUser.getIdToken();
+          let finalFotoUrl = payload.fotoUrl;
+          let finalFotoKey = editingReport.fotoKey || '';
+
+          if (formPhotoBlob) {
+            const fd = new FormData();
+            const ext = formPhotoMime === 'image/jpeg' ? 'jpg' : 'webp';
+            fd.append('file', formPhotoBlob, `aporte.${ext}`);
+
+            const uploadRes = await fetch('/api/subir-foto', {
+              method: 'POST',
+              headers: { Authorization: `Bearer ${idToken}` },
+              body: fd
+            });
+            const uploadJson = await uploadRes.json();
+            if (!uploadRes.ok || !uploadJson.ok || !uploadJson.url) {
+              throw new Error(uploadJson.error || 'No se pudo subir la nueva imagen.');
+            }
+
+            // Eliminar la foto anterior en R2 si existía
+            if (editingReport.fotoKey && editingReport.fotoKey !== uploadJson.key) {
+              fetch('/api/subir-foto', {
+                method: 'DELETE',
+                headers: {
+                  'Content-Type': 'application/json',
+                  Authorization: `Bearer ${idToken}`
+                },
+                body: JSON.stringify({ key: editingReport.fotoKey })
+              }).catch(() => {});
+            }
+
+            finalFotoUrl = uploadJson.url;
+            finalFotoKey = uploadJson.key || '';
+          }
+
+          const nextEstado = isAdminUser ? (editingReport.estado || 'aprobado') : 'pendiente';
+          const autorPublico = isAdminUser && editingReport.autorUid !== currentUser.uid
+            ? (editingReport.autorNombre || 'Participante')
+            : (payload.anonimo
+                ? 'Aporte comunitario'
+                : (payload.creadorNombre || currentUser.displayName || editingReport.autorNombre || 'Participante'));
+
+          await updateDoc(doc(db, 'aportes_cuencas', editingReport.id), {
+            ...payload,
+            fotoUrl: finalFotoUrl,
+            fotoKey: finalFotoKey,
+            autorNombre: autorPublico,
+            estado: nextEstado,
+            actualizadoEn: serverTimestamp()
+          });
+
+          if (!isAdminUser) {
+            fetch('/api/notificar-moderacion', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                tipo: payload.tipoAporte || 'foto',
+                titulo: `[Editado] ${payload.titulo}`,
+                cuenca: payload.cauceNombre ? `${payload.nomSzh} (${payload.cauceNombre})` : payload.nomSzh,
+                autor: `${autorPublico} (${currentUser.email || ''})`,
+                fechaEvento: payload.fechaEvento || '',
+                descripcion: payload.descripcion
+              })
+            }).catch(() => {});
+          }
+
+          const wasPublishedForAdmin = isAdminUser && nextEstado === 'aprobado';
+          editingReport = null;
+          resetFormPreviews();
+          await Promise.all([
+            loadApprovedReports(),
+            loadMyReports(),
+            isAdminUser ? loadAdminPending() : Promise.resolve()
+          ]);
+
+          document.getElementById('captureFormView').style.display = 'none';
+          const sucView = document.getElementById('captureSuccessView');
+          document.getElementById('successTitle').textContent = '¡Cambios guardados!';
+          document.getElementById('successBody').textContent = wasPublishedForAdmin
+            ? 'Tu aporte actualizado ya está visible en el mapa y en el muro.'
+            : 'Los cambios quedaron guardados y el aporte pasó a revisión comunitaria antes de publicarse.';
+          sucView.classList.add('visible');
+        } catch (err) {
+          fb.textContent = 'No se pudieron guardar los cambios: ' + err.message;
+        } finally {
+          submitBtn.disabled = false;
+          switchFormMode(formMode);
+        }
+        return;
+      }
+
+      // Rama 2: Creación de un aporte nuevo
       const showExplicitSuccess = (isOfflineQueued) => {
         document.getElementById('captureFormView').style.display = 'none';
         const sucView = document.getElementById('captureSuccessView');
@@ -4983,13 +5190,7 @@
           ? 'En cuanto recuperes señal de internet, se subirá automáticamente y pasará a revisión comunitaria.'
           : `Quedó asociado a ${formLocation.nomSzh}${cauceNombre ? ` (${cauceNombre})` : ''}. Entró a revisión comunitaria y pronto aparecerá publicado en el mapa y en el muro.`;
         sucView.classList.add('visible');
-
-        document.getElementById('captureForm').reset();
-        document.getElementById('photoPreviewWrap').classList.remove('visible');
-        clearHighlightedStream();
-        formPhotoBlob = null;
-        formAutoThumbUrl = '';
-        fb.textContent = '';
+        resetFormPreviews();
       };
 
       try {
@@ -5013,14 +5214,99 @@
       }
     });
 
-    function openCaptureModal() {
+    function openCaptureModal(reportToEdit = null) {
       document.getElementById('captureSuccessView').classList.remove('visible');
       document.getElementById('captureFormView').style.display = 'block';
+      document.getElementById('formFeedback').textContent = '';
+      formPhotoBlob = null;
+
+      if (reportToEdit) {
+        editingReport = reportToEdit;
+        document.getElementById('captureModalTitle').textContent = 'Editar aporte';
+        const mode = reportToEdit.tipoAporte || 'foto';
+        formCategory = reportToEdit.categoria || 'cohabitacion';
+        renderCaptureCategoryGrid();
+        switchFormMode(mode);
+
+        document.getElementById('inputTitulo').value = reportToEdit.titulo || '';
+        document.getElementById('inputDesc').value = reportToEdit.descripcion || '';
+        document.getElementById('inputCauceNombre').value = reportToEdit.cauceNombre || '';
+        document.getElementById('inputProcesoTag').value = reportToEdit.procesoTag || '';
+        document.getElementById('chkUbicacionDifusa').checked = Boolean(reportToEdit.ubicacionDifusa);
+        document.getElementById('chkAnonimo').checked = Boolean(reportToEdit.anonimo);
+
+        if (mode === 'enlace') {
+          document.getElementById('inputEnlaceUrl').value = reportToEdit.enlaceUrl || '';
+          document.getElementById('inputCreador').value = reportToEdit.creadorNombre || '';
+          formAutoThumbUrl = reportToEdit.fotoUrl || '';
+          const covWrap = document.getElementById('coverPhotoPreviewWrap');
+          if (reportToEdit.fotoUrl && covWrap) {
+            document.getElementById('coverPhotoPreviewImg').src = reportToEdit.fotoUrl;
+            document.getElementById('coverExifBadge').textContent = 'Portada actual guardada';
+            covWrap.classList.add('visible');
+          } else if (covWrap) {
+            covWrap.classList.remove('visible');
+          }
+        } else if (mode === 'evento') {
+          document.getElementById('inputFechaEvento').value = reportToEdit.fechaEvento || '';
+          document.getElementById('inputHoraEvento').value = reportToEdit.horaEvento || '09:00';
+          document.getElementById('inputLugarEvento').value = reportToEdit.lugarEvento || '';
+          document.getElementById('inputEnlaceEvento').value = reportToEdit.enlaceEvento || '';
+          const evWrap = document.getElementById('eventPhotoPreviewWrap');
+          if (reportToEdit.fotoUrl) {
+            document.getElementById('eventPhotoPreviewImg').src = reportToEdit.fotoUrl;
+            document.getElementById('eventExifBadge').textContent = 'Afiche actual guardado (elige otro si deseas cambiarlo)';
+            evWrap.classList.add('visible');
+          } else {
+            evWrap.classList.remove('visible');
+          }
+        } else {
+          const phWrap = document.getElementById('photoPreviewWrap');
+          if (reportToEdit.fotoUrl) {
+            document.getElementById('photoPreviewImg').src = reportToEdit.fotoUrl;
+            document.getElementById('exifBadge').textContent = 'Foto actual guardada (elige otra si deseas cambiarla)';
+            phWrap.classList.add('visible');
+          } else {
+            phWrap.classList.remove('visible');
+          }
+        }
+
+        if (Number.isFinite(Number(reportToEdit.lat)) && Number.isFinite(Number(reportToEdit.lng))) {
+          formLocation = {
+            lat: Number(reportToEdit.lat),
+            lng: Number(reportToEdit.lng),
+            codSzh: reportToEdit.codSzh || '',
+            nomSzh: reportToEdit.nomSzh || 'Subzona registrada',
+            cauceNombre: reportToEdit.cauceNombre || '',
+            cauceKey: getReportStreamKey(reportToEdit),
+            cauceTipo: ''
+          };
+          const streamTxt = formLocation.cauceNombre ? ` · Cauce: ${formLocation.cauceNombre}` : '';
+          document.getElementById('detectedBasinPill').textContent =
+            `Ubicación guardada (${formLocation.lat}, ${formLocation.lng}) · Cuenca: ${formLocation.nomSzh}${streamTxt}`;
+        }
+      } else {
+        editingReport = null;
+        document.getElementById('captureModalTitle').textContent = 'Mapear en la cuenca';
+        document.getElementById('captureForm').reset();
+        document.getElementById('photoPreviewWrap').classList.remove('visible');
+        document.getElementById('eventPhotoPreviewWrap').classList.remove('visible');
+        document.getElementById('coverPhotoPreviewWrap').classList.remove('visible');
+        clearHighlightedStream();
+        formLocation = null;
+        formAutoThumbUrl = '';
+        formCategory = 'cohabitacion';
+        renderCaptureCategoryGrid();
+        switchFormMode('foto');
+        document.getElementById('detectedBasinPill').textContent =
+          'Aún sin coordenadas: pulsa «Usar mi GPS actual» o «Tocar río, quebrada o punto en el mapa».';
+      }
+
       document.getElementById('captureModal').classList.add('open');
     }
 
-    document.getElementById('btnOpenCapture').addEventListener('click', openCaptureModal);
-    document.getElementById('btnOpenCapture2').addEventListener('click', openCaptureModal);
+    document.getElementById('btnOpenCapture').addEventListener('click', () => openCaptureModal(null));
+    document.getElementById('btnOpenCapture2').addEventListener('click', () => openCaptureModal(null));
     document.getElementById('btnCloseCapture').addEventListener('click', () => document.getElementById('captureModal').classList.remove('open'));
     document.getElementById('btnCancelCapture').addEventListener('click', () => document.getElementById('captureModal').classList.remove('open'));
     document.getElementById('btnSuccessDone').addEventListener('click', () => document.getElementById('captureModal').classList.remove('open'));
