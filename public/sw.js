@@ -1,5 +1,5 @@
 // Service Worker · Somos Cuencas Participa (PWA Offline-First + Web Push)
-const CACHE_NAME = 'somoscuencas-participa-v2';
+const CACHE_NAME = 'somoscuencas-participa-v3';
 const APP_SHELL = [
   '/participa.html',
   '/manifest.json',
