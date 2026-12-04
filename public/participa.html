@@ -807,11 +807,6 @@
     /* ========================================================================
        SECCIÓN DE RED TERRITORIAL: MURO DE NOVEDADES, AGENDA Y MIS APORTES
        ======================================================================== */
-    .community-section {
-      margin-top: 2.35rem;
-      padding-top: 2rem;
-      border-top: 1px solid var(--gris-linea);
-    }
     .community-header {
       display: flex;
       flex-wrap: wrap;
@@ -2237,17 +2232,50 @@
     // =========================================================================
     // 4. UTILIDADES GEOGRÁFICAS, DETECCIÓN DE RÍOS/QUEBRADAS Y ENLACES
     // =========================================================================
+    function fixMojibake(input) {
+      const s = String(input || '');
+      if (!s || !/[ÃÂâ]/.test(s)) return s;
+      try {
+        const bytes = new Uint8Array(s.length);
+        for (let i = 0; i < s.length; i++) {
+          const c = s.charCodeAt(i);
+          if (c > 255) return s;
+          bytes[i] = c;
+        }
+        return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+      } catch (_) {
+        return s
+          .replace(/Ã¡/g, 'á').replace(/Ã©/g, 'é').replace(/Ã­/g, 'í')
+          .replace(/Ã³/g, 'ó').replace(/Ãº/g, 'ú').replace(/Ã±/g, 'ñ')
+          .replace(/Ã‘/g, 'Ñ').replace(/Ã /g, 'Á').replace(/Ã‰/g, 'É')
+          .replace(/Ã /g, 'Í').replace(/Ã“/g, 'Ó').replace(/Ãš/g, 'Ú');
+      }
+    }
     function normText(s) {
-      return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+      return fixMojibake(String(s || '')).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
     }
     function escapeHtml(s) {
       return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
     function getStreamName(props) {
       if (!props) return 'Cauce sin nombre oficial';
-      for (const k of ['NOMBRE_GEO', 'nombre_geo', 'NOMBRE', 'nombre', 'NOM_GEO']) {
+      const keys = ['NOMBRE_GEO', 'nombre_geo', 'NOMBRE', 'nombre', 'NOM_GEO', 'NOM_C_AGUA', 'NOM_DREN', 'NOMBRE_GEOGRAFICO', 'NAME', 'name'];
+      for (const k of keys) {
         const v = props[k];
-        if (v && !['null', '<null>', 'sin dato'].includes(String(v).trim().toLowerCase())) return String(v).trim();
+        if (v !== undefined && v !== null) {
+          const clean = fixMojibake(String(v)).trim();
+          if (clean && !['null', '<null>', 'sin dato'].includes(clean.toLowerCase())) return clean;
+        }
+      }
+      for (const k of Object.keys(props)) {
+        const up = k.toUpperCase();
+        if (up.includes('NOM') || up.includes('NAME')) {
+          const v = props[k];
+          if (typeof v === 'string') {
+            const clean = fixMojibake(v).trim();
+            if (clean && !['null', '<null>', 'sin dato'].includes(clean.toLowerCase()) && !/^\d+$/.test(clean)) return clean;
+          }
+        }
       }
       return 'Cauce sin nombre oficial';
     }
@@ -2932,6 +2960,53 @@
       }
     }
 
+    let initialUrlFocusApplied = false;
+    function applyInitialUrlFocus() {
+      if (initialUrlFocusApplied) return;
+      const params = new URLSearchParams(window.location.search);
+      const targetId = params.get('punto');
+      const targetSzhRaw = params.get('szh') || params.get('cuenca') || '';
+      const targetSzh = targetSzhRaw ? targetSzhRaw.replace(/\D/g, '').padStart(4, '0') : '';
+
+      if (!targetId && !targetSzh) {
+        initialUrlFocusApplied = true;
+        return;
+      }
+      if (!map || !styleReady) return;
+
+      if (targetId) {
+        const found = approvedReports.find(r => r.id === targetId);
+        if (found) {
+          initialUrlFocusApplied = true;
+          openPointDossier(found, true);
+        }
+        return;
+      }
+
+      if (targetSzh && szhBounds[targetSzh]) {
+        initialUrlFocusApplied = true;
+        selectedBasinFilter = targetSzh;
+        const bSel = document.getElementById('basinFilterSelect');
+        if (bSel) {
+          if (!Array.from(bSel.options).some(o => o.value === targetSzh)) {
+            const bName = (saludDict[targetSzh] && saludDict[targetSzh].nombre) || `Subzona ${targetSzh}`;
+            bSel.insertAdjacentHTML('beforeend', `<option value="${targetSzh}">${escapeHtml(bName)} (0)</option>`);
+          }
+          bSel.value = targetSzh;
+        }
+        const pSel = document.getElementById('pushBasinSelect');
+        if (pSel) pSel.value = targetSzh;
+        if (map.getLayer('cuencas-focused-outline')) {
+          map.setFilter('cuencas-focused-outline', ['==', ['get', 'szh_code'], targetSzh]);
+        }
+        refreshMapPoints();
+        renderCommunitySection();
+        map.fitBounds(szhBounds[targetSzh], { padding: { top: 54, bottom: 54, left: 48, right: 48 }, maxZoom: 11.4, duration: 800 });
+        const b = szhBounds[targetSzh];
+        loadQuebradasForPoint((b[0][0] + b[1][0]) / 2, (b[0][1] + b[1][1]) / 2);
+      }
+    }
+
     async function loadApprovedReports() {
       try {
         const q = query(collection(db, 'aportes_cuencas'), where('estado', '==', 'aprobado'));
@@ -2955,12 +3030,7 @@
       refreshMapPoints();
       renderCommunitySection();
 
-      const params = new URLSearchParams(window.location.search);
-      const targetId = params.get('punto');
-      if (targetId) {
-        const found = approvedReports.find(r => r.id === targetId);
-        if (found) openPointDossier(found, true);
-      }
+      applyInitialUrlFocus();
     }
 
     async function loadUserReactions() {
@@ -3069,11 +3139,11 @@
         }, firstWaterId || firstSymbolId);
 
         map.addSource('cuencas', { type: 'geojson', data: cuencasGeo || EMPTY_FC });
-        map.addSource('main-rivers', { type: 'geojson', data: riosGeo || EMPTY_FC });
+        map.addSource('main-rivers', { type: 'geojson', data: riosGeo || EMPTY_FC, tolerance: 0.05, buffer: 256 });
         map.addSource('river-labels', { type: 'geojson', data: buildRiverLabelCollection(riosGeo) });
-        map.addSource('quebradas', { type: 'geojson', data: EMPTY_FC });
+        map.addSource('quebradas', { type: 'geojson', data: EMPTY_FC, tolerance: 0.05, buffer: 256 });
         map.addSource('quebradas-point-labels', { type: 'geojson', data: EMPTY_FC });
-        map.addSource('highlighted-stream', { type: 'geojson', data: EMPTY_FC });
+        map.addSource('highlighted-stream', { type: 'geojson', data: EMPTY_FC, tolerance: 0.05, buffer: 256 });
 
         map.addSource('aportes-diffuse', { type: 'geojson', data: EMPTY_FC });
         map.addSource('eventos-points', { type: 'geojson', data: EMPTY_FC });
@@ -3097,10 +3167,23 @@
         }, firstSymbolId);
 
         map.addLayer({
+          id: 'cuencas-focused-outline',
+          type: 'line',
+          source: 'cuencas',
+          filter: ['==', ['get', 'szh_code'], ''],
+          paint: {
+            'line-color': '#9E6630',
+            'line-width': ['interpolate', ['linear'], ['zoom'], 5, 2.0, 10, 2.6, 14, 3.2],
+            'line-opacity': 0.92
+          }
+        }, firstSymbolId);
+
+        map.addLayer({
           id: 'main-rivers-fill',
           type: 'fill',
           source: 'main-rivers',
-          paint: { 'fill-color': '#1B5872', 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0.68, 8, 0.86, 12, 0.94] }
+          filter: ['==', ['geometry-type'], 'Polygon'],
+          paint: { 'fill-color': '#1B5872', 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0.78, 8, 0.88, 12, 0.95] }
         }, firstSymbolId);
         map.addLayer({
           id: 'main-rivers-outline',
@@ -3262,6 +3345,7 @@
         map.resize();
         bindMapInteractions();
         refreshMapPoints();
+        applyInitialUrlFocus();
         document.getElementById('mapLoader').classList.add('hidden');
       });
     }
@@ -3273,15 +3357,18 @@
       if (!code) return null;
 
       if (!(code in quebradasCache)) {
-        try {
-          const r = await fetch(`${R2_BASE}/quebradas/${encodeURIComponent(code)}.json`);
-          const raw = r.ok ? await r.json() : null;
-          quebradasCache[code] = raw && Array.isArray(raw.features)
-            ? { type: 'FeatureCollection', features: raw.features.filter(f => Boolean(f && f.geometry)) }
-            : null;
-        } catch (_) {
-          quebradasCache[code] = null;
+        const padded = String(code).trim().padStart(4, '0');
+        const unpadded = String(Number(padded));
+        let raw = null;
+        for (const u of [`${R2_BASE}/quebradas/${encodeURIComponent(padded)}.json`, `${R2_BASE}/quebradas/${encodeURIComponent(unpadded)}.json`]) {
+          try {
+            const r = await fetch(u);
+            if (r.ok) { raw = await r.json(); break; }
+          } catch (_) {}
         }
+        quebradasCache[code] = raw && Array.isArray(raw.features)
+          ? { type: 'FeatureCollection', features: raw.features.filter(f => Boolean(f && f.geometry)) }
+          : null;
       }
       if (currentZoomQuebradasCode !== code) {
         currentZoomQuebradasCode = code;
@@ -3292,26 +3379,65 @@
       return code;
     }
 
+    function boundsIntersect(a, b, pad = 0.08) {
+      return !(
+        a[1][0] + pad < b[0][0] ||
+        a[0][0] - pad > b[1][0] ||
+        a[1][1] + pad < b[0][1] ||
+        a[0][1] - pad > b[1][1]
+      );
+    }
+
     function highlightStreamFeatureOnMap(streamFeature, codSzh) {
       if (!map || !styleReady || !streamFeature) return null;
       const rawName = getStreamName(streamFeature.properties);
-      const normWanted = normText(rawName);
+      const normWanted = normText(rawName).replace(/\s+/g, ' ');
+      const stripHydroPrefix = (s) => normText(s).replace(/\s+/g, ' ').replace(/^(rio|quebrada|q\.|r\.|cano|arroyo|zanjon|brazo)\s+/i, '').trim();
+      const coreWanted = stripHydroPrefix(rawName);
       const collected = [];
+      const seen = new Set();
+
+      const pushUnique = (f) => {
+        if (f && f.geometry && !seen.has(f)) {
+          seen.add(f);
+          collected.push(f);
+        }
+      };
+
+      const matchesStream = (f) => {
+        const fn = getStreamName(f.properties);
+        const fNorm = normText(fn).replace(/\s+/g, ' ');
+        return fNorm === normWanted || (coreWanted.length >= 4 && stripHydroPrefix(fn) === coreWanted);
+      };
 
       if (rawName !== 'Cauce sin nombre oficial') {
         const qGeo = codSzh ? quebradasCache[codSzh] : null;
         if (qGeo && qGeo.features) {
-          qGeo.features.forEach(f => {
-            if (normText(getStreamName(f.properties)) === normWanted) collected.push(f);
-          });
+          qGeo.features.forEach(f => { if (matchesStream(f)) pushUnique(f); });
         }
+
+        let scopeBounds = codSzh ? (szhBounds[codSzh] || null) : null;
+        const szhFeats = codSzh ? (szhFeaturesMap[codSzh] || []) : [];
+        const nomZh = szhFeats[0] && szhFeats[0].properties ? (szhFeats[0].properties.nom_zh || szhFeats[0].properties.NOM_ZH) : null;
+        if (nomZh && cuencasGeo && cuencasGeo.features) {
+          const zhBbox = [[999, 999], [-999, -999]];
+          cuencasGeo.features.forEach(sf => {
+            const z = sf.properties && (sf.properties.nom_zh || sf.properties.NOM_ZH);
+            if (z === nomZh && sf.geometry) extendBbox(zhBbox, sf.geometry.coordinates);
+          });
+          if (zhBbox[0][0] < 900) scopeBounds = zhBbox;
+        }
+
         if (riosGeo && riosGeo.features) {
           riosGeo.features.forEach(f => {
-            if (normText(getStreamName(f.properties)) === normWanted) collected.push(f);
+            if (!matchesStream(f)) return;
+            if (!scopeBounds) { pushUnique(f); return; }
+            const rb = getGeomBounds(f.geometry);
+            if (rb && boundsIntersect(scopeBounds, rb, 0.08)) pushUnique(f);
           });
         }
       }
-      if (collected.length === 0) collected.push(streamFeature);
+      if (collected.length === 0) pushUnique(streamFeature);
 
       map.getSource('highlighted-stream').setData({
         type: 'FeatureCollection',
@@ -3686,7 +3812,7 @@
       bar.querySelectorAll('[data-clear-filter]').forEach(btn => {
         btn.addEventListener('click', () => {
           const which = btn.dataset.clearFilter;
-          if (which === 'basin') { selectedBasinFilter = ''; document.getElementById('basinFilterSelect').value = ''; }
+          if (which === 'basin') { selectedBasinFilter = ''; document.getElementById('basinFilterSelect').value = ''; if (map && styleReady && map.getLayer('cuencas-focused-outline')) map.setFilter('cuencas-focused-outline', ['==', ['get', 'szh_code'], '']); }
           if (which === 'stream') { selectedStreamFilter = ''; document.getElementById('streamFilterSelect').value = ''; clearHighlightedStream(); }
           if (which === 'creator') { selectedCreatorFilter = ''; }
           if (which === 'type') { selectedTypeFilter = ''; document.getElementById('typeFilterSelect').value = ''; }
@@ -3778,8 +3904,13 @@
     function buildFeedCardHtml(r, isOwnerView = false) {
       const cat = CATEGORIES[r.categoria] || CATEGORIES.cohabitacion;
       const isLink = r.tipoAporte === 'enlace';
+      const isEvent = r.tipoAporte === 'evento';
       const platName = PLATFORM_LABELS[r.plataforma] || 'Enlace';
-      const badgeTxt = isLink ? `${platName} · ${cat.short}` : `Foto en campo · ${cat.short}`;
+      const badgeTxt = isEvent
+        ? `Evento · ${r.fechaEvento || cat.short}`
+        : isLink
+          ? `${platName} · ${cat.short}`
+          : `Foto en campo · ${cat.short}`;
       const shareUrl = `${window.location.origin}/participa.html?punto=${encodeURIComponent(r.id)}`;
       const waMsg = `Mira este registro en la cartografía social de Somos Cuencas: *${r.titulo}* (${r.nomSzh || 'Colombia'}). ${shareUrl}`;
       const reacted = userReactionsSet.has(r.id);
@@ -3816,7 +3947,7 @@
               <div class="feed-author">
                 Por <button type="button" data-filter-creator="${normText(r.autorNombre)}">${escapeHtml(r.autorNombre || 'Comunidad')}</button>
                 ${r.procesoTag ? ` · <span>#${escapeHtml(r.procesoTag)}</span>` : ''}
-                ${r.fechaTexto ? ` · <span>${escapeHtml(r.fechaTexto)}</span>` : ''}
+                ${isEvent && r.fechaEvento ? ` · <strong>Encuentro: ${escapeHtml(r.fechaEvento)}${r.horaEvento ? ` (${escapeHtml(r.horaEvento)})` : ''}</strong>` : (r.fechaTexto ? ` · <span>${escapeHtml(r.fechaTexto)}</span>` : '')}
               </div>
               <p class="feed-desc">${escapeHtml(r.descripcion || '')}</p>
             </div>
@@ -4891,6 +5022,9 @@
         await loadMyReports();
         await loadUserReactions();
         renderCommunitySection();
+        if (selectedReport && document.getElementById('pointDossier').classList.contains('visible')) {
+          openPointDossier(selectedReport, false);
+        }
 
         if (isAdminUser) {
           await loadAdminPending();
@@ -5576,6 +5710,9 @@
 
     document.getElementById('basinFilterSelect').addEventListener('change', (e) => {
       selectedBasinFilter = e.target.value;
+      if (map && styleReady && map.getLayer('cuencas-focused-outline')) {
+        map.setFilter('cuencas-focused-outline', ['==', ['get', 'szh_code'], selectedBasinFilter || '']);
+      }
       const pSel = document.getElementById('pushBasinSelect');
       if (pSel && selectedBasinFilter) pSel.value = selectedBasinFilter;
       refreshMapPoints();

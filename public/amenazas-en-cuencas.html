@@ -1961,8 +1961,28 @@
       // =====================================================================
       // 4. UTILIDADES DE NORMALIZACIÓN, LENGUAJE Y GEOMETRÍA
       // =====================================================================
+      function fixMojibake(input) {
+        const s = String(input || '');
+        if (!s || !/[ÃÂâ]/.test(s)) return s;
+        try {
+          const bytes = new Uint8Array(s.length);
+          for (let i = 0; i < s.length; i++) {
+            const c = s.charCodeAt(i);
+            if (c > 255) return s;
+            bytes[i] = c;
+          }
+          return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+        } catch (_) {
+          return s
+            .replace(/Ã¡/g, 'á').replace(/Ã©/g, 'é').replace(/Ã­/g, 'í')
+            .replace(/Ã³/g, 'ó').replace(/Ãº/g, 'ú').replace(/Ã±/g, 'ñ')
+            .replace(/Ã‘/g, 'Ñ').replace(/Ã /g, 'Á').replace(/Ã‰/g, 'É')
+            .replace(/Ã /g, 'Í').replace(/Ã“/g, 'Ó').replace(/Ãš/g, 'Ú');
+        }
+      }
+
       function normText(s) {
-        return String(s || '')
+        return fixMojibake(String(s || ''))
           .normalize('NFD')
           .replace(/[\u0300-\u036f]/g, '')
           .toLowerCase()
@@ -2066,12 +2086,22 @@
 
       function getStreamName(props) {
         if (!props) return 'Cauce sin nombre oficial';
-        const keys = ['NOMBRE_GEO', 'nombre_geo', 'NOMBRE', 'nombre', 'NOM_GEO', 'NOM_C_AGUA', 'NOM_DREN', 'NAME', 'name'];
+        const keys = ['NOMBRE_GEO', 'nombre_geo', 'NOMBRE', 'nombre', 'NOM_GEO', 'NOM_C_AGUA', 'NOM_DREN', 'NOMBRE_GEOGRAFICO', 'NAME', 'name'];
         for (const k of keys) {
           const v = props[k];
           if (v !== undefined && v !== null) {
-            const clean = String(v).trim();
+            const clean = fixMojibake(String(v)).trim();
             if (clean && !['null', '<null>', 'sin dato'].includes(clean.toLowerCase())) return clean;
+          }
+        }
+        for (const k of Object.keys(props)) {
+          const up = k.toUpperCase();
+          if (up.includes('NOM') || up.includes('NAME')) {
+            const v = props[k];
+            if (typeof v === 'string') {
+              const clean = fixMojibake(v).trim();
+              if (clean && !['null', '<null>', 'sin dato'].includes(clean.toLowerCase()) && !/^\d+$/.test(clean)) return clean;
+            }
           }
         }
         return 'Cauce sin nombre oficial';
@@ -2494,7 +2524,7 @@
           map.addSource('presiones-local', { type: 'geojson', data: EMPTY_FC });
           map.addSource('quebradas', { type: 'geojson', data: EMPTY_FC, tolerance: 0.05, buffer: 256 });
           map.addSource('quebradas-point-labels', { type: 'geojson', data: EMPTY_FC });
-          map.addSource('highlighted-stream', { type: 'geojson', data: EMPTY_FC });
+          map.addSource('highlighted-stream', { type: 'geojson', data: EMPTY_FC, tolerance: 0.05, buffer: 256 });
           map.addSource('connector-line', { type: 'geojson', data: EMPTY_FC });
 
           const beforeLabels = firstSymbolLayerId;
@@ -2821,34 +2851,66 @@
         applyLocalLayerVisibility();
       }
 
+      function boundsIntersect(a, b, pad = 0.08) {
+        return !(
+          a[1][0] + pad < b[0][0] ||
+          a[0][0] - pad > b[1][0] ||
+          a[1][1] + pad < b[0][1] ||
+          a[0][1] - pad > b[1][1]
+        );
+      }
+
       function highlightStreamAtPoint(lngLat, streamFeature, code) {
         if (!map || !styleReady || !streamFeature) return;
         const name = getStreamName(streamFeature.properties);
-        const normWanted = normText(name);
-        const collected = [];
-
-        const stripHydroPrefix = (s) => normText(s).replace(/^(rio|quebrada|q\.|r\.|cano|arroyo|zanjon|brazo)\s+/i, '').trim();
+        const normWanted = normText(name).replace(/\s+/g, ' ');
+        const stripHydroPrefix = (s) => normText(s).replace(/\s+/g, ' ').replace(/^(rio|quebrada|q\.|r\.|cano|arroyo|zanjon|brazo)\s+/i, '').trim();
         const coreWanted = stripHydroPrefix(name);
-        const qGeo = quebradasCache[code];
-        if (name !== 'Cauce sin nombre oficial') {
-          if (qGeo && qGeo.features) {
-            qGeo.features.forEach(f => {
-              const fn = getStreamName(f.properties);
-              if (normText(fn) === normWanted || (coreWanted.length >= 4 && stripHydroPrefix(fn) === coreWanted)) {
-                collected.push(f);
-              }
-            });
+        const collected = [];
+        const seen = new Set();
+
+        const pushUnique = (f) => {
+          if (f && f.geometry && !seen.has(f)) {
+            seen.add(f);
+            collected.push(f);
           }
+        };
+
+        const matchesStream = (f) => {
+          const fn = getStreamName(f.properties);
+          const fNorm = normText(fn).replace(/\s+/g, ' ');
+          return fNorm === normWanted || (coreWanted.length >= 4 && stripHydroPrefix(fn) === coreWanted);
+        };
+
+        if (name !== 'Cauce sin nombre oficial') {
+          const qGeo = quebradasCache[code];
+          if (qGeo && qGeo.features) {
+            qGeo.features.forEach(f => { if (matchesStream(f)) pushUnique(f); });
+          }
+
+          // Ampliar búsqueda a toda la Zona Hidrográfica (nom_zh) igual que en geo.ts
+          let scopeBounds = szhBounds[code] || null;
+          const szhFeats = szhFeaturesMap[code] || [];
+          const nomZh = szhFeats[0] && szhFeats[0].properties ? (szhFeats[0].properties.nom_zh || szhFeats[0].properties.NOM_ZH) : null;
+          if (nomZh && cuencasGeo && cuencasGeo.features) {
+            const zhBbox = [[999, 999], [-999, -999]];
+            cuencasGeo.features.forEach(sf => {
+              const z = sf.properties && (sf.properties.nom_zh || sf.properties.NOM_ZH);
+              if (z === nomZh && sf.geometry) extendBbox(zhBbox, sf.geometry.coordinates);
+            });
+            if (zhBbox[0][0] < 900) scopeBounds = zhBbox;
+          }
+
           if (riosGeo && riosGeo.features) {
             riosGeo.features.forEach(f => {
-              const fn = getStreamName(f.properties);
-              if (normText(fn) === normWanted || (coreWanted.length >= 4 && stripHydroPrefix(fn) === coreWanted)) {
-                collected.push(f);
-              }
+              if (!matchesStream(f)) return;
+              if (!scopeBounds) { pushUnique(f); return; }
+              const rb = getGeomBounds(f.geometry);
+              if (rb && boundsIntersect(scopeBounds, rb, 0.08)) pushUnique(f);
             });
           }
         }
-        if (collected.length === 0) collected.push(streamFeature);
+        if (collected.length === 0) pushUnique(streamFeature);
 
         map.getSource('highlighted-stream').setData({
           type: 'FeatureCollection',
