@@ -1,0 +1,2787 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Participa · Cartografía social — Somos Cuencas</title>
+  <meta name="description" content="Mapea y explora sistemas de cohabitación, afectaciones hídricas, procesos de restauración y memoria comunitaria en las cuencas de Colombia." />
+  <link rel="canonical" href="https://somoscuencas.com/participa.html" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#647759" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Participa" />
+
+  <!-- Tipografías oficiales: Outfit, Inter e IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- MapLibre GL JS -->
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+
+  <style>
+    :root {
+      --negro-pizarra: #1C1E1D;
+      --gris-grafito: #3A3F3D;
+      --gris-muted: #5E6560;
+      --gris-linea: #D4D7D0;
+      --blanco-hueso: #F8F9F6;
+      --header-bg: #F9F9F7;
+      --verde-bosque: #647759;
+      --verde-bosque-oscuro: #4F6045;
+      --verde-suave: #EDF2EA;
+      --ocre-arcilla: #B17F4D;
+      --ocre-oscuro: #8E6133;
+      --ocre-suave: #FBF4EC;
+      --azul-rio: #6BA4AC;
+      --azul-rio-oscuro: #216C8A;
+      --azul-suave: #EAF3F4;
+      --terracota: #B94A34;
+      --terracota-suave: #FDEFE9;
+      --blanco-puro: #FFFFFF;
+
+      --font-display: 'Outfit', system-ui, sans-serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      background-color: var(--blanco-hueso);
+      color: var(--negro-pizarra);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    body.scroll-bloqueado { overflow: hidden; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+
+    .contenedor {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 clamp(1.5rem, 5vw, 4rem);
+    }
+
+    /* ========================================================================
+       ENCABEZADO COMPARTIDO (#F9F9F7 · 76PX)
+       ======================================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      width: 100%;
+      height: 76px;
+      background-color: rgba(249, 249, 247, 0.96);
+      backdrop-filter: blur(6px);
+      border-bottom: 1px solid var(--gris-linea);
+      display: flex;
+      align-items: center;
+    }
+    .header-inner {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 clamp(1.5rem, 5vw, 4rem);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+    .logo-link {
+      display: inline-flex;
+      align-items: center;
+      height: 44px;
+      flex-shrink: 0;
+    }
+    .logo-link img { height: 100%; width: auto; display: block; }
+    .nav-principal { display: flex; align-items: center; gap: 1.75rem; }
+    .nav-principal a {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 0.95rem;
+      letter-spacing: 0.01em;
+      color: var(--negro-pizarra);
+      padding-bottom: 2px;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+    .nav-principal a:hover,
+    .nav-principal a.activo {
+      color: var(--verde-bosque);
+      border-bottom-color: var(--verde-bosque);
+    }
+    .nav-blog-link { display: inline-flex; align-items: center; gap: 0.25rem; }
+    .nav-blog-link .icono-ext { width: 14px; height: 14px; flex-shrink: 0; opacity: 0.75; }
+    .btn-menu-movil {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      margin-right: -10px;
+      background: transparent;
+      border: none;
+      color: var(--negro-pizarra);
+    }
+    .btn-menu-movil svg { width: 24px; height: 24px; display: block; }
+    .btn-menu-movil .icono-cerrar { display: none; }
+    .btn-menu-movil[aria-expanded="true"] .icono-abrir { display: none; }
+    .btn-menu-movil[aria-expanded="true"] .icono-cerrar { display: block; }
+
+    /* Curvas de nivel decorativas */
+    .curvas-capa {
+      position: absolute;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .curvas-capa img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0.52; }
+    .curvas-esquina-sup-der {
+      top: 0; right: 0;
+      width: clamp(380px, 60vw, 860px);
+      height: clamp(320px, 48vw, 620px);
+      -webkit-mask-image: radial-gradient(ellipse at 92% 10%, rgba(0,0,0,1) 42%, rgba(0,0,0,0.55) 68%, rgba(0,0,0,0) 90%);
+      mask-image: radial-gradient(ellipse at 92% 10%, rgba(0,0,0,1) 42%, rgba(0,0,0,0.55) 68%, rgba(0,0,0,0) 90%);
+    }
+
+    /* ========================================================================
+       APERTURA EDITORIAL
+       ======================================================================== */
+    .seccion-principal {
+      position: relative;
+      background-color: var(--blanco-hueso);
+      padding: clamp(2.5rem, 5.5vh, 4rem) 0 clamp(4rem, 7vh, 5.5rem);
+      overflow: hidden;
+    }
+    .cabecera-editorial {
+      max-width: 52rem;
+      margin-bottom: 1.65rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .pildora-seccion {
+      display: inline-flex;
+      align-items: center;
+      background-color: var(--verde-bosque);
+      color: var(--blanco-puro);
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 0.75rem;
+      letter-spacing: 0.03em;
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+    }
+    .titulo-pagina {
+      margin-top: 0.7rem;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(2rem, 4.2vw, 3.1rem);
+      line-height: 1.09;
+      letter-spacing: -0.025em;
+      color: var(--negro-pizarra);
+    }
+    .bajada-pagina {
+      margin-top: 0.8rem;
+      max-width: 66ch;
+      font-size: clamp(0.98rem, 1.25vw, 1.06rem);
+      line-height: 1.64;
+      color: var(--gris-grafito);
+    }
+
+    /* Cinta de estado sin conexión / sincronización */
+    .offline-banner {
+      display: none;
+      margin-bottom: 1rem;
+      padding: 0.7rem 1rem;
+      border-radius: 10px;
+      border: 1px solid #DFC7AE;
+      background: var(--ocre-suave);
+      color: #6E451B;
+      font-size: 0.82rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .offline-banner.visible { display: flex; }
+
+    /* ========================================================================
+       VISOR CARTOGRÁFICO + RIEL DE CATEGORÍAS
+       ======================================================================== */
+    .visor-caja {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 12px;
+      border: 1px solid var(--gris-linea);
+      background-color: var(--header-bg);
+      box-shadow: 0 12px 32px rgba(28, 30, 29, 0.06);
+    }
+    .visor-caja.is-fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 250;
+      width: 100vw;
+      height: 100dvh;
+      border-radius: 0;
+      border: none;
+    }
+
+    .visor-topbar {
+      position: relative;
+      z-index: 30;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      padding: 0.75rem 0.9rem;
+      border-bottom: 1px solid var(--gris-linea);
+      background-color: var(--header-bg);
+    }
+    .search-box {
+      position: relative;
+      flex: 1 1 240px;
+      max-width: 360px;
+    }
+    .search-input {
+      width: 100%;
+      height: 36px;
+      padding: 0 2.1rem 0 2.2rem;
+      border: 1px solid var(--gris-linea);
+      border-radius: 8px;
+      background: var(--blanco-puro);
+      font-size: 0.84rem;
+      color: var(--negro-pizarra);
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--verde-bosque); }
+    .search-icon {
+      position: absolute; left: 0.72rem; top: 50%; transform: translateY(-50%);
+      color: var(--gris-muted); pointer-events: none; font-size: 0.9rem;
+    }
+    .search-clear {
+      position: absolute; right: 0.5rem; top: 50%; transform: translateY(-50%);
+      border: none; background: transparent; color: var(--gris-muted);
+      font-size: 1rem; padding: 0.15rem 0.35rem; display: none;
+    }
+    .search-clear.visible { display: block; }
+    .search-results {
+      position: absolute; top: calc(100% + 5px); left: 0; right: 0;
+      background: var(--blanco-puro);
+      border: 1px solid var(--gris-linea);
+      border-radius: 9px;
+      box-shadow: 0 12px 28px rgba(28, 30, 29, 0.12);
+      max-height: 290px; overflow-y: auto; z-index: 60; display: none;
+    }
+    .search-results.open { display: block; }
+    .search-item {
+      width: 100%; text-align: left; background: transparent; border: none;
+      border-bottom: 1px solid #ECEEE9; padding: 0.58rem 0.85rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+    }
+    .search-item:last-child { border-bottom: none; }
+    .search-item:hover { background: var(--blanco-hueso); }
+    .search-item-main { font-family: var(--font-display); font-size: 0.85rem; font-weight: 600; color: var(--negro-pizarra); }
+    .search-item-sub { font-size: 0.73rem; color: var(--gris-muted); }
+    .search-tag {
+      font-family: var(--font-display); font-size: 0.65rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.04em;
+      padding: 0.16rem 0.45rem; border-radius: 999px; flex-shrink: 0;
+    }
+    .search-tag.mpio { background: var(--azul-suave); color: var(--azul-rio-oscuro); }
+    .search-tag.cuenca { background: var(--verde-suave); color: var(--verde-bosque-oscuro); }
+
+    .map-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      height: 36px;
+      padding: 0 0.78rem;
+      border-radius: 8px;
+      border: 1px solid var(--gris-linea);
+      background: var(--blanco-puro);
+      color: var(--negro-pizarra);
+      font-family: var(--font-display);
+      font-size: 0.77rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .tool-btn:hover { border-color: var(--verde-bosque); color: var(--verde-bosque-oscuro); }
+    .tool-btn.is-primary {
+      background: var(--verde-bosque);
+      border-color: var(--verde-bosque);
+      color: var(--blanco-puro);
+    }
+    .tool-btn.is-primary:hover { background: var(--verde-bosque-oscuro); border-color: var(--verde-bosque-oscuro); color: var(--blanco-puro); }
+    .tool-btn.is-terracota {
+      background: var(--terracota);
+      border-color: var(--terracota);
+      color: var(--blanco-puro);
+    }
+    .tool-btn.active-verde {
+      border-color: var(--verde-bosque);
+      background: var(--verde-suave);
+      color: var(--verde-bosque-oscuro);
+    }
+    .tool-btn.active-azul {
+      border-color: var(--azul-rio-oscuro);
+      background: var(--azul-rio-oscuro);
+      color: var(--blanco-puro);
+    }
+    .tool-btn.active-oscuro {
+      border-color: var(--negro-pizarra);
+      background: var(--negro-pizarra);
+      color: var(--blanco-puro);
+    }
+    .btn-capas-movil { display: none; }
+
+    /* Cuerpo del visor */
+    .visor-cuerpo {
+      display: flex;
+      min-height: 590px;
+      position: relative;
+    }
+    .visor-caja.is-fullscreen .visor-cuerpo { flex: 1; min-height: 0; }
+
+    .rail-capas {
+      width: 300px;
+      flex-shrink: 0;
+      background-color: var(--blanco-hueso);
+      border-right: 1px solid var(--gris-linea);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+      overflow-y: auto;
+    }
+    .rail-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+    .rail-title {
+      font-family: var(--font-display);
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gris-muted);
+    }
+    .filter-quick-links {
+      display: inline-flex;
+      gap: 0.45rem;
+      font-family: var(--font-display);
+      font-size: 0.71rem;
+      font-weight: 600;
+      color: var(--verde-bosque-oscuro);
+    }
+    .filter-quick-links button { border: none; background: transparent; color: inherit; text-decoration: underline; }
+
+    .cat-filter-list {
+      margin-top: 0.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .cat-filter-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.45rem;
+      padding: 0.52rem 0.62rem;
+      border-radius: 9px;
+      background: var(--blanco-puro);
+      border: 1px solid var(--gris-linea);
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.14s ease, opacity 0.14s ease;
+    }
+    .cat-filter-row:hover { border-color: var(--verde-bosque); }
+    .cat-filter-row.unchecked { opacity: 0.48; }
+    .cat-filter-left { display: flex; align-items: flex-start; gap: 0.48rem; min-width: 0; }
+    .cat-filter-left input { margin-top: 0.22rem; accent-color: var(--negro-pizarra); cursor: pointer; flex-shrink: 0; }
+    .cat-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 0.25rem; flex-shrink: 0; }
+    .cat-name { font-family: var(--font-display); font-size: 0.81rem; font-weight: 600; color: var(--negro-pizarra); line-height: 1.25; }
+    .cat-sub { font-size: 0.7rem; color: var(--gris-muted); line-height: 1.28; margin-top: 0.12rem; }
+    .cat-count {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--gris-muted);
+      background: #F1F3EE;
+      padding: 0.12rem 0.42rem;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .rail-section {
+      border-top: 1px solid var(--gris-linea);
+      padding-top: 0.85rem;
+    }
+    .basin-select {
+      margin-top: 0.42rem;
+      width: 100%;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--gris-linea);
+      background: var(--blanco-puro);
+      padding: 0 0.6rem;
+      font-size: 0.78rem;
+      color: var(--negro-pizarra);
+    }
+    .local-check-item {
+      margin-top: 0.45rem;
+      display: flex;
+      align-items: center;
+      gap: 0.48rem;
+      padding: 0.4rem 0.55rem;
+      border-radius: 8px;
+      background: var(--blanco-puro);
+      border: 1px solid #E2E5DD;
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--negro-pizarra);
+      cursor: pointer;
+    }
+    .local-check-item input { accent-color: var(--verde-bosque); cursor: pointer; }
+    .swatch-quebrada { width: 14px; height: 2.5px; background: #5596A0; flex-shrink: 0; }
+
+    /* Lienzo del Mapa */
+    .map-canvas-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      height: 600px;
+      min-height: 590px;
+      background: #DCE8EC;
+    }
+    .visor-caja.is-fullscreen .map-canvas-wrap { min-height: 0; height: 100%; }
+    #map { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+    .map-loader {
+      position: absolute; inset: 0;
+      background: rgba(248, 249, 246, 0.92);
+      backdrop-filter: blur(4px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 0.7rem; z-index: 20; transition: opacity 0.25s ease;
+    }
+    .map-loader.hidden { opacity: 0; pointer-events: none; }
+    .spinner {
+      width: 32px; height: 32px; border-radius: 50%;
+      border: 3px solid var(--gris-linea); border-top-color: var(--verde-bosque);
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loader-msg { font-family: var(--font-display); font-size: 0.86rem; font-weight: 600; color: var(--gris-grafito); }
+
+    /* Barra flotante cuando se está eligiendo ubicación en el mapa */
+    .pin-picker-bar {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      display: none;
+      align-items: center;
+      gap: 0.65rem;
+      background: rgba(28, 30, 29, 0.96);
+      color: #FFFFFF;
+      padding: 0.55rem 0.9rem;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      font-family: var(--font-display);
+      font-size: 0.78rem;
+      font-weight: 600;
+      max-width: calc(100% - 24px);
+    }
+    .pin-picker-bar.visible { display: inline-flex; flex-wrap: wrap; justify-content: center; }
+
+    .map-hover-tip {
+      position: absolute; pointer-events: none; z-index: 15;
+      background: rgba(248, 249, 246, 0.96);
+      border: 1px solid var(--gris-linea);
+      color: var(--negro-pizarra);
+      padding: 0.36rem 0.7rem;
+      border-radius: 7px;
+      font-size: 0.76rem;
+      line-height: 1.32;
+      max-width: 270px;
+      box-shadow: 0 4px 12px rgba(28, 30, 29, 0.08);
+      display: none;
+    }
+    .map-hover-tip strong { font-family: var(--font-display); font-weight: 600; }
+    .map-hover-tip span { color: var(--gris-muted); }
+
+    .visor-bottom-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem 1.5rem;
+      padding: 0.65rem 1rem;
+      border-top: 1px solid var(--gris-linea);
+      background-color: var(--header-bg);
+      font-family: var(--font-display);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--gris-grafito);
+    }
+    .convenciones-grupo { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem 1.15rem; }
+    .conv-item { display: inline-flex; align-items: center; gap: 0.38rem; }
+    .conv-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .conv-rio { width: 16px; height: 3px; border-radius: 999px; background: #1B5872; }
+    .conv-quebrada { width: 16px; height: 2px; background: #5596A0; }
+    .visor-ayuda-txt { font-family: var(--font-sans); font-size: 0.73rem; font-weight: 400; color: var(--gris-muted); }
+
+    /* ========================================================================
+       TARJETA DE DETALLE DE UN PUNTO SELECCIONADO DEBAJO DEL MAPA
+       ======================================================================== */
+    .point-dossier {
+      display: none;
+      margin-top: 1.5rem;
+      border-radius: 12px;
+      border: 1px solid var(--gris-linea);
+      background-color: var(--header-bg);
+      padding: clamp(1.25rem, 3vw, 1.85rem);
+      box-shadow: 0 10px 28px rgba(28, 30, 29, 0.05);
+      animation: fadeSlide 0.2s ease;
+    }
+    .point-dossier.visible { display: block; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .point-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
+      gap: 1.5rem;
+      align-items: start;
+    }
+    .point-photo-box {
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--gris-linea);
+      background: #ECEEE9;
+      aspect-ratio: 4 / 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .point-photo-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .point-cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-family: var(--font-display);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      color: #FFFFFF;
+    }
+    .point-title {
+      margin-top: 0.55rem;
+      font-family: var(--font-display);
+      font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+      font-weight: 700;
+      line-height: 1.16;
+      color: var(--negro-pizarra);
+    }
+    .point-meta {
+      margin-top: 0.45rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem 0.85rem;
+      font-size: 0.8rem;
+      color: var(--gris-muted);
+    }
+    .point-desc {
+      margin-top: 0.9rem;
+      font-size: 0.95rem;
+      line-height: 1.65;
+      color: var(--gris-grafito);
+    }
+    .point-privacy-note {
+      margin-top: 0.75rem;
+      font-size: 0.76rem;
+      color: #6E451B;
+      background: var(--ocre-suave);
+      border: 1px solid #E6D1B8;
+      border-radius: 8px;
+      padding: 0.45rem 0.7rem;
+    }
+    .point-actions {
+      margin-top: 1.15rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    /* ========================================================================
+       MODAL / CAJÓN DE CAPTURA MÓVIL Y PANEL DE MODERACIÓN
+       ======================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: rgba(28, 30, 29, 0.55);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+    @media (min-width: 680px) {
+      .modal-backdrop { align-items: center; padding: 1.25rem; }
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 600px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: var(--blanco-hueso);
+      border-radius: 16px 16px 0 0;
+      border: 1px solid var(--gris-linea);
+      padding: 1.25rem 1.35rem 1.6rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+    @media (min-width: 680px) {
+      .modal-sheet { border-radius: 14px; padding: 1.5rem 1.75rem 1.85rem; }
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 1px solid var(--gris-linea);
+      margin-bottom: 1rem;
+    }
+    .modal-title { font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; color: var(--negro-pizarra); }
+    .modal-close {
+      width: 34px; height: 34px; border-radius: 8px;
+      border: 1px solid var(--gris-linea); background: var(--blanco-puro);
+      font-size: 1.15rem; color: var(--gris-grafito);
+    }
+
+    .auth-box {
+      padding: 1rem;
+      border-radius: 10px;
+      border: 1px solid var(--gris-linea);
+      background: var(--blanco-puro);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .auth-user-txt { font-size: 0.82rem; color: var(--gris-grafito); }
+    .auth-user-txt strong { font-family: var(--font-display); color: var(--negro-pizarra); }
+
+    .form-group { margin-bottom: 0.95rem; }
+    .form-label {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--negro-pizarra);
+      margin-bottom: 0.35rem;
+    }
+    .form-hint { font-size: 0.73rem; color: var(--gris-muted); margin-top: 0.22rem; }
+
+    .cat-select-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.45rem;
+    }
+    .cat-choice-btn {
+      text-align: left;
+      padding: 0.58rem 0.7rem;
+      border-radius: 9px;
+      border: 1.5px solid var(--gris-linea);
+      background: var(--blanco-puro);
+      transition: all 0.14s ease;
+    }
+    .cat-choice-btn.selected {
+      border-color: var(--negro-pizarra);
+      background: var(--negro-pizarra);
+      color: #FFFFFF;
+    }
+    .cat-choice-btn.selected .cat-sub { color: #D4D7D0; }
+
+    .text-input, .textarea-input {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--gris-linea);
+      background: var(--blanco-puro);
+      padding: 0.55rem 0.75rem;
+      font-size: 0.88rem;
+      color: var(--negro-pizarra);
+      outline: none;
+    }
+    .text-input:focus, .textarea-input:focus { border-color: var(--verde-bosque); }
+    .textarea-input { min-height: 82px; resize: vertical; }
+
+    .photo-upload-box {
+      border: 1.5px dashed #B5BDB0;
+      border-radius: 10px;
+      background: var(--blanco-puro);
+      padding: 0.85rem;
+      text-align: center;
+    }
+    .photo-preview-wrap {
+      margin-top: 0.65rem;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .photo-preview-wrap.visible { display: flex; }
+    .photo-preview-wrap img {
+      max-height: 190px;
+      border-radius: 8px;
+      border: 1px solid var(--gris-linea);
+    }
+    .exif-badge {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--verde-bosque-oscuro);
+      background: var(--verde-suave);
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    .loc-row { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .detected-basin-pill {
+      margin-top: 0.45rem;
+      padding: 0.42rem 0.68rem;
+      border-radius: 8px;
+      background: var(--verde-suave);
+      color: var(--verde-bosque-oscuro);
+      font-family: var(--font-display);
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .privacy-box {
+      padding: 0.72rem 0.85rem;
+      border-radius: 9px;
+      border: 1px solid #DFC7AE;
+      background: var(--ocre-suave);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+    }
+    .privacy-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      font-size: 0.78rem;
+      color: #4F3820;
+      cursor: pointer;
+    }
+    .privacy-check input { margin-top: 0.2rem; accent-color: var(--negro-pizarra); }
+
+    /* Lista de moderación */
+    .mod-tabs { display: flex; gap: 0.45rem; margin-bottom: 0.9rem; }
+    .mod-item {
+      border: 1px solid var(--gris-linea);
+      background: var(--blanco-puro);
+      border-radius: 10px;
+      padding: 0.85rem;
+      margin-bottom: 0.75rem;
+      display: grid;
+      grid-template-columns: 96px 1fr;
+      gap: 0.85rem;
+      align-items: start;
+    }
+    .mod-thumb {
+      width: 96px; height: 96px;
+      border-radius: 8px; object-fit: cover;
+      background: #ECEEE9; border: 1px solid var(--gris-linea);
+    }
+    .mod-actions { margin-top: 0.6rem; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+    /* MapLibre controls */
+    .maplibregl-ctrl-group {
+      background: rgba(255, 255, 255, 0.94) !important;
+      border: 1px solid #DCDFD8 !important;
+      border-radius: 8px !important;
+      box-shadow: 0 2px 10px rgba(28, 30, 29, 0.08) !important;
+    }
+    .maplibregl-ctrl-bottom-right {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      gap: 8px !important;
+      padding: 0 10px 10px 0 !important;
+    }
+    .maplibregl-ctrl-bottom-right .maplibregl-ctrl { float: none !important; clear: none !important; margin: 0 !important; }
+    .maplibregl-ctrl-attrib {
+      background: rgba(248, 249, 246, 0.90) !important;
+      color: #545B57 !important;
+      font-size: 10px !important;
+      border-radius: 999px !important;
+      border: 1px solid #DCDFD8 !important;
+    }
+    .maplibregl-ctrl-scale {
+      background: rgba(248, 249, 246, 0.90) !important;
+      border: 1px solid #8A928C !important;
+      border-top: none !important;
+      color: #2E3330 !important;
+      font-family: var(--font-mono) !important;
+      font-size: 10px !important;
+      padding: 1px 6px !important;
+      line-height: 1.3 !important;
+    }
+
+    /* Footer único en una línea */
+    .site-footer {
+      background-color: var(--blanco-hueso);
+      color: var(--negro-pizarra);
+      border-top: 1px solid var(--gris-linea);
+      padding: 1.75rem 0;
+    }
+    .footer-fila-principal {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem 2rem;
+    }
+    .footer-correo {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--negro-pizarra);
+      border-bottom: 1px solid var(--verde-bosque);
+      padding-bottom: 1px;
+      transition: color 0.18s ease;
+    }
+    .footer-correo:hover { color: var(--verde-bosque); }
+    .footer-iconos { display: flex; align-items: center; gap: 0.25rem; }
+    .footer-iconos a {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 36px; height: 36px; border-radius: 8px;
+      color: var(--gris-grafito);
+      transition: color 0.18s ease, background-color 0.18s ease;
+    }
+    .footer-iconos a:hover { color: var(--verde-bosque); background-color: rgba(100, 119, 89, 0.08); }
+    .footer-iconos svg { width: 19px; height: 19px; display: block; }
+
+    @media (max-width: 860px) {
+      .btn-capas-movil { display: inline-flex; }
+      .visor-cuerpo { flex-direction: column; min-height: 450px; }
+      .rail-capas {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--gris-linea);
+        padding: 0.8rem;
+        gap: 0.7rem;
+        display: flex;
+      }
+      .rail-capas.collapsed-mobile { display: none; }
+      .cat-filter-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.35rem;
+      }
+      .map-canvas-wrap { height: 450px; min-height: 450px; }
+      .point-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      .site-header { height: 68px; }
+      .logo-link { height: 36px; }
+      .btn-menu-movil { display: inline-flex; }
+      .nav-principal {
+        display: none;
+        position: absolute;
+        top: 68px; left: 0; width: 100%;
+        background-color: var(--header-bg);
+        border-bottom: 1px solid var(--gris-linea);
+        flex-direction: column;
+        align-items: flex-end;
+        padding: 1.2rem 1.5rem 1.4rem;
+        gap: 1.1rem;
+      }
+      .nav-principal.abierto { display: flex; }
+      .nav-principal a { font-size: 1.05rem; padding: 0.2rem 0; }
+      .cat-select-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+    <div class="header-inner">
+      <a href="/" class="logo-link" aria-label="Inicio Somos Cuencas">
+        <img src="/logo-somos-cuencas-horizontal-color.svg" alt="Somos Cuencas — Comunidad, agua y territorio">
+      </a>
+
+      <button type="button" class="btn-menu-movil" id="btn-menu-movil" aria-controls="nav-principal" aria-expanded="false" aria-label="Abrir menú">
+        <svg class="icono-abrir" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line x1="4" y1="9" x2="20" y2="9"></line>
+          <line x1="4" y1="15" x2="20" y2="15"></line>
+        </svg>
+        <svg class="icono-cerrar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+          <line x1="6" y1="18" x2="18" y2="6"></line>
+        </svg>
+      </button>
+
+      <nav class="nav-principal" id="nav-principal" aria-label="Navegación principal">
+        <a href="/amenazas-en-cuencas.html">Amenazas en cuencas</a>
+        <a href="/participa.html" class="activo" aria-current="page">Participa</a>
+        <a href="/manifiesto.html">Manifiesto</a>
+        <a href="/quienes-somos.html">Quiénes somos</a>
+        <a href="https://somoscuencass.substack.com/" target="_blank" rel="noopener noreferrer" class="nav-blog-link">Blog <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icono-ext" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg></a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="seccion-principal">
+      <div class="curvas-capa curvas-esquina-sup-der" aria-hidden="true">
+        <img src="/curvas-nivel.svg" alt="">
+      </div>
+
+      <div class="contenedor">
+        <header class="cabecera-editorial">
+          <div>
+            <span class="pildora-seccion">Cartografía social</span>
+            <h1 class="titulo-pagina">Participa</h1>
+            <p class="bajada-pagina">
+              Mapea y explora sistemas de cohabitación con el agua, afectaciones territoriales, procesos de restauración y memoria comunitaria sobre la red hídrica de Colombia. Funciona incluso sin señal de internet en campo.
+            </p>
+          </div>
+        </header>
+
+        <!-- Alerta de cola sin conexión -->
+        <div class="offline-banner" id="offlineBanner" role="status">
+          <span id="offlineBannerText">Tienes aportes guardados sin conexión.</span>
+          <button type="button" class="tool-btn is-primary" id="btnSyncOffline">Sincronizar ahora</button>
+        </div>
+
+        <!-- Caja principal del Visor -->
+        <div class="visor-caja" id="visorCaja" role="region" aria-label="Mapa comunitario y cartografía social de cuencas">
+          <div class="visor-topbar">
+            <div class="search-box">
+              <span class="search-icon" aria-hidden="true">⌕</span>
+              <input
+                type="search"
+                id="searchInput"
+                class="search-input"
+                placeholder="Buscar municipio o cuenca en Colombia…"
+                autocomplete="off"
+                aria-label="Buscar municipio o cuenca"
+              />
+              <button type="button" id="searchClear" class="search-clear" aria-label="Limpiar búsqueda">×</button>
+              <div class="search-results" id="searchResults" role="listbox"></div>
+            </div>
+
+            <div class="map-tools">
+              <button type="button" class="tool-btn is-primary" id="btnOpenCapture">
+                + Mapear punto
+              </button>
+              <button type="button" class="tool-btn is-terracota" id="btnOpenMod" style="display:none;">
+                Moderación (0)
+              </button>
+              <button type="button" class="tool-btn btn-capas-movil active-oscuro" id="btnCapasMovil" aria-expanded="true">
+                Categorías
+              </button>
+              <button type="button" class="tool-btn" id="btnGeo" title="Ir a mi ubicación GPS">
+                Mi ubicación
+              </button>
+              <button type="button" class="tool-btn active-verde" id="btnRelieve" aria-pressed="true">
+                Relieve
+              </button>
+              <button type="button" class="tool-btn" id="btn3D" aria-pressed="false">
+                3D
+              </button>
+              <button type="button" class="tool-btn" id="btnColombia">
+                Colombia
+              </button>
+              <button type="button" class="tool-btn" id="btnInstallPwa" style="display:none;" title="Instalar Participa como app en el inicio">
+                Instalar app
+              </button>
+              <button type="button" class="tool-btn" id="btnAmpliar" aria-expanded="false">
+                Ampliar
+              </button>
+            </div>
+          </div>
+
+          <div class="visor-cuerpo">
+            <aside class="rail-capas" id="railCapas" aria-label="Categorías de cartografía social">
+              <div>
+                <div class="rail-head">
+                  <span class="rail-title">Categorías mapeadas</span>
+                  <div class="filter-quick-links">
+                    <button type="button" id="btnCatAll">Todas</button>
+                    <button type="button" id="btnCatNone">Ninguna</button>
+                  </div>
+                </div>
+
+                <div class="cat-filter-list" id="catFilterList"></div>
+              </div>
+
+              <div class="rail-section">
+                <span class="rail-title">Filtrar por cuenca</span>
+                <select id="basinFilterSelect" class="basin-select" aria-label="Filtrar aportes por cuenca">
+                  <option value="">Todas las cuencas (0)</option>
+                </select>
+              </div>
+
+              <div class="rail-section">
+                <span class="rail-title">Capas hídricas</span>
+                <label class="local-check-item">
+                  <input type="checkbox" id="toggleQuebradas" checked />
+                  <span class="swatch-quebrada"></span>
+                  <span>Quebradas locales (al acercar)</span>
+                </label>
+              </div>
+            </aside>
+
+            <div class="map-canvas-wrap">
+              <div id="map" aria-label="Mapa de participación comunitaria en cuencas de Colombia"></div>
+
+              <div class="map-loader" id="mapLoader">
+                <div class="spinner" aria-hidden="true"></div>
+                <div class="loader-msg" id="loaderMsg">Cargando red hídrica y aportes comunitarios…</div>
+              </div>
+
+              <!-- Barra flotante de ajuste manual de ubicación -->
+              <div class="pin-picker-bar" id="pinPickerBar">
+                <span>Toca o arrastra el marcador en el mapa</span>
+                <button type="button" class="tool-btn is-primary" id="btnConfirmPin" style="height:30px;padding:0 0.7rem;">
+                  Confirmar ubicación
+                </button>
+                <button type="button" class="tool-btn" id="btnCancelPin" style="height:30px;padding:0 0.65rem;">
+                  Cancelar
+                </button>
+              </div>
+
+              <div class="map-hover-tip" id="hoverTip"></div>
+            </div>
+          </div>
+
+          <div class="visor-bottom-bar" aria-label="Convenciones del mapa comunitario">
+            <div class="convenciones-grupo">
+              <span class="conv-item"><span class="conv-dot" style="background:#647759"></span>Cohabitación</span>
+              <span class="conv-item"><span class="conv-dot" style="background:#B94A34"></span>Afectaciones</span>
+              <span class="conv-item"><span class="conv-dot" style="background:#6BA4AC"></span>Restauración</span>
+              <span class="conv-item"><span class="conv-dot" style="background:#B17F4D"></span>Memoria y encuentros</span>
+              <span class="conv-item"><span class="conv-rio"></span>Ríos principales</span>
+              <span class="conv-item"><span class="conv-quebrada"></span>Quebradas</span>
+            </div>
+            <span class="visor-ayuda-txt">Pulsa «+ Mapear punto» para sumar tu registro o toca un marcador</span>
+          </div>
+        </div>
+
+        <!-- Ficha detallada del punto comunitario seleccionado -->
+        <article class="point-dossier" id="pointDossier" aria-live="polite">
+          <div class="point-grid">
+            <div class="point-photo-box" id="pointPhotoBox"></div>
+            <div>
+              <span class="point-cat-pill" id="pointCatPill">—</span>
+              <h2 class="point-title" id="pointTitle">—</h2>
+              <div class="point-meta" id="pointMeta"></div>
+              <p class="point-desc" id="pointDesc"></p>
+              <div class="point-privacy-note" id="pointPrivacyNote" style="display:none;">
+                Por protección comunitaria, este reporte muestra un radio aproximado de 400 metros en lugar de un punto exacto.
+              </div>
+              <div class="point-actions">
+                <button type="button" class="tool-btn" id="btnFocusPointMap">Ver en el mapa ↑</button>
+                <a id="btnSharePointWa" href="#" target="_blank" rel="noopener noreferrer" class="tool-btn is-primary">Compartir por WhatsApp</a>
+                <button type="button" class="tool-btn" id="btnCopyPointLink">Copiar enlace</button>
+                <button type="button" class="tool-btn" id="btnClosePointDossier">Cerrar</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       MODAL: + MAPEAR PUNTO (FORMULARIO MÓVIL + OFFLINE + COMPRESIÓN EXIF)
+       ======================================================================== -->
+  <div class="modal-backdrop" id="captureModal" role="dialog" aria-modal="true" aria-labelledby="captureModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h2 class="modal-title" id="captureModalTitle">Mapear un punto en la cuenca</h2>
+        <button type="button" class="modal-close" id="btnCloseCapture" aria-label="Cerrar formulario">×</button>
+      </div>
+
+      <!-- Estado de sesión Google -->
+      <div class="auth-box" id="authBox">
+        <div class="auth-user-txt" id="authStatusText">
+          Inicia sesión con Google para enviar aportes (se publican tras revisión comunitaria).
+        </div>
+        <div>
+          <button type="button" class="tool-btn is-primary" id="btnGoogleSignIn">Continuar con Google</button>
+          <button type="button" class="tool-btn" id="btnGoogleSignOut" style="display:none;">Salir</button>
+        </div>
+      </div>
+
+      <form id="captureForm">
+        <div class="form-group">
+          <label class="form-label">1. ¿Qué estás registrando?</label>
+          <div class="cat-select-grid" id="catSelectGrid"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="inputTitulo">2. Título breve del punto *</label>
+          <input type="text" id="inputTitulo" class="text-input" maxlength="120" required placeholder="Ej. Baño seco y biofiltro familiar · Vereda San José" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="inputFoto">3. Fotografía en campo *</label>
+          <div class="photo-upload-box">
+            <input type="file" id="inputFoto" accept="image/*" capture="environment" style="max-width:100%;font-size:0.82rem;" />
+            <div class="form-hint">Se comprime automáticamente en tu teléfono y se borran los metadatos EXIF ocultos.</div>
+            <div class="photo-preview-wrap" id="photoPreviewWrap">
+              <img id="photoPreviewImg" alt="Vista previa de la fotografía comprimida" />
+              <span class="exif-badge" id="exifBadge">EXIF limpio · listo</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">4. Ubicación en la cuenca *</label>
+          <div class="loc-row">
+            <button type="button" class="tool-btn is-primary" id="btnFormGps">Usar mi GPS actual</button>
+            <button type="button" class="tool-btn" id="btnFormPickMap">Ajustar pin en el mapa</button>
+          </div>
+          <div class="detected-basin-pill" id="detectedBasinPill">
+            Aún sin coordenadas: pulsa «Usar mi GPS actual» o «Ajustar pin en el mapa».
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="inputDesc">5. Relato o contexto territorial *</label>
+          <textarea id="inputDesc" class="textarea-input" maxlength="900" required placeholder="Describe cómo funciona este sistema, qué está ocurriendo con el agua o qué memoria guarda este lugar…"></textarea>
+        </div>
+
+        <div class="privacy-box">
+          <label class="privacy-check">
+            <input type="checkbox" id="chkUbicacionDifusa" />
+            <span><strong>Ubicación aproximada (radio de 400 m):</strong> Recomendado para denuncias o afectaciones sensibles para no señalar una vivienda o finca puntual.</span>
+          </label>
+          <label class="privacy-check">
+            <input type="checkbox" id="chkAnonimo" />
+            <span><strong>Publicar como reporte comunitario anónimo</strong> (oculta tu nombre público en la ficha).</span>
+          </label>
+        </div>
+
+        <div id="formFeedback" style="font-size:0.8rem;margin-bottom:0.75rem;color:#8A232D;"></div>
+
+        <div style="display:flex;justify-content:flex-end;gap:0.5rem;">
+          <button type="button" class="tool-btn" id="btnCancelCapture">Cancelar</button>
+          <button type="submit" class="tool-btn is-primary" id="btnSubmitCapture">Enviar reporte</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: PANEL DE MODERACIÓN (EXCLUSIVO PARA alejoblancop@gmail.com)
+       ======================================================================== -->
+  <div class="modal-backdrop" id="modModal" role="dialog" aria-modal="true" aria-labelledby="modModalTitle">
+    <div class="modal-sheet" style="max-width:720px;">
+      <div class="modal-head">
+        <h2 class="modal-title" id="modModalTitle">Moderación comunitaria</h2>
+        <button type="button" class="modal-close" id="btnCloseMod" aria-label="Cerrar moderación">×</button>
+      </div>
+
+      <div class="mod-tabs">
+        <button type="button" class="tool-btn active-oscuro" id="tabModPendientes">Pendientes de revisión</button>
+        <button type="button" class="tool-btn" id="tabModAprobados">Publicados en el mapa</button>
+      </div>
+
+      <div id="modListContainer"></div>
+    </div>
+  </div>
+
+<footer class="site-footer" id="canales">
+    <div class="contenedor">
+      <div class="footer-fila-principal">
+        <a href="mailto:contacto@somoscuencas.com" class="footer-correo">contacto@somoscuencas.com</a>
+
+        <nav class="footer-iconos" aria-label="Canales oficiales de Somos Cuencas">
+          <a href="https://whatsapp.com/channel/0029VbFICPpCMY0DvbivVi32" target="_blank" rel="noopener noreferrer" aria-label="Canal de WhatsApp" title="Canal de WhatsApp">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 1.856.001 3.598.723 4.907 2.034 1.31 1.311 2.031 3.054 2.03 4.908-.001 3.825-3.113 6.938-6.937 6.938z"/></svg>
+          </a>
+          <a href="https://somoscuencass.substack.com/" target="_blank" rel="noopener noreferrer" aria-label="Substack · Blog" title="Substack · Blog">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22.539 8.242H1.46V5.406h21.08v2.836zM1.46 10.812V24L12 18.11 22.54 24V10.812H1.46zM22.54 0H1.46v2.836h21.08V0z"/></svg>
+          </a>
+          <a href="https://www.youtube.com/@SomosCuencas" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+          </a>
+          <a href="https://open.spotify.com/show/0THDQTHHoqALBUAKeLkORF?si=e4d1802f10e3433f" target="_blank" rel="noopener noreferrer" aria-label="Spotify · Pódcast" title="Spotify · Pódcast">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+          </a>
+          <a href="https://www.instagram.com/somoscuencass/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+          </a>
+          <a href="https://www.facebook.com/somoscuencas" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+          </a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      signOut,
+      onAuthStateChanged
+    } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      getDocs,
+      doc,
+      updateDoc,
+      deleteDoc,
+      query,
+      where,
+      serverTimestamp
+    } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+
+    // =========================================================================
+    // 1. CONFIGURACIÓN FIREBASE Y CLOUDFLARE R2
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyDaHQSv6R0Lp5cercT73ZM3-1EZ9nwutw0",
+      authDomain: "somos-cuencas-mapa.firebaseapp.com",
+      projectId: "somos-cuencas-mapa",
+      storageBucket: "somos-cuencas-mapa.firebasestorage.app",
+      messagingSenderId: "1014399122828",
+      appId: "1:1014399122828:web:fb844146357e3a2ae22aa9"
+    };
+
+    const ADMIN_EMAIL = 'alejoblancop@gmail.com';
+    const R2_BASE = 'https://pub-1abdd15afd85479caca305b2856ba585.r2.dev';
+    const URL_CUENCAS = `${R2_BASE}/cuencas-colombia.geojson.json`;
+    const URL_RIOS    = `${R2_BASE}/rios-principales-colombia.geojson.json`;
+    const URL_MPIOS   = `${R2_BASE}/municipios-colombia.json`;
+    const URL_SALUD   = `${R2_BASE}/salud-cuencas.json`;
+    const BASEMAP_STYLE_URL = 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json';
+    const TERRARIUM_DEM_TILES = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
+    const COLOMBIA_BOUNDS = [[-79.2, -4.35], [-66.7, 12.6]];
+    const EMPTY_FC = { type: 'FeatureCollection', features: [] };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const googleProvider = new GoogleAuthProvider();
+
+    // =========================================================================
+    // 2. CATEGORÍAS DE CARTOGRAFÍA SOCIAL
+    // =========================================================================
+    const CATEGORIES = {
+      cohabitacion: {
+        key: 'cohabitacion',
+        label: 'Sistemas de cohabitación',
+        short: 'Cohabitación',
+        sub: 'Baños secos, biofiltros, cosecha de lluvia, reservorios, acueductos',
+        color: '#647759'
+      },
+      afectacion: {
+        key: 'afectacion',
+        label: 'Afectaciones y alertas',
+        short: 'Afectación',
+        sub: 'Minería, vertimientos, ocupación de rondas, deforestación',
+        color: '#B94A34'
+      },
+      restauracion: {
+        key: 'restauracion',
+        label: 'Restauración y cuidado',
+        short: 'Restauración',
+        sub: 'Reforestaciones, aislamiento de nacimientos, recuperación',
+        color: '#6BA4AC'
+      },
+      memoria: {
+        key: 'memoria',
+        label: 'Memoria y encuentros',
+        short: 'Memoria',
+        sub: 'Recorridos de cuenca, puntos comunitarios, mediciones, asambleas',
+        color: '#B17F4D'
+      }
+    };
+
+    // =========================================================================
+    // 3. ESTADO GLOBAL DE LA APLICACIÓN
+    // =========================================================================
+    let map = null;
+    let styleReady = false;
+    let currentUser = null;
+    let isAdminUser = false;
+
+    let cuencasGeo = null;
+    let riosGeo = null;
+    let mpiosList = [];
+    let saludDict = {};
+    let szhBounds = {};
+    let szhFeaturesMap = {};
+    let quebradasCache = {};
+    let currentZoomQuebradasCode = null;
+
+    let approvedReports = [];
+    let pendingReports = [];
+    let activeCategories = new Set(Object.keys(CATEGORIES));
+    let selectedBasinFilter = '';
+    let selectedReport = null;
+
+    // Estado del formulario de captura
+    let formCategory = 'cohabitacion';
+    let formPhotoBlob = null;
+    let formPhotoMime = 'image/webp';
+    let formLocation = null; // { lat, lng, codSzh, nomSzh }
+    let pickingPinMode = false;
+    let pickerMarker = null;
+    let modTab = 'pendientes';
+    let deferredInstallPrompt = null;
+
+    // =========================================================================
+    // 4. UTILIDADES GEOGRÁFICAS Y DE TEXTO
+    // =========================================================================
+    function normText(s) {
+      return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    }
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function getStreamName(props) {
+      if (!props) return 'Cauce sin nombre oficial';
+      for (const k of ['NOMBRE_GEO', 'nombre_geo', 'NOMBRE', 'nombre', 'NOM_GEO']) {
+        const v = props[k];
+        if (v && !['null', '<null>', 'sin dato'].includes(String(v).trim().toLowerCase())) return String(v).trim();
+      }
+      return 'Cauce sin nombre oficial';
+    }
+    function extractSzhCode(props) {
+      if (!props) return '';
+      for (const k of ['COD_SZH', 'cod_szh', 'SZH', 'CODIGO', 'id']) {
+        if (props[k] !== undefined && props[k] !== null && String(props[k]).trim() !== '') {
+          const d = String(props[k]).replace(/\.0$/, '').replace(/\D/g, '');
+          if (d.length >= 3 && d.length <= 4) return d.padStart(4, '0');
+        }
+      }
+      return '';
+    }
+    function extendBbox(bbox, coords) {
+      if (!coords) return;
+      if (typeof coords[0] === 'number' && typeof coords[1] === 'number') {
+        if (coords[0] < bbox[0][0]) bbox[0][0] = coords[0];
+        if (coords[1] < bbox[0][1]) bbox[0][1] = coords[1];
+        if (coords[0] > bbox[1][0]) bbox[1][0] = coords[0];
+        if (coords[1] > bbox[1][1]) bbox[1][1] = coords[1];
+      } else if (Array.isArray(coords)) {
+        for (let i = 0; i < coords.length; i++) extendBbox(bbox, coords[i]);
+      }
+    }
+    function getGeomBounds(geom) {
+      if (!geom || !geom.coordinates) return null;
+      const b = [[999, 999], [-999, -999]];
+      extendBbox(b, geom.coordinates);
+      return b[0][0] < 900 ? b : null;
+    }
+    function pointInRing(pt, ring) {
+      let inside = false;
+      const x = pt[0], y = pt[1];
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const xi = ring[i][0], yi = ring[i][1], xj = ring[j][0], yj = ring[j][1];
+        const inter = ((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / ((yj - yi) || 1e-12) + xi);
+        if (inter) inside = !inside;
+      }
+      return inside;
+    }
+    function pointInFeature(lng, lat, feat) {
+      const g = feat.geometry;
+      if (!g || !g.coordinates) return false;
+      const pt = [lng, lat];
+      const checkPoly = (poly) => {
+        if (!poly || !poly.length || !pointInRing(pt, poly[0])) return false;
+        for (let i = 1; i < poly.length; i++) if (pointInRing(pt, poly[i])) return false;
+        return true;
+      };
+      if (g.type === 'Polygon') return checkPoly(g.coordinates);
+      if (g.type === 'MultiPolygon') return g.coordinates.some(checkPoly);
+      return false;
+    }
+    function detectWatershedAt(lng, lat) {
+      for (const [code, bbox] of Object.entries(szhBounds)) {
+        if (lng >= bbox[0][0] && lng <= bbox[1][0] && lat >= bbox[0][1] && lat <= bbox[1][1]) {
+          const feats = szhFeaturesMap[code] || [];
+          for (const f of feats) {
+            if (pointInFeature(lng, lat, f)) {
+              const nombre = (saludDict[code] && saludDict[code].nombre) || f.properties.szh_nombre || `Subzona ${code}`;
+              return { codSzh: code, nomSzh: nombre };
+            }
+          }
+        }
+      }
+      return { codSzh: '', nomSzh: 'Fuera de subzona continental' };
+    }
+
+    // Genera un círculo geográfico de 400 m de radio para reportes difusos
+    function createDiffuseCirclePolygon(lng, lat, radiusMeters = 400, steps = 40) {
+      const coords = [];
+      const earthR = 6378137;
+      const dLat = (radiusMeters / earthR) * (180 / Math.PI);
+      const dLng = dLat / Math.cos((lat * Math.PI) / 180);
+      for (let i = 0; i <= steps; i++) {
+        const theta = (i / steps) * (2 * Math.PI);
+        coords.push([lng + dLng * Math.cos(theta), lat + dLat * Math.sin(theta)]);
+      }
+      return { type: 'Polygon', coordinates: [coords] };
+    }
+
+    function buildRiverLabelCollection(rivers) {
+      if (!rivers || !rivers.features) return EMPTY_FC;
+      const groups = new Map();
+      for (const f of rivers.features) {
+        if (!f.geometry) continue;
+        const nombre = getStreamName(f.properties);
+        if (nombre === 'Cauce sin nombre oficial') continue;
+        const b = getGeomBounds(f.geometry);
+        if (!b) continue;
+        const span = Math.hypot(b[1][0] - b[0][0], b[1][1] - b[0][1]);
+        const center = [(b[0][0] + b[1][0]) / 2, (b[0][1] + b[1][1]) / 2];
+        const key = normText(nombre);
+        const list = groups.get(key) || [];
+        list.push({ nombre, center, span });
+        groups.set(key, list);
+      }
+      const anchors = [];
+      groups.forEach((items) => {
+        items.sort((a, b) => b.span - a.span);
+        const chosen = [];
+        for (const it of items) {
+          if (!chosen.some(p => Math.hypot(p.center[0] - it.center[0], p.center[1] - it.center[1]) < 0.75)) chosen.push(it);
+          if (chosen.length >= 2) break;
+        }
+        anchors.push(...chosen);
+      });
+      anchors.sort((a, b) => b.span - a.span);
+      return {
+        type: 'FeatureCollection',
+        features: anchors.map((it, idx) => ({
+          type: 'Feature',
+          properties: { nombre: it.nombre, rank: idx < 22 ? 1 : idx < 70 ? 2 : 3 },
+          geometry: { type: 'Point', coordinates: it.center }
+        }))
+      };
+    }
+
+    function buildQuebradaLabelCollection(quebradas) {
+      if (!quebradas || !quebradas.features) return EMPTY_FC;
+      const groups = new Map();
+      const midOfLine = (coords) => {
+        if (!coords || !coords.length) return { length: 0, mid: null };
+        if (coords.length === 1) return { length: 0, mid: coords[0] };
+        const segs = [];
+        let total = 0;
+        for (let i = 0; i < coords.length - 1; i++) {
+          const [x1, y1] = coords[i], [x2, y2] = coords[i + 1];
+          const d = Math.hypot((x2 - x1) * 111320 * Math.cos(((y1 + y2) * 0.5) * Math.PI / 180), (y2 - y1) * 110540);
+          segs.push(d);
+          total += d;
+        }
+        if (total === 0) return { length: 0, mid: coords[Math.floor(coords.length / 2)] };
+        const half = total * 0.5;
+        let acc = 0;
+        for (let i = 0; i < segs.length; i++) {
+          if (acc + segs[i] >= half) {
+            const t = segs[i] > 0 ? (half - acc) / segs[i] : 0;
+            return { length: total, mid: [coords[i][0] + t * (coords[i + 1][0] - coords[i][0]), coords[i][1] + t * (coords[i + 1][1] - coords[i][1])] };
+          }
+          acc += segs[i];
+        }
+        return { length: total, mid: coords[coords.length - 1] };
+      };
+      for (const f of quebradas.features) {
+        if (!f.geometry) continue;
+        const nombre = getStreamName(f.properties);
+        if (nombre === 'Cauce sin nombre oficial') continue;
+        const key = normText(nombre);
+        const reg = (coords) => {
+          const { length, mid } = midOfLine(coords);
+          if (!mid) return;
+          const list = groups.get(key) || [];
+          list.push({ nombre, center: mid, length });
+          groups.set(key, list);
+        };
+        if (f.geometry.type === 'LineString') reg(f.geometry.coordinates);
+        else if (f.geometry.type === 'MultiLineString') f.geometry.coordinates.forEach(reg);
+      }
+      const anchors = [];
+      groups.forEach((items) => {
+        items.sort((a, b) => b.length - a.length);
+        const chosen = [];
+        for (const it of items) {
+          if (!chosen.some(p => Math.hypot(p.center[0] - it.center[0], p.center[1] - it.center[1]) < 0.045)) chosen.push(it);
+          if (chosen.length >= 3) break;
+        }
+        anchors.push(...chosen);
+      });
+      anchors.sort((a, b) => b.length - a.length);
+      return {
+        type: 'FeatureCollection',
+        features: anchors.map((it, idx) => ({
+          type: 'Feature',
+          properties: { nombre: it.nombre, rank: idx < 18 ? 1 : idx < 45 ? 2 : 3 },
+          geometry: { type: 'Point', coordinates: it.center }
+        }))
+      };
+    }
+
+    // =========================================================================
+    // 5. COMPRESIÓN DE IMAGEN EN EL TELÉFONO Y LIMPIEZA DE METADATOS EXIF
+    // =========================================================================
+    async function compressAndStripExif(file, maxDim = 1280, quality = 0.80) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('No se pudo leer la imagen.'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Archivo de imagen inválido.'));
+          img.onload = () => {
+            let w = img.naturalWidth || img.width;
+            let h = img.naturalHeight || img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            // Dibujar en canvas crea un mapa de píxeles nuevo y elimina 100% de metadatos EXIF
+            ctx.drawImage(img, 0, 0, w, h);
+
+            canvas.toBlob(
+              (webpBlob) => {
+                if (webpBlob && webpBlob.size > 0) {
+                  resolve({ blob: webpBlob, mime: 'image/webp', width: w, height: h });
+                } else {
+                  canvas.toBlob(
+                    (jpgBlob) => {
+                      if (jpgBlob) resolve({ blob: jpgBlob, mime: 'image/jpeg', width: w, height: h });
+                      else reject(new Error('No se pudo comprimir la imagen.'));
+                    },
+                    'image/jpeg',
+                    quality
+                  );
+                }
+              },
+              'image/webp',
+              quality
+            );
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // =========================================================================
+    // 6. COLA SIN CONEXIÓN EN INDEXEDDB (OFFLINE-FIRST)
+    // =========================================================================
+    const DB_NAME = 'somoscuencas_participa_offline';
+    const STORE_NAME = 'cola_aportes';
+
+    function openOfflineDb() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const idb = req.result;
+          if (!idb.objectStoreNames.contains(STORE_NAME)) {
+            idb.createObjectStore(STORE_NAME, { keyPath: 'localId', autoIncrement: true });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function enqueueOfflineReport(item) {
+      const idb = await openOfflineDb();
+      return new Promise((resolve, reject) => {
+        const tx = idb.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).add(item);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function getOfflineReports() {
+      const idb = await openOfflineDb();
+      return new Promise((resolve, reject) => {
+        const tx = idb.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function deleteOfflineReport(localId) {
+      const idb = await openOfflineDb();
+      return new Promise((resolve, reject) => {
+        const tx = idb.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).delete(localId);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function updateOfflineBanner() {
+      try {
+        const items = await getOfflineReports();
+        const banner = document.getElementById('offlineBanner');
+        const txt = document.getElementById('offlineBannerText');
+        if (items.length > 0) {
+          txt.textContent = navigator.onLine
+            ? `Tienes ${items.length} ${items.length === 1 ? 'reporte guardado' : 'reportes guardados'} listo(s) para subir.`
+            : `Sin señal de internet · ${items.length} ${items.length === 1 ? 'reporte guardado' : 'reportes guardados'} en tu teléfono (se subirán al recuperar conexión).`;
+          banner.classList.add('visible');
+        } else if (!navigator.onLine) {
+          txt.textContent = 'Estás sin conexión a internet: puedes seguir mapeando puntos y se guardarán en tu teléfono.';
+          banner.classList.add('visible');
+        } else {
+          banner.classList.remove('visible');
+        }
+      } catch (_) {}
+    }
+
+    async function uploadSingleReport(payload, photoBlob, photoMime) {
+      if (!auth.currentUser) throw new Error('Inicia sesión para sincronizar.');
+      const idToken = await auth.currentUser.getIdToken();
+
+      const fd = new FormData();
+      const ext = photoMime === 'image/jpeg' ? 'jpg' : 'webp';
+      fd.append('file', photoBlob, `aporte.${ext}`);
+
+      const uploadRes = await fetch('/api/subir-foto', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${idToken}` },
+        body: fd
+      });
+      const uploadJson = await uploadRes.json();
+      if (!uploadRes.ok || !uploadJson.ok || !uploadJson.url) {
+        throw new Error(uploadJson.error || 'No se pudo subir la imagen.');
+      }
+
+      await addDoc(collection(db, 'aportes_cuencas'), {
+        ...payload,
+        fotoUrl: uploadJson.url,
+        fotoKey: uploadJson.key || '',
+        estado: 'pendiente',
+        autorUid: auth.currentUser.uid,
+        autorEmail: auth.currentUser.email || '',
+        autorNombre: payload.anonimo ? 'Aporte comunitario' : (auth.currentUser.displayName || 'Participante'),
+        creadoEn: serverTimestamp()
+      });
+    }
+
+    async function syncOfflineQueue() {
+      if (!navigator.onLine || !auth.currentUser) {
+        await updateOfflineBanner();
+        return;
+      }
+      const items = await getOfflineReports();
+      if (!items.length) {
+        await updateOfflineBanner();
+        return;
+      }
+      for (const item of items) {
+        try {
+          await uploadSingleReport(item.payload, item.photoBlob, item.photoMime);
+          await deleteOfflineReport(item.localId);
+        } catch (err) {
+          console.warn('Error sincronizando aporte offline:', err);
+          break;
+        }
+      }
+      await updateOfflineBanner();
+      if (isAdminUser) await loadAdminPending();
+    }
+
+    // =========================================================================
+    // 7. CARGA DE CARTOGRAFÍA Y DATOS DE FIRESTORE
+    // =========================================================================
+    async function initApp() {
+      renderCategoryFilters();
+      renderCaptureCategoryGrid();
+
+      try {
+        const [cuencas, rios, mpios, salud] = await Promise.all([
+          fetch(URL_CUENCAS).then(r => r.json()),
+          fetch(URL_RIOS).then(r => r.ok ? r.json() : null).catch(() => null),
+          fetch(URL_MPIOS).then(r => r.ok ? r.json() : []).catch(() => []),
+          fetch(URL_SALUD).then(r => r.ok ? r.json() : null).catch(() => null)
+        ]);
+
+        cuencasGeo = cuencas;
+        riosGeo = rios && Array.isArray(rios.features) ? rios : null;
+        mpiosList = Array.isArray(mpios) ? mpios : [];
+        saludDict = (salud && salud.szh) ? salud.szh : {};
+
+        cuencasGeo.features.forEach((feat, idx) => {
+          feat.id = idx + 1;
+          const code = extractSzhCode(feat.properties);
+          feat.properties = feat.properties || {};
+          feat.properties.szh_code = code;
+          if (saludDict[code]) feat.properties.szh_nombre = saludDict[code].nombre;
+          if (code) {
+            if (!szhBounds[code]) szhBounds[code] = [[999, 999], [-999, -999]];
+            extendBbox(szhBounds[code], feat.geometry && feat.geometry.coordinates);
+            if (!szhFeaturesMap[code]) szhFeaturesMap[code] = [];
+            szhFeaturesMap[code].push(feat);
+          }
+        });
+      } catch (e) {
+        console.warn('Error cargando capas base R2:', e);
+      }
+
+      initMap();
+      await loadApprovedReports();
+      await updateOfflineBanner();
+    }
+
+    async function loadApprovedReports() {
+      try {
+        const q = query(collection(db, 'aportes_cuencas'), where('estado', '==', 'aprobado'));
+        const snap = await getDocs(q);
+        approvedReports = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      } catch (err) {
+        console.warn('No se pudieron leer aportes aprobados aún:', err);
+        approvedReports = [];
+      }
+
+      updateCategoryCounts();
+      populateBasinSelect();
+      refreshMapPoints();
+
+      // Abrir punto compartido si viene ?punto=ID en la URL
+      const params = new URLSearchParams(window.location.search);
+      const targetId = params.get('punto');
+      if (targetId) {
+        const found = approvedReports.find(r => r.id === targetId);
+        if (found) openPointDossier(found, true);
+      }
+    }
+
+    async function loadAdminPending() {
+      if (!isAdminUser) return;
+      try {
+        const q = query(collection(db, 'aportes_cuencas'), where('estado', '==', 'pendiente'));
+        const snap = await getDocs(q);
+        pendingReports = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const modBtn = document.getElementById('btnOpenMod');
+        modBtn.style.display = 'inline-flex';
+        modBtn.textContent = `Moderación (${pendingReports.length})`;
+      } catch (err) {
+        console.warn('Error cargando pendientes:', err);
+      }
+    }
+
+    // =========================================================================
+    // 8. INICIALIZACIÓN DEL MAPA MAPLIBRE GL JS
+    // =========================================================================
+    function initMap() {
+      map = new maplibregl.Map({
+        container: 'map',
+        style: BASEMAP_STYLE_URL,
+        bounds: COLOMBIA_BOUNDS,
+        fitBoundsOptions: { padding: { top: 44, bottom: 44, left: 44, right: 44 } },
+        minZoom: 4.1,
+        maxZoom: 16.5,
+        maxPitch: 64,
+        attributionControl: false
+      });
+
+      map.addControl(new maplibregl.NavigationControl({ showCompass: true }), 'top-right');
+      map.addControl(new maplibregl.ScaleControl({ maxWidth: 110, unit: 'metric' }), 'bottom-right');
+      map.addControl(new maplibregl.AttributionControl({
+        compact: true,
+        customAttribution: 'Comunidad Somos Cuencas · IDEAM · IGAC'
+      }), 'bottom-right');
+
+      map.on('load', () => {
+        const styleLayers = (map.getStyle() && map.getStyle().layers) || [];
+        let firstSymbolId = undefined;
+        let firstWaterId = undefined;
+        for (const l of styleLayers) {
+          if (!firstSymbolId && l.type === 'symbol') firstSymbolId = l.id;
+          if (!firstWaterId && l.id.toLowerCase().includes('water')) firstWaterId = l.id;
+          try {
+            if (l.type === 'background') map.setPaintProperty(l.id, 'background-color', '#F4F4EF');
+            else if (l.id === 'water' && l.type === 'fill') map.setPaintProperty(l.id, 'fill-color', '#DCE8EC');
+            else if (l.id.includes('waterway') && l.type === 'line') map.setPaintProperty(l.id, 'line-color', '#C3D7DF');
+          } catch (_) {}
+        }
+
+        map.addSource('dem-hillshade', { type: 'raster-dem', tiles: [TERRARIUM_DEM_TILES], tileSize: 256, maxzoom: 14, encoding: 'terrarium' });
+        map.addSource('dem-terrain', { type: 'raster-dem', tiles: [TERRARIUM_DEM_TILES], tileSize: 256, maxzoom: 14, encoding: 'terrarium' });
+
+        map.addLayer({
+          id: 'andina-hillshade',
+          type: 'hillshade',
+          source: 'dem-hillshade',
+          paint: {
+            'hillshade-illumination-direction': 315,
+            'hillshade-exaggeration': 0.48,
+            'hillshade-shadow-color': '#5C6659',
+            'hillshade-highlight-color': '#FFFFFF',
+            'hillshade-accent-color': '#7A8375'
+          }
+        }, firstWaterId || firstSymbolId);
+
+        map.addSource('cuencas', { type: 'geojson', data: cuencasGeo || EMPTY_FC });
+        map.addSource('main-rivers', { type: 'geojson', data: riosGeo || EMPTY_FC });
+        map.addSource('river-labels', { type: 'geojson', data: buildRiverLabelCollection(riosGeo) });
+        map.addSource('quebradas', { type: 'geojson', data: EMPTY_FC });
+        map.addSource('quebradas-point-labels', { type: 'geojson', data: EMPTY_FC });
+
+        // Fuentes comunitarias (puntos aprobados con clústeres + círculos difusos de 400m)
+        map.addSource('aportes-diffuse', { type: 'geojson', data: EMPTY_FC });
+        map.addSource('aportes-points', {
+          type: 'geojson',
+          data: EMPTY_FC,
+          cluster: true,
+          clusterMaxZoom: 11,
+          clusterRadius: 42
+        });
+
+        map.addLayer({
+          id: 'cuencas-line',
+          type: 'line',
+          source: 'cuencas',
+          paint: {
+            'line-color': '#5F6C5D',
+            'line-width': ['interpolate', ['linear'], ['zoom'], 4.5, 0.45, 8, 0.85, 12, 1.2],
+            'line-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0.28, 8, 0.42, 12, 0.55]
+          }
+        }, firstSymbolId);
+
+        map.addLayer({
+          id: 'main-rivers-fill',
+          type: 'fill',
+          source: 'main-rivers',
+          paint: { 'fill-color': '#1B5872', 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0.68, 8, 0.86, 12, 0.94] }
+        }, firstSymbolId);
+        map.addLayer({
+          id: 'main-rivers-outline',
+          type: 'line',
+          source: 'main-rivers',
+          layout: { 'line-cap': 'round', 'line-join': 'round' },
+          paint: {
+            'line-color': '#1B5872',
+            'line-width': ['interpolate', ['linear'], ['zoom'], 4.5, 1.15, 8, 2.0, 13, 2.9],
+            'line-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0.74, 8, 0.86, 13, 0.94]
+          }
+        }, firstSymbolId);
+
+        map.addLayer({
+          id: 'quebradas-line',
+          type: 'line',
+          source: 'quebradas',
+          layout: { 'line-cap': 'round', 'line-join': 'round' },
+          paint: {
+            'line-color': '#5596A0',
+            'line-width': ['interpolate', ['linear'], ['zoom'], 7.5, 0.85, 10.5, 1.3, 14, 1.9],
+            'line-opacity': 0.88
+          }
+        }, firstSymbolId);
+
+        // Radios difusos de 400 m para afectaciones sensibles
+        map.addLayer({
+          id: 'aportes-diffuse-fill',
+          type: 'fill',
+          source: 'aportes-diffuse',
+          paint: { 'fill-color': '#B94A34', 'fill-opacity': 0.16 }
+        }, firstSymbolId);
+        map.addLayer({
+          id: 'aportes-diffuse-line',
+          type: 'line',
+          source: 'aportes-diffuse',
+          paint: { 'line-color': '#B94A34', 'line-width': 1.6, 'line-dasharray': [2, 2] }
+        }, firstSymbolId);
+
+        // Etiquetas de quebradas y ríos
+        map.addLayer({
+          id: 'quebradas-point-labels',
+          type: 'symbol',
+          source: 'quebradas-point-labels',
+          minzoom: 9.0,
+          layout: {
+            'text-field': ['get', 'nombre'],
+            'text-font': ['Open Sans Italic', 'Montserrat Regular Italic'],
+            'text-size': ['interpolate', ['linear'], ['zoom'], 9.0, 10.5, 13, 12.5],
+            'text-padding': 8,
+            'text-optional': true
+          },
+          paint: { 'text-color': '#185A74', 'text-halo-color': 'rgba(248, 249, 246, 0.96)', 'text-halo-width': 1.7 }
+        });
+
+        map.addLayer({
+          id: 'river-labels-layer',
+          type: 'symbol',
+          source: 'river-labels',
+          minzoom: 5.3,
+          filter: ['any', ['==', ['get', 'rank'], 1], ['all', ['==', ['get', 'rank'], 2], ['>=', ['zoom'], 7.2]], ['>=', ['zoom'], 8.8]],
+          layout: {
+            'text-field': ['get', 'nombre'],
+            'text-font': ['Open Sans Bold', 'Montserrat SemiBold Italic'],
+            'text-size': ['interpolate', ['linear'], ['zoom'], 5.3, 10.5, 10, 12.5],
+            'text-padding': 8,
+            'text-optional': true
+          },
+          paint: { 'text-color': '#15546D', 'text-halo-color': 'rgba(248, 249, 246, 0.94)', 'text-halo-width': 1.8 }
+        });
+
+        // Clústeres comunitarios
+        map.addLayer({
+          id: 'aportes-clusters',
+          type: 'circle',
+          source: 'aportes-points',
+          filter: ['has', 'point_count'],
+          paint: {
+            'circle-color': '#1C1E1D',
+            'circle-radius': ['step', ['get', 'point_count'], 17, 10, 21, 30, 26],
+            'circle-stroke-width': 2.5,
+            'circle-stroke-color': '#FFFFFF'
+          }
+        });
+
+        map.addLayer({
+          id: 'aportes-cluster-count',
+          type: 'symbol',
+          source: 'aportes-points',
+          filter: ['has', 'point_count'],
+          layout: {
+            'text-field': '{point_count_abbreviated}',
+            'text-font': ['Open Sans Bold', 'Montserrat Bold'],
+            'text-size': 12
+          },
+          paint: { 'text-color': '#FFFFFF' }
+        });
+
+        // Marcadores individuales por categoría
+        map.addLayer({
+          id: 'aportes-unclustered',
+          type: 'circle',
+          source: 'aportes-points',
+          filter: ['!', ['has', 'point_count']],
+          paint: {
+            'circle-color': ['get', 'color'],
+            'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 7, 12, 10],
+            'circle-stroke-width': 2.5,
+            'circle-stroke-color': '#FFFFFF'
+          }
+        });
+
+        styleReady = true;
+        map.resize();
+        bindMapInteractions();
+        refreshMapPoints();
+        document.getElementById('mapLoader').classList.add('hidden');
+      });
+    }
+
+    async function loadQuebradasForPoint(lng, lat) {
+      if (!map || !styleReady) return;
+      const detected = detectWatershedAt(lng, lat);
+      const code = detected.codSzh;
+      if (!code || currentZoomQuebradasCode === code) return;
+      currentZoomQuebradasCode = code;
+
+      if (!(code in quebradasCache)) {
+        try {
+          const r = await fetch(`${R2_BASE}/quebradas/${encodeURIComponent(code)}.json`);
+          const raw = r.ok ? await r.json() : null;
+          quebradasCache[code] = raw && Array.isArray(raw.features)
+            ? { type: 'FeatureCollection', features: raw.features.filter(f => Boolean(f && f.geometry)) }
+            : null;
+        } catch (_) {
+          quebradasCache[code] = null;
+        }
+      }
+      const qGeo = quebradasCache[code];
+      map.getSource('quebradas').setData(qGeo || EMPTY_FC);
+      map.getSource('quebradas-point-labels').setData(qGeo ? buildQuebradaLabelCollection(qGeo) : EMPTY_FC);
+    }
+
+    function bindMapInteractions() {
+      const hoverTip = document.getElementById('hoverTip');
+
+      map.on('moveend', () => {
+        if (map.getZoom() >= 9.0) {
+          const c = map.getCenter();
+          loadQuebradasForPoint(c.lng, c.lat);
+        }
+      });
+
+      map.on('mousemove', 'aportes-unclustered', (e) => {
+        map.getCanvas().style.cursor = 'pointer';
+        const f = e.features && e.features[0];
+        if (!f) return;
+        const p = f.properties;
+        hoverTip.innerHTML = `<strong>${escapeHtml(p.titulo)}</strong> · <span>${escapeHtml(p.catLabel)}</span>`;
+        hoverTip.style.display = 'block';
+        hoverTip.style.left = Math.min(e.point.x + 14, map.getContainer().clientWidth - 275) + 'px';
+        hoverTip.style.top  = Math.max(e.point.y - 44, 12) + 'px';
+      });
+
+      map.on('mouseleave', 'aportes-unclustered', () => {
+        map.getCanvas().style.cursor = pickingPinMode ? 'crosshair' : '';
+        hoverTip.style.display = 'none';
+      });
+
+      map.on('click', 'aportes-clusters', async (e) => {
+        const feats = map.queryRenderedFeatures(e.point, { layers: ['aportes-clusters'] });
+        if (!feats.length) return;
+        const clusterId = feats[0].properties.cluster_id;
+        const zoom = await map.getSource('aportes-points').getClusterExpansionZoom(clusterId);
+        map.easeTo({ center: feats[0].geometry.coordinates, zoom });
+      });
+
+      map.on('click', 'aportes-unclustered', (e) => {
+        if (pickingPinMode) return;
+        const f = e.features && e.features[0];
+        if (!f) return;
+        const rep = approvedReports.find(r => r.id === f.properties.id);
+        if (rep) openPointDossier(rep, false);
+      });
+
+      // Clic general en el mapa (para elegir ubicación si está activo el modo pin)
+      map.on('click', (e) => {
+        if (!pickingPinMode) return;
+        setPickerLocation(e.lngLat.lng, e.lngLat.lat);
+      });
+    }
+
+    function refreshMapPoints() {
+      if (!map || !styleReady) return;
+      const filtered = approvedReports.filter(r => {
+        if (!activeCategories.has(r.categoria)) return false;
+        if (selectedBasinFilter && r.codSzh !== selectedBasinFilter) return false;
+        return true;
+      });
+
+      const pointFeatures = [];
+      const diffuseFeatures = [];
+
+      filtered.forEach(r => {
+        const cat = CATEGORIES[r.categoria] || CATEGORIES.cohabitacion;
+        const lng = Number(r.lng);
+        const lat = Number(r.lat);
+        if (!Number.isFinite(lng) || !Number.isFinite(lat)) return;
+
+        if (r.ubicacionDifusa) {
+          diffuseFeatures.push({
+            type: 'Feature',
+            properties: { id: r.id, titulo: r.titulo },
+            geometry: createDiffuseCirclePolygon(lng, lat, 400)
+          });
+        }
+
+        pointFeatures.push({
+          type: 'Feature',
+          properties: {
+            id: r.id,
+            titulo: r.titulo,
+            categoria: r.categoria,
+            catLabel: cat.short,
+            color: cat.color
+          },
+          geometry: { type: 'Point', coordinates: [lng, lat] }
+        });
+      });
+
+      map.getSource('aportes-points').setData({ type: 'FeatureCollection', features: pointFeatures });
+      map.getSource('aportes-diffuse').setData({ type: 'FeatureCollection', features: diffuseFeatures });
+    }
+
+    // =========================================================================
+    // 9. UI DE FILTROS, DETALLE DE PUNTO Y CAPTURA MÓVIL
+    // =========================================================================
+    function renderCategoryFilters() {
+      const listEl = document.getElementById('catFilterList');
+      listEl.innerHTML = Object.values(CATEGORIES).map(cat => {
+        const checked = activeCategories.has(cat.key);
+        return `
+          <label class="cat-filter-row ${checked ? '' : 'unchecked'}">
+            <span class="cat-filter-left">
+              <input type="checkbox" data-cat="${cat.key}" ${checked ? 'checked' : ''} />
+              <span class="cat-dot" style="background:${cat.color}"></span>
+              <span>
+                <div class="cat-name">${cat.label}</div>
+                <div class="cat-sub">${cat.sub}</div>
+              </span>
+            </span>
+            <span class="cat-count" id="count-cat-${cat.key}">0</span>
+          </label>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('input[type="checkbox"]').forEach(chk => {
+        chk.addEventListener('change', () => {
+          const k = chk.dataset.cat;
+          if (chk.checked) activeCategories.add(k);
+          else activeCategories.delete(k);
+          chk.closest('.cat-filter-row').classList.toggle('unchecked', !chk.checked);
+          refreshMapPoints();
+        });
+      });
+    }
+
+    function updateCategoryCounts() {
+      Object.keys(CATEGORIES).forEach(k => {
+        const n = approvedReports.filter(r => r.categoria === k).length;
+        const el = document.getElementById(`count-cat-${k}`);
+        if (el) el.textContent = String(n);
+      });
+    }
+
+    function populateBasinSelect() {
+      const sel = document.getElementById('basinFilterSelect');
+      const mapBasins = new Map();
+      approvedReports.forEach(r => {
+        if (r.codSzh) {
+          const cur = mapBasins.get(r.codSzh) || { nombre: r.nomSzh || `Subzona ${r.codSzh}`, count: 0 };
+          cur.count += 1;
+          mapBasins.set(r.codSzh, cur);
+        }
+      });
+      const opts = [`<option value="">Todas las cuencas (${approvedReports.length})</option>`];
+      mapBasins.forEach((v, code) => {
+        opts.push(`<option value="${code}">${escapeHtml(v.nombre)} (${v.count})</option>`);
+      });
+      sel.innerHTML = opts.join('');
+    }
+
+    function openPointDossier(rep, flyToPoint = false) {
+      selectedReport = rep;
+      const cat = CATEGORIES[rep.categoria] || CATEGORIES.cohabitacion;
+      const box = document.getElementById('pointDossier');
+      const photoBox = document.getElementById('pointPhotoBox');
+
+      photoBox.innerHTML = rep.fotoUrl
+        ? `<img src="${escapeHtml(rep.fotoUrl)}" alt="${escapeHtml(rep.titulo)}" loading="lazy" />`
+        : `<span style="font-size:0.82rem;color:var(--gris-muted);">Sin fotografía adjunta</span>`;
+
+      const pill = document.getElementById('pointCatPill');
+      pill.textContent = cat.label;
+      pill.style.background = cat.color;
+
+      document.getElementById('pointTitle').textContent = rep.titulo;
+      const fechaTxt = rep.fechaTexto || 'Registro comunitario';
+      const cuencaTxt = rep.nomSzh ? `Cuenca: ${rep.nomSzh}` : '';
+      const autorTxt = rep.autorNombre ? `Por: ${rep.autorNombre}` : '';
+      document.getElementById('pointMeta').textContent = [cuencaTxt, autorTxt, fechaTxt].filter(Boolean).join(' · ');
+      document.getElementById('pointDesc').textContent = rep.descripcion || '';
+      document.getElementById('pointPrivacyNote').style.display = rep.ubicacionDifusa ? 'block' : 'none';
+
+      const url = new URL(window.location.href);
+      url.searchParams.set('punto', rep.id);
+      window.history.replaceState({}, '', url.toString());
+
+      const waMsg = `Aporte en la cartografía social de Somos Cuencas: *${rep.titulo}* (${cat.label}${rep.nomSzh ? ` · ${rep.nomSzh}` : ''}). Míralo en el mapa: ${url.toString()}`;
+      document.getElementById('btnSharePointWa').href = `https://wa.me/?text=${encodeURIComponent(waMsg)}`;
+
+      box.classList.add('visible');
+      if (flyToPoint && map && styleReady) {
+        map.flyTo({ center: [Number(rep.lng), Number(rep.lat)], zoom: 13.2 });
+        loadQuebradasForPoint(Number(rep.lng), Number(rep.lat));
+      } else {
+        setTimeout(() => box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+      }
+    }
+
+    function renderCaptureCategoryGrid() {
+      const grid = document.getElementById('catSelectGrid');
+      grid.innerHTML = Object.values(CATEGORIES).map(cat => `
+        <button type="button" class="cat-choice-btn ${cat.key === formCategory ? 'selected' : ''}" data-choice="${cat.key}">
+          <div class="cat-card-top" style="display:flex;align-items:center;gap:0.45rem;font-family:var(--font-display);font-size:0.84rem;font-weight:600;">
+            <span style="width:9px;height:9px;border-radius:50%;background:${cat.color};flex-shrink:0;"></span>
+            <span>${cat.label}</span>
+          </div>
+          <div class="cat-sub">${cat.sub}</div>
+        </button>
+      `).join('');
+
+      grid.querySelectorAll('.cat-choice-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          formCategory = btn.dataset.choice;
+          grid.querySelectorAll('.cat-choice-btn').forEach(b => b.classList.toggle('selected', b.dataset.choice === formCategory));
+          // Protección por defecto para afectaciones sensibles
+          const isAlert = formCategory === 'afectacion';
+          document.getElementById('chkUbicacionDifusa').checked = isAlert;
+          document.getElementById('chkAnonimo').checked = isAlert;
+        });
+      });
+    }
+
+    function setFormLocation(lng, lat) {
+      const detected = detectWatershedAt(lng, lat);
+      formLocation = {
+        lat: Number(lat.toFixed(6)),
+        lng: Number(lng.toFixed(6)),
+        codSzh: detected.codSzh,
+        nomSzh: detected.nomSzh
+      };
+      document.getElementById('detectedBasinPill').textContent =
+        `Ubicación lista (${formLocation.lat}, ${formLocation.lng}) · Cuenca: ${formLocation.nomSzh}`;
+    }
+
+    function setPickerLocation(lng, lat) {
+      if (!map) return;
+      if (!pickerMarker) {
+        pickerMarker = new maplibregl.Marker({ color: '#B94A34', draggable: true })
+          .setLngLat([lng, lat])
+          .addTo(map);
+        pickerMarker.on('dragend', () => {
+          const p = pickerMarker.getLngLat();
+          setFormLocation(p.lng, p.lat);
+        });
+      } else {
+        pickerMarker.setLngLat([lng, lat]);
+      }
+      setFormLocation(lng, lat);
+    }
+
+    function exitPinPickerMode(reopenModal = true) {
+      pickingPinMode = false;
+      document.getElementById('pinPickerBar').classList.remove('visible');
+      if (map) map.getCanvas().style.cursor = '';
+      if (pickerMarker) {
+        pickerMarker.remove();
+        pickerMarker = null;
+      }
+      if (reopenModal) {
+        document.getElementById('captureModal').classList.add('open');
+      }
+    }
+
+    // =========================================================================
+    // 10. MODERACIÓN DE ADMINISTRADOR (alejoblancop@gmail.com)
+    // =========================================================================
+    function renderModerationList() {
+      const container = document.getElementById('modListContainer');
+      const list = modTab === 'pendientes' ? pendingReports : approvedReports;
+
+      if (!list.length) {
+        container.innerHTML = `<p style="font-size:0.85rem;color:var(--gris-muted);padding:1rem 0;">No hay aportes en esta bandeja.</p>`;
+        return;
+      }
+
+      container.innerHTML = list.map(rep => {
+        const cat = CATEGORIES[rep.categoria] || CATEGORIES.cohabitacion;
+        return `
+          <div class="mod-item" data-id="${rep.id}">
+            <img class="mod-thumb" src="${escapeHtml(rep.fotoUrl || '')}" alt="" />
+            <div>
+              <span class="point-cat-pill" style="background:${cat.color};font-size:0.66rem;padding:0.15rem 0.5rem;">${cat.label}</span>
+              <div style="font-family:var(--font-display);font-weight:700;font-size:0.95rem;margin-top:0.25rem;">${escapeHtml(rep.titulo)}</div>
+              <div style="font-size:0.75rem;color:var(--gris-muted);margin-top:0.15rem;">
+                Cuenca: <strong>${escapeHtml(rep.nomSzh || '—')}</strong> · Coords: ${rep.lat}, ${rep.lng} ${rep.ubicacionDifusa ? '(Difusa 400m)' : '(Exacta)'}
+              </div>
+              <div style="font-size:0.74rem;color:var(--gris-muted);">
+                Autor: ${escapeHtml(rep.autorNombre || '')} (${escapeHtml(rep.autorEmail || '')})
+              </div>
+              <p style="font-size:0.8rem;color:var(--gris-grafito);margin-top:0.35rem;">${escapeHtml(rep.descripcion || '')}</p>
+              <div class="mod-actions">
+                ${modTab === 'pendientes'
+                  ? `<button type="button" class="tool-btn is-primary" data-mod-act="approve" data-id="${rep.id}" style="height:32px;">Aprobar y publicar</button>`
+                  : ''}
+                <button type="button" class="tool-btn is-terracota" data-mod-act="delete" data-id="${rep.id}" style="height:32px;">Eliminar</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-mod-act]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = btn.dataset.id;
+          const act = btn.dataset.modAct;
+          btn.disabled = true;
+          try {
+            if (act === 'approve') {
+              await updateDoc(doc(db, 'aportes_cuencas', id), { estado: 'aprobado' });
+            } else if (act === 'delete') {
+              await deleteDoc(doc(db, 'aportes_cuencas', id));
+            }
+            await Promise.all([loadApprovedReports(), loadAdminPending()]);
+            renderModerationList();
+          } catch (err) {
+            alert('Error actualizando el registro: ' + err.message);
+            btn.disabled = false;
+          }
+        });
+      });
+    }
+
+    // =========================================================================
+    // 11. EVENTOS DE AUTENTICACIÓN, FORMULARIO, PWA E INTERFAZ
+    // =========================================================================
+    getRedirectResult(auth).catch(() => {});
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      isAdminUser = Boolean(user && user.email === ADMIN_EMAIL);
+
+      const statusTxt = document.getElementById('authStatusText');
+      const btnIn = document.getElementById('btnGoogleSignIn');
+      const btnOut = document.getElementById('btnGoogleSignOut');
+      const modBtn = document.getElementById('btnOpenMod');
+
+      if (user) {
+        statusTxt.innerHTML = `Conectado como <strong>${escapeHtml(user.displayName || user.email)}</strong>`;
+        btnIn.style.display = 'none';
+        btnOut.style.display = 'inline-flex';
+        if (isAdminUser) {
+          await loadAdminPending();
+        } else {
+          modBtn.style.display = 'none';
+        }
+        await syncOfflineQueue();
+      } else {
+        statusTxt.textContent = 'Inicia sesión con Google para enviar aportes (se publican tras revisión comunitaria).';
+        btnIn.style.display = 'inline-flex';
+        btnOut.style.display = 'none';
+        modBtn.style.display = 'none';
+      }
+    });
+
+    document.getElementById('btnGoogleSignIn').addEventListener('click', async () => {
+      try {
+        await signInWithPopup(auth, googleProvider);
+      } catch (err) {
+        if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/cancelled-popup-request')) {
+          await signInWithRedirect(auth, googleProvider);
+        } else {
+          document.getElementById('formFeedback').textContent = 'No se pudo iniciar sesión: ' + err.message;
+        }
+      }
+    });
+
+    document.getElementById('btnGoogleSignOut').addEventListener('click', () => signOut(auth));
+
+    // Foto: compresión en cliente + limpieza EXIF
+    document.getElementById('inputFoto').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const badge = document.getElementById('exifBadge');
+      const wrap = document.getElementById('photoPreviewWrap');
+      const img = document.getElementById('photoPreviewImg');
+      badge.textContent = 'Procesando y limpiando metadatos EXIF…';
+      wrap.classList.add('visible');
+
+      try {
+        const res = await compressAndStripExif(file, 1280, 0.80);
+        formPhotoBlob = res.blob;
+        formPhotoMime = res.mime;
+        img.src = URL.createObjectURL(res.blob);
+        const kb = Math.round(res.blob.size / 1024);
+        badge.textContent = `EXIF limpio · ${res.width}×${res.height} px · ${kb} KB`;
+      } catch (err) {
+        formPhotoBlob = null;
+        badge.textContent = err.message;
+      }
+    });
+
+    // GPS en el formulario
+    document.getElementById('btnFormGps').addEventListener('click', () => {
+      const pill = document.getElementById('detectedBasinPill');
+      if (!navigator.geolocation) {
+        pill.textContent = 'Tu navegador no admite GPS. Usa «Ajustar pin en el mapa».';
+        return;
+      }
+      pill.textContent = 'Obteniendo coordenadas GPS…';
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          setFormLocation(pos.coords.longitude, pos.coords.latitude);
+          if (map && styleReady) {
+            map.flyTo({ center: [pos.coords.longitude, pos.coords.latitude], zoom: 13.5 });
+          }
+        },
+        () => {
+          pill.textContent = 'No se pudo leer el GPS. Pulsa «Ajustar pin en el mapa».';
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    });
+
+    // Modo selector de pin sobre el mapa
+    document.getElementById('btnFormPickMap').addEventListener('click', () => {
+      document.getElementById('captureModal').classList.remove('open');
+      pickingPinMode = true;
+      document.getElementById('pinPickerBar').classList.add('visible');
+      if (map) {
+        map.getCanvas().style.cursor = 'crosshair';
+        const center = formLocation ? [formLocation.lng, formLocation.lat] : [map.getCenter().lng, map.getCenter().lat];
+        setPickerLocation(center[0], center[1]);
+      }
+    });
+
+    document.getElementById('btnConfirmPin').addEventListener('click', () => exitPinPickerMode(true));
+    document.getElementById('btnCancelPin').addEventListener('click', () => exitPinPickerMode(true));
+
+    // Envío del formulario (online o guardado en cola offline IndexedDB)
+    document.getElementById('captureForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fb = document.getElementById('formFeedback');
+      fb.style.color = '#8A232D';
+      fb.textContent = '';
+
+      if (!currentUser) {
+        fb.textContent = 'Primero inicia sesión con tu cuenta de Google arriba.';
+        return;
+      }
+      if (!formPhotoBlob) {
+        fb.textContent = 'Adjunta o toma una fotografía antes de enviar.';
+        return;
+      }
+      if (!formLocation) {
+        fb.textContent = 'Define la ubicación con tu GPS o ajustando el pin en el mapa.';
+        return;
+      }
+
+      const titulo = document.getElementById('inputTitulo').value.trim();
+      const descripcion = document.getElementById('inputDesc').value.trim();
+      const ubicacionDifusa = document.getElementById('chkUbicacionDifusa').checked;
+      const anonimo = document.getElementById('chkAnonimo').checked;
+
+      // Si pide ubicación difusa, desplazamos ligeramente el centro guardado (~120 m) para mayor resguardo
+      let saveLat = formLocation.lat;
+      let saveLng = formLocation.lng;
+      if (ubicacionDifusa) {
+        const angle = Math.random() * 2 * Math.PI;
+        const offsetDeg = 0.0011; // ~120 m dentro del círculo de 400 m
+        saveLat = Number((saveLat + offsetDeg * Math.sin(angle)).toFixed(5));
+        saveLng = Number((saveLng + offsetDeg * Math.cos(angle)).toFixed(5));
+      }
+
+      const now = new Date();
+      const fechaTexto = now.toLocaleDateString('es-CO', { year: 'numeric', month: 'short', day: 'numeric' });
+
+      const payload = {
+        categoria: formCategory,
+        titulo,
+        descripcion,
+        lat: saveLat,
+        lng: saveLng,
+        codSzh: formLocation.codSzh,
+        nomSzh: formLocation.nomSzh,
+        ubicacionDifusa,
+        anonimo,
+        fechaTexto
+      };
+
+      const submitBtn = document.getElementById('btnSubmitCapture');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Enviando…';
+
+      try {
+        if (!navigator.onLine) throw new Error('offline');
+        await uploadSingleReport(payload, formPhotoBlob, formPhotoMime);
+        fb.style.color = '#3F5339';
+        fb.textContent = '¡Reporte enviado! Quedó en revisión comunitaria y pronto aparecerá en el mapa.';
+        if (isAdminUser) await loadAdminPending();
+        setTimeout(() => {
+          document.getElementById('captureModal').classList.remove('open');
+          document.getElementById('captureForm').reset();
+          document.getElementById('photoPreviewWrap').classList.remove('visible');
+          formPhotoBlob = null;
+          fb.textContent = '';
+        }, 1600);
+      } catch (err) {
+        // Guardar en cola local sin conexión (IndexedDB)
+        await enqueueOfflineReport({
+          payload,
+          photoBlob: formPhotoBlob,
+          photoMime: formPhotoMime,
+          savedAt: now.toISOString()
+        });
+        await updateOfflineBanner();
+        fb.style.color = '#6E451B';
+        fb.textContent = 'Sin señal de internet: tu reporte y la foto quedaron guardados en este teléfono y se subirán automáticamente cuando vuelva la conexión.';
+        setTimeout(() => {
+          document.getElementById('captureModal').classList.remove('open');
+          document.getElementById('captureForm').reset();
+          document.getElementById('photoPreviewWrap').classList.remove('visible');
+          formPhotoBlob = null;
+          fb.textContent = '';
+        }, 2200);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Enviar reporte';
+      }
+    });
+
+    // Controles generales
+    document.getElementById('btnOpenCapture').addEventListener('click', () => {
+      document.getElementById('captureModal').classList.add('open');
+    });
+    document.getElementById('btnCloseCapture').addEventListener('click', () => {
+      document.getElementById('captureModal').classList.remove('open');
+    });
+    document.getElementById('btnCancelCapture').addEventListener('click', () => {
+      document.getElementById('captureModal').classList.remove('open');
+    });
+
+    document.getElementById('btnOpenMod').addEventListener('click', () => {
+      document.getElementById('modModal').classList.add('open');
+      renderModerationList();
+    });
+    document.getElementById('btnCloseMod').addEventListener('click', () => {
+      document.getElementById('modModal').classList.remove('open');
+    });
+    document.getElementById('tabModPendientes').addEventListener('click', () => {
+      modTab = 'pendientes';
+      document.getElementById('tabModPendientes').classList.add('active-oscuro');
+      document.getElementById('tabModAprobados').classList.remove('active-oscuro');
+      renderModerationList();
+    });
+    document.getElementById('tabModAprobados').addEventListener('click', () => {
+      modTab = 'aprobados';
+      document.getElementById('tabModAprobados').classList.add('active-oscuro');
+      document.getElementById('tabModPendientes').classList.remove('active-oscuro');
+      renderModerationList();
+    });
+
+    document.getElementById('btnCatAll').addEventListener('click', () => {
+      activeCategories = new Set(Object.keys(CATEGORIES));
+      renderCategoryFilters();
+      updateCategoryCounts();
+      refreshMapPoints();
+    });
+    document.getElementById('btnCatNone').addEventListener('click', () => {
+      activeCategories.clear();
+      renderCategoryFilters();
+      updateCategoryCounts();
+      refreshMapPoints();
+    });
+
+    document.getElementById('basinFilterSelect').addEventListener('change', (e) => {
+      selectedBasinFilter = e.target.value;
+      refreshMapPoints();
+      if (selectedBasinFilter && szhBounds[selectedBasinFilter] && map) {
+        map.fitBounds(szhBounds[selectedBasinFilter], { padding: { top: 54, bottom: 54, left: 48, right: 48 }, maxZoom: 11.4 });
+      }
+    });
+
+    document.getElementById('toggleQuebradas').addEventListener('change', (e) => {
+      if (!map || !styleReady) return;
+      const vis = e.target.checked ? 'visible' : 'none';
+      ['quebradas-line', 'quebradas-point-labels'].forEach(id => {
+        if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', vis);
+      });
+    });
+
+    document.getElementById('btnFocusPointMap').addEventListener('click', () => {
+      if (!selectedReport || !map) return;
+      document.getElementById('visorCaja').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      map.flyTo({ center: [Number(selectedReport.lng), Number(selectedReport.lat)], zoom: 14 });
+    });
+
+    document.getElementById('btnCopyPointLink').addEventListener('click', async () => {
+      const btn = document.getElementById('btnCopyPointLink');
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        btn.textContent = 'Enlace copiado';
+        setTimeout(() => { btn.textContent = 'Copiar enlace'; }, 1800);
+      } catch (_) {}
+    });
+
+    document.getElementById('btnClosePointDossier').addEventListener('click', () => {
+      document.getElementById('pointDossier').classList.remove('visible');
+      const url = new URL(window.location.href);
+      url.searchParams.delete('punto');
+      window.history.replaceState({}, '', url.toString());
+    });
+
+    // Buscador rápido
+    const searchInput = document.getElementById('searchInput');
+    const searchClear = document.getElementById('searchClear');
+    const searchResults = document.getElementById('searchResults');
+    searchInput.addEventListener('input', () => {
+      const q = normText(searchInput.value);
+      searchClear.classList.toggle('visible', q.length > 0);
+      if (q.length < 2) { searchResults.classList.remove('open'); return; }
+      const matches = [];
+      for (const [code, rec] of Object.entries(saludDict)) {
+        if (normText(rec.nombre).includes(q)) matches.push({ kind: 'cuenca', code, main: rec.nombre, sub: 'Cuenca hidrográfica' });
+        if (matches.length >= 4) break;
+      }
+      for (const m of mpiosList) {
+        if (normText(m.n).includes(q) || normText(m.d).includes(q)) {
+          matches.push({ kind: 'mpio', mpio: m, main: m.n, sub: `${m.d} · Municipio` });
+          if (matches.length >= 9) break;
+        }
+      }
+      if (!matches.length) {
+        searchResults.innerHTML = '<div style="padding:0.7rem;font-size:0.8rem;color:var(--gris-muted);">Sin coincidencias.</div>';
+        searchResults.classList.add('open');
+        return;
+      }
+      searchResults.innerHTML = matches.map((it, i) => `
+        <button type="button" class="search-item" data-idx="${i}">
+          <div>
+            <div class="search-item-main">${escapeHtml(it.main)}</div>
+            <div class="search-item-sub">${escapeHtml(it.sub)}</div>
+          </div>
+          <span class="search-tag ${it.kind}">${it.kind === 'mpio' ? 'Municipio' : 'Cuenca'}</span>
+        </button>
+      `).join('');
+      searchResults.classList.add('open');
+      searchResults.querySelectorAll('.search-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const picked = matches[Number(btn.dataset.idx)];
+          searchInput.value = picked.main;
+          searchResults.classList.remove('open');
+          if (picked.kind === 'cuenca' && szhBounds[picked.code]) {
+            map.fitBounds(szhBounds[picked.code], { padding: { top: 54, bottom: 54, left: 48, right: 48 }, maxZoom: 11.4 });
+          } else if (picked.kind === 'mpio') {
+            map.flyTo({ center: [picked.mpio.lng, picked.mpio.lat], zoom: 12 });
+            loadQuebradasForPoint(picked.mpio.lng, picked.mpio.lat);
+          }
+        });
+      });
+    });
+    searchClear.addEventListener('click', () => {
+      searchInput.value = '';
+      searchClear.classList.remove('visible');
+      searchResults.classList.remove('open');
+    });
+
+    // Herramientas mapa
+    document.getElementById('btnGeo').addEventListener('click', () => {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition((pos) => {
+        if (map && styleReady) {
+          map.flyTo({ center: [pos.coords.longitude, pos.coords.latitude], zoom: 13 });
+          loadQuebradasForPoint(pos.coords.longitude, pos.coords.latitude);
+        }
+      });
+    });
+
+    let showRelief = true;
+    document.getElementById('btnRelieve').addEventListener('click', (e) => {
+      showRelief = !showRelief;
+      e.currentTarget.classList.toggle('active-verde', showRelief);
+      if (map && styleReady && map.getLayer('andina-hillshade')) {
+        map.setLayoutProperty('andina-hillshade', 'visibility', showRelief ? 'visible' : 'none');
+      }
+    });
+
+    let is3D = false;
+    document.getElementById('btn3D').addEventListener('click', (e) => {
+      is3D = !is3D;
+      e.currentTarget.classList.toggle('active-azul', is3D);
+      if (!map || !styleReady) return;
+      if (is3D) {
+        map.setTerrain({ source: 'dem-terrain', exaggeration: 1.6 });
+        map.easeTo({ pitch: 50, duration: 700 });
+      } else {
+        map.setTerrain(null);
+        map.easeTo({ pitch: 0, bearing: 0, duration: 600 });
+      }
+    });
+
+    document.getElementById('btnColombia').addEventListener('click', () => {
+      if (map && styleReady) map.fitBounds(COLOMBIA_BOUNDS, { padding: { top: 44, bottom: 44, left: 44, right: 44 } });
+    });
+
+    let isFullscreen = false;
+    document.getElementById('btnAmpliar').addEventListener('click', (e) => {
+      isFullscreen = !isFullscreen;
+      document.getElementById('visorCaja').classList.toggle('is-fullscreen', isFullscreen);
+      document.body.classList.toggle('scroll-bloqueado', isFullscreen);
+      e.currentTarget.classList.toggle('active-oscuro', isFullscreen);
+      e.currentTarget.textContent = isFullscreen ? 'Contraer' : 'Ampliar';
+      if (map) setTimeout(() => map.resize(), 80);
+    });
+
+    document.getElementById('btnCapasMovil').addEventListener('click', (e) => {
+      const collapsed = document.getElementById('railCapas').classList.toggle('collapsed-mobile');
+      e.currentTarget.setAttribute('aria-expanded', !collapsed ? 'true' : 'false');
+      e.currentTarget.classList.toggle('active-oscuro', !collapsed);
+      if (map) setTimeout(() => map.resize(), 60);
+    });
+
+    // Menú móvil del header
+    const btnMenu = document.getElementById('btn-menu-movil');
+    const navPrincipal = document.getElementById('nav-principal');
+    if (btnMenu && navPrincipal) {
+      btnMenu.addEventListener('click', () => {
+        const abierto = navPrincipal.classList.toggle('abierto');
+        btnMenu.setAttribute('aria-expanded', abierto ? 'true' : 'false');
+      });
+    }
+
+    // Sincronización online/offline + registro Service Worker + instalación PWA
+    window.addEventListener('online', syncOfflineQueue);
+    window.addEventListener('offline', updateOfflineBanner);
+    document.getElementById('btnSyncOffline').addEventListener('click', syncOfflineQueue);
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById('btnInstallPwa').style.display = 'inline-flex';
+    });
+
+    document.getElementById('btnInstallPwa').addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById('btnInstallPwa').style.display = 'none';
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+
+    initApp();
+  </script>
+</body>
+</html>

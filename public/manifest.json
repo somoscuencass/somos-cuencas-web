@@ -1,0 +1,20 @@
+{
+  "name": "Somos Cuencas · Participa",
+  "short_name": "Participa",
+  "description": "Cartografía social comunitaria del agua y el territorio en Colombia. Mapea sistemas de cohabitación, afectaciones, restauraciones y memoria hídrica.",
+  "start_url": "/participa.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F8F9F6",
+  "theme_color": "#647759",
+  "lang": "es-CO",
+  "icons": [
+    {
+      "src": "/logo-somos-cuencas-horizontal-color.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
