@@ -595,6 +595,43 @@
     .conv-event-dot { width: 11px; height: 11px; border-radius: 50%; background: #B17F4D; border: 2px solid #1C1E1D; }
     .conv-rio { width: 16px; height: 3px; border-radius: 999px; background: #1B5872; }
     .conv-quebrada { width: 16px; height: 2px; background: #5596A0; }
+    .conv-cauce { width: 16px; height: 3px; border-radius: 999px; background: #C84B31; }
+
+    /* Píldora flotante al tocar un río o quebrada en modo exploración */
+    .stream-explore-bar {
+      position: absolute;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      z-index: 18;
+      display: none;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.48rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid #C84B31;
+      background: rgba(28, 30, 29, 0.94);
+      backdrop-filter: blur(6px);
+      color: #FFFFFF;
+      font-family: var(--font-display);
+      font-size: 0.77rem;
+      font-weight: 600;
+      box-shadow: 0 6px 20px rgba(28, 30, 29, 0.25);
+      max-width: calc(100% - 24px);
+    }
+    .stream-explore-bar.visible { display: inline-flex; }
+    .stream-explore-bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .stream-explore-bar button {
+      border: none;
+      background: rgba(255,255,255,0.16);
+      color: #FFFFFF;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-size: 0.9rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
     .visor-ayuda-txt { font-family: var(--font-sans); font-size: 0.73rem; font-weight: 400; color: var(--gris-muted); }
 
     /* ========================================================================
@@ -1507,13 +1544,16 @@
                 <div class="loader-msg" id="loaderMsg">Cargando red hídrica y aportes comunitarios…</div>
               </div>
 
-              <!-- Barra flotante de ajuste manual de ubicación -->
+              <!-- Barra flotante de ajuste manual de ubicación y selección de cauce -->
               <div class="pin-picker-bar" id="pinPickerBar">
                 <div class="pin-picker-top">
-                  <span class="pin-picker-status" id="pinPickerStatus">Toca el mapa o arrastra el pin rojo</span>
+                  <span class="pin-picker-status" id="pinPickerStatus">Toca un río, quebrada o punto en el mapa</span>
                   <div class="pin-picker-actions">
                     <button type="button" class="tool-btn" id="btnPinMyGps" style="height:30px;padding:0 0.65rem;" title="Centrar en mi ubicación GPS actual">
                       Mi GPS
+                    </button>
+                    <button type="button" class="tool-btn" id="btnPinClearStream" style="display:none;height:30px;padding:0 0.65rem;background:rgba(200,75,49,0.22);color:#FFD6CE;border-color:#C84B31;" title="Quitar selección del río o quebrada">
+                      Quitar cauce
                     </button>
                     <button type="button" class="tool-btn is-primary" id="btnConfirmPin" style="height:30px;padding:0 0.7rem;">
                       Confirmar ubicación
@@ -1529,13 +1569,19 @@
                     type="search"
                     id="pinSearchInput"
                     class="pin-search-input"
-                    placeholder="Ir a municipio, cuenca, río o quebrada…"
+                    placeholder="Ir a municipio, vereda o cuenca para acercar las quebradas…"
                     autocomplete="off"
-                    aria-label="Buscar municipio, cuenca, río o quebrada para ubicar el marcador"
+                    aria-label="Buscar municipio, vereda o cuenca para ubicar el marcador"
                   />
                   <button type="button" id="pinSearchClear" class="search-clear" aria-label="Limpiar búsqueda de ubicación">×</button>
                   <div class="pin-search-results" id="pinSearchResults" role="listbox"></div>
                 </div>
+              </div>
+
+              <!-- Píldora flotante cuando se subraya un cauce en rojo en modo exploración -->
+              <div class="stream-explore-bar" id="streamExploreBar" role="status">
+                <span id="streamExploreText">Cauce seleccionado</span>
+                <button type="button" id="btnClearExploreStream" aria-label="Quitar selección de cauce">×</button>
               </div>
 
               <div class="map-hover-tip" id="hoverTip"></div>
@@ -1551,8 +1597,9 @@
               <span class="conv-item"><span class="conv-event-dot"></span>Próximo encuentro</span>
               <span class="conv-item"><span class="conv-rio"></span>Ríos</span>
               <span class="conv-item"><span class="conv-quebrada"></span>Quebradas</span>
+              <span class="conv-item"><span class="conv-cauce"></span>Cauce seleccionado</span>
             </div>
-            <span class="visor-ayuda-txt">Explora el muro abajo o toca un marcador</span>
+            <span class="visor-ayuda-txt">Toca cualquier río, quebrada o marcador</span>
           </div>
         </div>
 
@@ -1770,15 +1817,16 @@
             <label class="form-label">4. Ubicación en la cuenca, río o quebrada *</label>
             <div class="loc-row">
               <button type="button" class="tool-btn is-primary" id="btnFormGps">Usar mi GPS actual</button>
-              <button type="button" class="tool-btn" id="btnFormPickMap">Ajustar pin en el mapa</button>
+              <button type="button" class="tool-btn" id="btnFormPickMap">Tocar río, quebrada o punto en el mapa</button>
             </div>
             <div class="detected-basin-pill" id="detectedBasinPill">
-              Aún sin coordenadas: pulsa «Usar mi GPS actual» o «Ajustar pin en el mapa».
+              Aún sin coordenadas: pulsa «Usar mi GPS actual» o «Tocar río, quebrada o punto en el mapa».
             </div>
 
             <div style="margin-top:0.55rem;">
-              <label class="form-label" for="inputCauceNombre" style="font-size:0.75rem;">Río o quebrada asociada (detectado automáticamente o editable)</label>
-              <input type="text" id="inputCauceNombre" class="text-input" maxlength="90" placeholder="Ej. Río Subia o Quebrada Chuscal" />
+              <label class="form-label" for="inputCauceNombre" style="font-size:0.75rem;">Río o quebrada asociada</label>
+              <input type="text" id="inputCauceNombre" class="text-input" maxlength="90" placeholder="Toca el cauce en el mapa para subrayarlo en rojo o escríbelo aquí" />
+              <div class="form-hint" id="cauceFieldHint">Si el contenido trata sobre un río o quebrada, tócalo en el mapa para subrayarlo en rojo y evitar confusiones con nombres repetidos.</div>
             </div>
           </div>
 
@@ -2169,11 +2217,59 @@
       return best;
     }
 
+    function nearestPointOnSegment(lng, lat, lng1, lat1, lng2, lat2) {
+      const rad = Math.PI / 180;
+      const kx = 111320 * Math.cos(lat * rad);
+      const ky = 110540;
+      const px = lng * kx, py = lat * ky;
+      const ax = lng1 * kx, ay = lat1 * ky;
+      const bx = lng2 * kx, by = lat2 * ky;
+      const dx = bx - ax, dy = by - ay;
+      const lenSq = dx * dx + dy * dy;
+      let t = lenSq === 0 ? 0 : ((px - ax) * dx + (py - ay) * dy) / lenSq;
+      t = Math.max(0, Math.min(1, t));
+      const cx = ax + t * dx, cy = ay + t * dy;
+      return {
+        distance: Math.hypot(px - cx, py - cy),
+        point: [lng1 + t * (lng2 - lng1), lat1 + t * (lat2 - lat1)]
+      };
+    }
+
+    function nearestPointOnGeom(lng, lat, geom) {
+      if (!geom || !geom.coordinates) return null;
+      let bestD = Infinity, bestP = [lng, lat];
+      const scan = (coords) => {
+        for (let i = 0; i < coords.length - 1; i++) {
+          const r = nearestPointOnSegment(lng, lat, coords[i][0], coords[i][1], coords[i + 1][0], coords[i + 1][1]);
+          if (r.distance < bestD) { bestD = r.distance; bestP = r.point; }
+        }
+      };
+      if (geom.type === 'LineString') scan(geom.coordinates);
+      else if (geom.type === 'MultiLineString') geom.coordinates.forEach(scan);
+      else if (geom.type === 'Polygon') geom.coordinates.forEach(scan);
+      else if (geom.type === 'MultiPolygon') geom.coordinates.forEach(p => p.forEach(scan));
+      return Number.isFinite(bestD) ? { distance: bestD, point: bestP } : null;
+    }
+
+    function buildStreamCompositeKey(codSzh, cauceNombre) {
+      const norm = normText(cauceNombre);
+      if (!norm) return '';
+      return codSzh ? `${codSzh}_${norm}` : norm;
+    }
+
+    function getReportStreamKey(r) {
+      if (!r) return '';
+      if (r.cauceKey) return r.cauceKey;
+      const norm = r.cauceNorm || normText(r.cauceNombre);
+      if (!norm) return '';
+      return r.codSzh ? `${r.codSzh}_${norm}` : norm;
+    }
+
     // Detecta el río o quebrada con nombre oficial más cercano al pin (dentro de 2.5 km)
     function detectNearestStream(lng, lat, codSzh) {
       let bestName = '';
       let bestTipo = '';
-      let bestDist = 2500; // radio máximo 2.5 km
+      let bestDist = 2500;
 
       const qGeo = codSzh ? quebradasCache[codSzh] : null;
       if (qGeo && qGeo.features) {
@@ -2856,6 +2952,7 @@
         map.addSource('river-labels', { type: 'geojson', data: buildRiverLabelCollection(riosGeo) });
         map.addSource('quebradas', { type: 'geojson', data: EMPTY_FC });
         map.addSource('quebradas-point-labels', { type: 'geojson', data: EMPTY_FC });
+        map.addSource('highlighted-stream', { type: 'geojson', data: EMPTY_FC });
 
         map.addSource('aportes-diffuse', { type: 'geojson', data: EMPTY_FC });
         map.addSource('eventos-points', { type: 'geojson', data: EMPTY_FC });
@@ -2905,6 +3002,40 @@
             'line-color': '#5596A0',
             'line-width': ['interpolate', ['linear'], ['zoom'], 7.5, 0.85, 10.5, 1.3, 14, 1.9],
             'line-opacity': 0.88
+          }
+        }, firstSymbolId);
+
+        // Cauce seleccionado en rojo terracota (#C84B31) con halo blanco
+        map.addLayer({
+          id: 'highlighted-stream-casing',
+          type: 'line',
+          source: 'highlighted-stream',
+          layout: { 'line-cap': 'round', 'line-join': 'round' },
+          paint: {
+            'line-color': '#FFFFFF',
+            'line-width': ['interpolate', ['linear'], ['zoom'], 7, 5.2, 14, 7.8],
+            'line-opacity': 0.92
+          }
+        }, firstSymbolId);
+        map.addLayer({
+          id: 'highlighted-stream-fill',
+          type: 'fill',
+          source: 'highlighted-stream',
+          filter: ['==', ['geometry-type'], 'Polygon'],
+          paint: {
+            'fill-color': '#C84B31',
+            'fill-opacity': 0.92
+          }
+        }, firstSymbolId);
+        map.addLayer({
+          id: 'highlighted-stream-line',
+          type: 'line',
+          source: 'highlighted-stream',
+          layout: { 'line-cap': 'round', 'line-join': 'round' },
+          paint: {
+            'line-color': '#C84B31',
+            'line-width': ['interpolate', ['linear'], ['zoom'], 7, 3.0, 14, 4.6],
+            'line-opacity': 1
           }
         }, firstSymbolId);
 
@@ -3040,6 +3171,45 @@
       return code;
     }
 
+    function highlightStreamFeatureOnMap(streamFeature, codSzh) {
+      if (!map || !styleReady || !streamFeature) return null;
+      const rawName = getStreamName(streamFeature.properties);
+      const normWanted = normText(rawName);
+      const collected = [];
+
+      if (rawName !== 'Cauce sin nombre oficial') {
+        const qGeo = codSzh ? quebradasCache[codSzh] : null;
+        if (qGeo && qGeo.features) {
+          qGeo.features.forEach(f => {
+            if (normText(getStreamName(f.properties)) === normWanted) collected.push(f);
+          });
+        }
+        if (riosGeo && riosGeo.features) {
+          riosGeo.features.forEach(f => {
+            if (normText(getStreamName(f.properties)) === normWanted) collected.push(f);
+          });
+        }
+      }
+      if (collected.length === 0) collected.push(streamFeature);
+
+      map.getSource('highlighted-stream').setData({
+        type: 'FeatureCollection',
+        features: collected
+      });
+
+      return { rawName, collected };
+    }
+
+    function clearHighlightedStream() {
+      if (map && styleReady && map.getSource('highlighted-stream')) {
+        map.getSource('highlighted-stream').setData(EMPTY_FC);
+      }
+      const expBar = document.getElementById('streamExploreBar');
+      if (expBar) expBar.classList.remove('visible');
+      const pinClearBtn = document.getElementById('btnPinClearStream');
+      if (pinClearBtn) pinClearBtn.style.display = 'none';
+    }
+
     function bindMapInteractions() {
       const hoverTip = document.getElementById('hoverTip');
 
@@ -3048,6 +3218,27 @@
           const c = map.getCenter();
           loadQuebradasForPoint(c.lng, c.lat);
         }
+      });
+
+      // Hover en ríos y quebradas (tanto en modo exploración como al elegir pin)
+      ['quebradas-line', 'main-rivers-fill', 'main-rivers-outline'].forEach(lyr => {
+        map.on('mousemove', lyr, (e) => {
+          map.getCanvas().style.cursor = 'pointer';
+          const f = e.features && e.features[0];
+          if (!f) return;
+          const sName = getStreamName(f.properties);
+          const actionHint = pickingPinMode
+            ? 'Toca para seleccionar este cauce en rojo'
+            : 'Clic para subrayar y ver sus contenidos';
+          hoverTip.innerHTML = `<strong>${escapeHtml(sName)}</strong> · <span>${actionHint}</span>`;
+          hoverTip.style.display = 'block';
+          hoverTip.style.left = Math.min(e.point.x + 14, map.getContainer().clientWidth - 285) + 'px';
+          hoverTip.style.top  = Math.max(e.point.y - 44, 12) + 'px';
+        });
+        map.on('mouseleave', lyr, () => {
+          map.getCanvas().style.cursor = pickingPinMode ? 'crosshair' : '';
+          hoverTip.style.display = 'none';
+        });
       });
 
       ['aportes-unclustered', 'eventos-markers'].forEach(lyr => {
@@ -3068,6 +3259,7 @@
       });
 
       map.on('click', 'aportes-clusters', async (e) => {
+        if (pickingPinMode) return;
         const feats = map.queryRenderedFeatures(e.point, { layers: ['aportes-clusters'] });
         if (!feats.length) return;
         const clusterId = feats[0].properties.cluster_id;
@@ -3091,9 +3283,93 @@
         if (rep) openPointDossier(rep, false);
       });
 
-      map.on('click', (e) => {
-        if (!pickingPinMode) return;
-        setPickerLocation(e.lngLat.lng, e.lngLat.lat);
+      // Clic unificado en el mapa: detecta ríos/quebradas con tolerancia táctil de 10 px
+      map.on('click', async (e) => {
+        const touchBbox = [[e.point.x - 10, e.point.y - 10], [e.point.x + 10, e.point.y + 10]];
+
+        if (!pickingPinMode) {
+          const markerHits = map.queryRenderedFeatures(e.point, {
+            layers: ['aportes-clusters', 'aportes-unclustered', 'eventos-markers']
+          });
+          if (markerHits.length > 0) return;
+
+          const streamHits = map.queryRenderedFeatures(touchBbox, {
+            layers: ['quebradas-line', 'main-rivers-fill', 'main-rivers-outline']
+          });
+          if (!streamHits.length) return;
+
+          const detected = detectWatershedAt(e.lngLat.lng, e.lngLat.lat);
+          if (detected.codSzh && !(detected.codSzh in quebradasCache)) {
+            await loadQuebradasForPoint(e.lngLat.lng, e.lngLat.lat);
+          }
+
+          const hl = highlightStreamFeatureOnMap(streamHits[0], detected.codSzh);
+          if (!hl) return;
+
+          const expBar = document.getElementById('streamExploreBar');
+          const expTxt = document.getElementById('streamExploreText');
+
+          if (hl.rawName !== 'Cauce sin nombre oficial') {
+            const sKey = buildStreamCompositeKey(detected.codSzh, hl.rawName);
+            selectedStreamFilter = sKey;
+            populateTerritorialFilterSelects(hl.rawName, detected.nomSzh, sKey);
+            refreshMapPoints();
+            renderCommunitySection();
+
+            const matchCount = approvedReports.filter(r => getReportStreamKey(r) === sKey).length;
+            expTxt.textContent = `${hl.rawName} (${detected.nomSzh}) · ${matchCount} ${matchCount === 1 ? 'contenido' : 'contenidos'}`;
+            expBar.classList.add('visible');
+          } else {
+            expTxt.textContent = `Cauce sin nombre oficial (${detected.nomSzh}) · Puedes nombrarlo al mapear`;
+            expBar.classList.add('visible');
+          }
+          return;
+        }
+
+        // Modo selección de ubicación para mapear un reporte nuevo
+        const streamHits = map.queryRenderedFeatures(touchBbox, {
+          layers: ['quebradas-line', 'main-rivers-fill', 'main-rivers-outline']
+        });
+
+        if (streamHits.length > 0) {
+          const detected = detectWatershedAt(e.lngLat.lng, e.lngLat.lat);
+          if (detected.codSzh && !(detected.codSzh in quebradasCache)) {
+            await loadQuebradasForPoint(e.lngLat.lng, e.lngLat.lat);
+          }
+          const hl = highlightStreamFeatureOnMap(streamHits[0], detected.codSzh);
+
+          // Ajustar el pin exactamente sobre el eje del río o quebrada tocada
+          let snapLng = e.lngLat.lng;
+          let snapLat = e.lngLat.lat;
+          if (hl && hl.collected.length > 0) {
+            let bestD = Infinity;
+            hl.collected.forEach(f => {
+              const r = nearestPointOnGeom(e.lngLat.lng, e.lngLat.lat, f.geometry);
+              if (r && r.distance < bestD) {
+                bestD = r.distance;
+                snapLng = r.point[0];
+                snapLat = r.point[1];
+              }
+            });
+          }
+
+          const rawName = hl ? hl.rawName : getStreamName(streamHits[0].properties);
+          const isOfficialNamed = rawName && rawName !== 'Cauce sin nombre oficial';
+
+          document.getElementById('btnPinClearStream').style.display = 'inline-flex';
+          setPickerLocation(snapLng, snapLat, false, 14.5, {
+            pickedStreamName: isOfficialNamed ? rawName : '',
+            pickedFromMap: true,
+            unnamedStream: !isOfficialNamed
+          });
+        } else {
+          clearHighlightedStream();
+          setPickerLocation(e.lngLat.lng, e.lngLat.lat, false, 14.5, {
+            pickedStreamName: '',
+            pickedFromMap: false,
+            unnamedStream: false
+          });
+        }
       });
     }
 
@@ -3104,7 +3380,7 @@
         const tipo = r.tipoAporte || 'foto';
         if (selectedTypeFilter && tipo !== selectedTypeFilter) return false;
         if (selectedBasinFilter && r.codSzh !== selectedBasinFilter) return false;
-        if (selectedStreamFilter && normText(r.cauceNombre) !== selectedStreamFilter) return false;
+        if (selectedStreamFilter && getReportStreamKey(r) !== selectedStreamFilter) return false;
         if (selectedCreatorFilter && normText(r.autorNombre) !== selectedCreatorFilter) return false;
         return true;
       });
@@ -3206,7 +3482,7 @@
       });
     }
 
-    function populateTerritorialFilterSelects() {
+    function populateTerritorialFilterSelects(extraStreamName = '', extraBasinName = '', extraStreamKey = '') {
       const basinSel = document.getElementById('basinFilterSelect');
       const streamSel = document.getElementById('streamFilterSelect');
 
@@ -3219,13 +3495,25 @@
           cur.count += 1;
           mapBasins.set(r.codSzh, cur);
         }
-        if (r.cauceNombre && String(r.cauceNombre).trim()) {
-          const key = normText(r.cauceNombre);
-          const curS = mapStreams.get(key) || { nombre: String(r.cauceNombre).trim(), count: 0 };
+        const sKey = getReportStreamKey(r);
+        if (sKey && r.cauceNombre && String(r.cauceNombre).trim()) {
+          const curS = mapStreams.get(sKey) || {
+            nombre: String(r.cauceNombre).trim(),
+            basinName: r.nomSzh || '',
+            count: 0
+          };
           curS.count += 1;
-          mapStreams.set(key, curS);
+          mapStreams.set(sKey, curS);
         }
       });
+
+      if (extraStreamKey && !mapStreams.has(extraStreamKey)) {
+        mapStreams.set(extraStreamKey, {
+          nombre: extraStreamName,
+          basinName: extraBasinName,
+          count: 0
+        });
+      }
 
       const basinOpts = [`<option value="">Todas las cuencas (${approvedReports.length})</option>`];
       mapBasins.forEach((v, code) => {
@@ -3235,7 +3523,8 @@
 
       const streamOpts = [`<option value="">Todos los ríos y quebradas (${mapStreams.size})</option>`];
       mapStreams.forEach((v, key) => {
-        streamOpts.push(`<option value="${key}" ${selectedStreamFilter === key ? 'selected' : ''}>${escapeHtml(v.nombre)} (${v.count})</option>`);
+        const basinSuffix = v.basinName ? ` · ${v.basinName}` : '';
+        streamOpts.push(`<option value="${key}" ${selectedStreamFilter === key ? 'selected' : ''}>${escapeHtml(v.nombre)}${escapeHtml(basinSuffix)} (${v.count})</option>`);
       });
       streamSel.innerHTML = streamOpts.join('');
     }
@@ -3249,8 +3538,9 @@
         chips.push(`<span class="filter-chip">Cuenca: ${escapeHtml(bName)} <button type="button" data-clear-filter="basin" aria-label="Quitar filtro de cuenca">×</button></span>`);
       }
       if (selectedStreamFilter) {
-        const rep = approvedReports.find(r => normText(r.cauceNombre) === selectedStreamFilter);
-        const sLabel = rep ? rep.cauceNombre : selectedStreamFilter;
+        const rep = approvedReports.find(r => getReportStreamKey(r) === selectedStreamFilter);
+        const rawPart = selectedStreamFilter.includes('_') ? selectedStreamFilter.split('_').slice(1).join(' ') : selectedStreamFilter;
+        const sLabel = rep ? `${rep.cauceNombre}${rep.nomSzh ? ` (${rep.nomSzh})` : ''}` : rawPart;
         chips.push(`<span class="filter-chip">Cauce: ${escapeHtml(sLabel)} <button type="button" data-clear-filter="stream" aria-label="Quitar filtro de cauce">×</button></span>`);
       }
       if (selectedCreatorFilter) {
@@ -3276,7 +3566,7 @@
         btn.addEventListener('click', () => {
           const which = btn.dataset.clearFilter;
           if (which === 'basin') { selectedBasinFilter = ''; document.getElementById('basinFilterSelect').value = ''; }
-          if (which === 'stream') { selectedStreamFilter = ''; document.getElementById('streamFilterSelect').value = ''; }
+          if (which === 'stream') { selectedStreamFilter = ''; document.getElementById('streamFilterSelect').value = ''; clearHighlightedStream(); }
           if (which === 'creator') { selectedCreatorFilter = ''; }
           if (which === 'type') { selectedTypeFilter = ''; document.getElementById('typeFilterSelect').value = ''; }
           refreshMapPoints();
@@ -3291,6 +3581,7 @@
           selectedStreamFilter = '';
           selectedCreatorFilter = '';
           selectedTypeFilter = '';
+          clearHighlightedStream();
           document.getElementById('basinFilterSelect').value = '';
           document.getElementById('streamFilterSelect').value = '';
           document.getElementById('typeFilterSelect').value = '';
@@ -3398,7 +3689,7 @@
               <div class="feed-pills-row">
                 ${statusBadge}
                 ${r.codSzh ? `<button type="button" class="geo-tag-btn" data-filter-basin="${r.codSzh}">Cuenca: ${escapeHtml(r.nomSzh || r.codSzh)}</button>` : ''}
-                ${r.cauceNombre ? `<button type="button" class="geo-tag-btn stream" data-filter-stream="${normText(r.cauceNombre)}">${escapeHtml(r.cauceNombre)}</button>` : ''}
+                ${r.cauceNombre ? `<button type="button" class="geo-tag-btn stream" data-filter-stream="${escapeHtml(getReportStreamKey(r))}">${escapeHtml(r.cauceNombre)}</button>` : ''}
               </div>
               <h3 class="feed-title">${escapeHtml(r.titulo)}</h3>
               <div class="feed-author">
@@ -3452,7 +3743,7 @@
               <div class="feed-pills-row">
                 <span class="point-cat-pill" style="background:#B17F4D;font-size:0.68rem;">Encuentro comunitario</span>
                 ${ev.codSzh ? `<button type="button" class="geo-tag-btn" data-filter-basin="${ev.codSzh}">Cuenca: ${escapeHtml(ev.nomSzh || ev.codSzh)}</button>` : ''}
-                ${ev.cauceNombre ? `<button type="button" class="geo-tag-btn stream" data-filter-stream="${normText(ev.cauceNombre)}">${escapeHtml(ev.cauceNombre)}</button>` : ''}
+                ${ev.cauceNombre ? `<button type="button" class="geo-tag-btn stream" data-filter-stream="${escapeHtml(getReportStreamKey(ev))}">${escapeHtml(ev.cauceNombre)}</button>` : ''}
               </div>
               <h3 class="feed-title">${escapeHtml(ev.titulo)}</h3>
               <div class="feed-author">
@@ -3878,39 +4169,87 @@
       });
     }
 
-    async function setFormLocation(lng, lat, sourceLabel = '') {
+    async function setFormLocation(lng, lat, sourceLabel = '', streamOpts = null) {
       const detected = detectWatershedAt(lng, lat);
       if (detected.codSzh && !(detected.codSzh in quebradasCache)) {
         await loadQuebradasForPoint(lng, lat);
       }
-      const streamDet = detectNearestStream(lng, lat, detected.codSzh);
+
+      let finalCauceNombre = '';
+      let finalCauceTipo = '';
+      let pickedFromMap = false;
+      let unnamedStream = false;
+
+      if (streamOpts && streamOpts.pickedFromMap) {
+        pickedFromMap = true;
+        unnamedStream = Boolean(streamOpts.unnamedStream);
+        finalCauceNombre = streamOpts.pickedStreamName || '';
+      } else {
+        const streamDet = detectNearestStream(lng, lat, detected.codSzh);
+        finalCauceNombre = streamDet.cauceNombre;
+        finalCauceTipo = streamDet.cauceTipo;
+      }
+
+      const finalCauceKey = buildStreamCompositeKey(detected.codSzh, finalCauceNombre);
 
       formLocation = {
         lat: Number(lat.toFixed(6)),
         lng: Number(lng.toFixed(6)),
         codSzh: detected.codSzh,
         nomSzh: detected.nomSzh,
-        cauceNombre: streamDet.cauceNombre,
-        cauceTipo: streamDet.cauceTipo
+        cauceNombre: finalCauceNombre,
+        cauceKey: finalCauceKey,
+        cauceTipo: finalCauceTipo,
+        streamPickedFromMap: pickedFromMap,
+        unnamedStreamPicked: unnamedStream
       };
 
       const cauceInput = document.getElementById('inputCauceNombre');
-      if (cauceInput && streamDet.cauceNombre) {
-        cauceInput.value = streamDet.cauceNombre;
+      const cauceHint = document.getElementById('cauceFieldHint');
+      if (cauceInput) {
+        if (pickedFromMap && unnamedStream) {
+          cauceInput.value = '';
+          if (cauceHint) {
+            cauceHint.style.color = '#8E6133';
+            cauceHint.textContent = '✓ Tramo seleccionado en rojo (sin nombre oficial en IGAC): escribe arriba el nombre local con el que la conocen en tu vereda.';
+          }
+        } else if (finalCauceNombre) {
+          cauceInput.value = finalCauceNombre;
+          if (cauceHint) {
+            cauceHint.style.color = '#4F6045';
+            cauceHint.textContent = pickedFromMap
+              ? `✓ Cauce subrayado en rojo en el mapa (${detected.nomSzh}).`
+              : `Cauce cercano sugerido automáticamente (${detected.nomSzh}). Puedes ajustarlo o tocar otro en el mapa.`;
+          }
+        } else {
+          if (cauceHint) {
+            cauceHint.style.color = '';
+            cauceHint.textContent = 'Opcional: si el contenido trata sobre un río o quebrada, tócalo en el mapa para subrayarlo en rojo.';
+          }
+        }
       }
 
       const prefix = sourceLabel ? `${sourceLabel} ` : 'Ubicación lista ';
-      const streamInfo = streamDet.cauceNombre ? ` · Cauce cercano: ${streamDet.cauceNombre}` : '';
+      const streamInfo = unnamedStream
+        ? ' · Cauce subrayado en rojo (nómbralo en el formulario)'
+        : finalCauceNombre
+          ? ` · Cauce: ${finalCauceNombre}`
+          : '';
+
       document.getElementById('detectedBasinPill').textContent =
         `${prefix}(${formLocation.lat}, ${formLocation.lng}) · Cuenca: ${formLocation.nomSzh}${streamInfo}`;
 
       const statusEl = document.getElementById('pinPickerStatus');
       if (statusEl) {
-        statusEl.textContent = `Cuenca: ${formLocation.nomSzh}${streamInfo}`;
+        statusEl.textContent = unnamedStream
+          ? `Cauce subrayado en rojo (${formLocation.nomSzh}) · Podrás escribir su nombre al confirmar`
+          : finalCauceNombre
+            ? `Cauce en rojo: ${finalCauceNombre} (${formLocation.nomSzh})`
+            : `Cuenca: ${formLocation.nomSzh} · Toca un río o quebrada para subrayarlo en rojo`;
       }
     }
 
-    function setPickerLocation(lng, lat, flyToSpot = false, zoomLevel = 14.5) {
+    function setPickerLocation(lng, lat, flyToSpot = false, zoomLevel = 14.5, streamOpts = null) {
       if (!map) return;
       if (!pickerMarker) {
         pickerMarker = new maplibregl.Marker({ color: '#B94A34', draggable: true })
@@ -3918,12 +4257,20 @@
           .addTo(map);
         pickerMarker.on('dragend', () => {
           const p = pickerMarker.getLngLat();
-          setFormLocation(p.lng, p.lat);
+          // Al arrastrar el pin conservamos el cauce seleccionado en rojo si existía
+          const keepStream = formLocation && formLocation.streamPickedFromMap
+            ? {
+                pickedFromMap: true,
+                pickedStreamName: formLocation.cauceNombre,
+                unnamedStream: formLocation.unnamedStreamPicked
+              }
+            : null;
+          setFormLocation(p.lng, p.lat, '', keepStream);
         });
       } else {
         pickerMarker.setLngLat([lng, lat]);
       }
-      setFormLocation(lng, lat);
+      setFormLocation(lng, lat, '', streamOpts);
       if (flyToSpot && styleReady) {
         map.flyTo({ center: [lng, lat], zoom: Math.max(map.getZoom(), zoomLevel), duration: 750 });
       }
@@ -3933,22 +4280,28 @@
       pickingPinMode = false;
       document.getElementById('pinPickerBar').classList.remove('visible');
       document.getElementById('pinSearchResults').classList.remove('open');
+      document.getElementById('btnPinClearStream').style.display = 'none';
       if (map) map.getCanvas().style.cursor = '';
       if (pickerMarker) {
         pickerMarker.remove();
         pickerMarker = null;
       }
       if (restorePrevious) {
+        clearHighlightedStream();
         formLocation = previousFormLocation;
         const pill = document.getElementById('detectedBasinPill');
         if (formLocation) {
           pill.textContent = `Ubicación lista (${formLocation.lat}, ${formLocation.lng}) · Cuenca: ${formLocation.nomSzh}`;
         } else {
-          pill.textContent = 'Aún sin coordenadas: pulsa «Usar mi GPS actual» o «Ajustar pin en el mapa».';
+          pill.textContent = 'Aún sin coordenadas: pulsa «Usar mi GPS actual» o «Tocar río, quebrada o punto en el mapa».';
         }
       }
       if (reopenModal) {
         document.getElementById('captureModal').classList.add('open');
+        if (!restorePrevious && formLocation && formLocation.unnamedStreamPicked) {
+          const inp = document.getElementById('inputCauceNombre');
+          if (inp) setTimeout(() => inp.focus(), 120);
+        }
       }
     }
 
@@ -4502,6 +4855,23 @@
       );
     });
 
+    document.getElementById('btnPinClearStream').addEventListener('click', () => {
+      clearHighlightedStream();
+      if (formLocation) {
+        setFormLocation(formLocation.lng, formLocation.lat, '', {
+          pickedFromMap: false,
+          pickedStreamName: '',
+          unnamedStream: false
+        });
+      }
+    });
+    document.getElementById('btnClearExploreStream').addEventListener('click', () => {
+      clearHighlightedStream();
+      selectedStreamFilter = '';
+      document.getElementById('streamFilterSelect').value = '';
+      refreshMapPoints();
+      renderCommunitySection();
+    });
     document.getElementById('btnConfirmPin').addEventListener('click', () => exitPinPickerMode(true, false));
     document.getElementById('btnCancelPin').addEventListener('click', () => exitPinPickerMode(true, true));
 
@@ -4583,6 +4953,7 @@
         nomSzh: formLocation.nomSzh,
         cauceNombre,
         cauceNorm: normText(cauceNombre),
+        cauceKey: buildStreamCompositeKey(formLocation.codSzh, cauceNombre),
         procesoTag,
         procesoNorm: normText(procesoTag),
         ubicacionDifusa,
@@ -4615,6 +4986,7 @@
 
         document.getElementById('captureForm').reset();
         document.getElementById('photoPreviewWrap').classList.remove('visible');
+        clearHighlightedStream();
         formPhotoBlob = null;
         formAutoThumbUrl = '';
         fb.textContent = '';
@@ -4781,6 +5153,7 @@
 
     document.getElementById('streamFilterSelect').addEventListener('change', (e) => {
       selectedStreamFilter = e.target.value;
+      if (!selectedStreamFilter) clearHighlightedStream();
       refreshMapPoints();
       renderCommunitySection();
     });
