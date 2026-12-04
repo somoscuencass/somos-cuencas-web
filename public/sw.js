@@ -1,8 +1,12 @@
-// Service Worker · Somos Cuencas Participa (PWA Offline-First)
-const CACHE_NAME = 'somoscuencas-participa-v1';
+// Service Worker · Somos Cuencas Participa (PWA Offline-First + Web Push)
+const CACHE_NAME = 'somoscuencas-participa-v2';
 const APP_SHELL = [
   '/participa.html',
-  '/manifest.webmanifest',
+  '/manifest.json',
+  '/isotipo-somos-cuencas.svg',
+  '/apple-touch-icon.png',
+  '/icon-192.png',
+  '/icon-512.png',
   '/logo-somos-cuencas-horizontal-color.svg',
   '/curvas-nivel.svg'
 ];
@@ -29,7 +33,6 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
 
-  // Nunca interceptar llamadas de escritura/API ni servicios de Firebase Auth/Firestore
   if (
     url.pathname.startsWith('/api/') ||
     url.hostname.includes('googleapis.com') ||
@@ -39,7 +42,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Navegación HTML: red primero con respaldo en caché para abrir sin señal en campo
   if (req.mode === 'navigate' || url.pathname === '/participa.html') {
     event.respondWith(
       fetch(req)
@@ -53,7 +55,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Recursos estáticos del mismo origen o cartografía base: caché con actualización en segundo plano
   if (url.origin === self.location.origin || url.hostname.endsWith('.r2.dev')) {
     event.respondWith(
       caches.match(req).then((cached) => {
@@ -70,4 +71,50 @@ self.addEventListener('fetch', (event) => {
       })
     );
   }
+});
+
+// Recibir notificaciones Push de Firebase Cloud Messaging
+self.addEventListener('push', (event) => {
+  let payload = {
+    title: 'Somos Cuencas',
+    body: 'Nueva novedad en el territorio y las cuencas.',
+    url: '/participa.html'
+  };
+
+  if (event.data) {
+    try {
+      const parsed = event.data.json();
+      const notif = parsed.notification || parsed.data || parsed;
+      payload.title = notif.title || payload.title;
+      payload.body = notif.body || payload.body;
+      payload.url = (parsed.data && parsed.data.url) || notif.url || payload.url;
+    } catch (_) {
+      payload.body = event.data.text() || payload.body;
+    }
+  }
+
+  event.waitUntil(
+    self.registration.showNotification(payload.title, {
+      body: payload.body,
+      icon: '/icon-192.png',
+      badge: '/icon-192.png',
+      data: { url: payload.url }
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetUrl = (event.notification.data && event.notification.data.url) || '/participa.html';
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
+      for (const client of windowClients) {
+        if (client.url.includes('somoscuencas.com') && 'focus' in client) {
+          client.navigate(targetUrl);
+          return client.focus();
+        }
+      }
+      if (clients.openWindow) return clients.openWindow(targetUrl);
+    })
+  );
 });
