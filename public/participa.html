@@ -307,6 +307,7 @@
     .search-tag.rio { background: var(--azul-suave); color: var(--azul-rio-oscuro); }
     .search-tag.quebrada { background: #E3F1F3; color: #185A74; }
     .search-tag.creador { background: var(--ocre-suave); color: var(--ocre-oscuro); }
+    .search-tag.lugar { background: #E0EFF2; color: #185A74; }
 
     .map-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
     .tool-btn {
@@ -593,6 +594,7 @@
     .conv-item { display: inline-flex; align-items: center; gap: 0.36rem; }
     .conv-dot { width: 10px; height: 10px; border-radius: 50%; }
     .conv-event-dot { width: 11px; height: 11px; border-radius: 50%; background: #B17F4D; border: 2px solid #1C1E1D; }
+    .conv-lugar-dot { width: 11px; height: 11px; border-radius: 3px; background: #216C8A; border: 2px solid #1C1E1D; }
     .conv-rio { width: 16px; height: 3px; border-radius: 999px; background: #1B5872; }
     .conv-quebrada { width: 16px; height: 2px; background: #5596A0; }
     .conv-cauce { width: 16px; height: 3px; border-radius: 999px; background: #C84B31; }
@@ -1196,9 +1198,9 @@
       padding: 0.3rem;
       border-radius: 10px;
     }
-    @media (min-width: 600px) {
+    @media (min-width: 560px) {
       .mode-switch-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
       }
     }
     .mode-tab-btn {
@@ -1610,6 +1612,7 @@
                 <select id="typeFilterSelect" class="basin-select" aria-label="Filtrar por tipo de contenido">
                   <option value="">Todos los formatos</option>
                   <option value="foto">Fotos en campo</option>
+                  <option value="lugar">Lugares y sedes</option>
                   <option value="documento">Documentos y archivos</option>
                   <option value="enlace">Videos, pódcast y enlaces</option>
                   <option value="evento">Encuentros y eventos</option>
@@ -1700,6 +1703,7 @@
               <span class="conv-item"><span class="conv-dot" style="background:#6BA4AC"></span>Restauración</span>
               <span class="conv-item"><span class="conv-dot" style="background:#B17F4D"></span>Memoria</span>
               <span class="conv-item"><span class="conv-event-dot"></span>Próximo encuentro</span>
+              <span class="conv-item"><span class="conv-lugar-dot"></span>Lugar / Sede</span>
               <span class="conv-item"><span class="conv-rio"></span>Ríos</span>
               <span class="conv-item"><span class="conv-quebrada"></span>Quebradas</span>
               <span class="conv-item"><span class="conv-cauce"></span>Cauce seleccionado</span>
@@ -1744,6 +1748,9 @@
               </button>
               <button type="button" class="comm-tab-btn" id="tabFeedAgenda" role="tab" aria-selected="false">
                 Agenda de encuentros (0)
+              </button>
+              <button type="button" class="comm-tab-btn" id="tabFeedLugares" role="tab" aria-selected="false">
+                Lugares y sedes (0)
               </button>
               <button type="button" class="comm-tab-btn" id="tabFeedMios" role="tab" aria-selected="false">
                 Mis aportes (0)
@@ -1851,9 +1858,10 @@
           </div>
         </div>
 
-        <!-- Selector de 4 tipos de aporte -->
+        <!-- Selector de 5 tipos de aporte -->
         <div class="mode-switch-grid" role="tablist" aria-label="Tipo de registro">
           <button type="button" class="mode-tab-btn active" data-mode="foto">Foto en campo</button>
+          <button type="button" class="mode-tab-btn" data-mode="lugar">Lugar / Sede</button>
           <button type="button" class="mode-tab-btn" data-mode="documento">Documento / Archivo</button>
           <button type="button" class="mode-tab-btn" data-mode="enlace">Contenido externo</button>
           <button type="button" class="mode-tab-btn" data-mode="evento">Evento / Encuentro</button>
@@ -1874,6 +1882,38 @@
               <div class="photo-preview-wrap" id="photoPreviewWrap">
                 <img id="photoPreviewImg" alt="Vista previa de la fotografía comprimida" />
                 <span class="exif-badge" id="exifBadge">EXIF limpio · listo</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- BLOQUE MODO LUGAR / SEDE COMUNITARIA -->
+          <div id="blockModeLugar" style="display:none;">
+            <div class="form-row-2 form-group">
+              <div>
+                <label class="form-label" for="inputSubtipoLugar">2. Tipo de lugar o sede *</label>
+                <select id="inputSubtipoLugar" class="basin-select" style="margin-top:0;height:38px;">
+                  <option value="Acueducto comunitario / Bocatoma">Acueducto comunitario / Bocatoma</option>
+                  <option value="Salón comunal / JAC">Salón comunal / Junta de Acción Comunal</option>
+                  <option value="Sede de asociación / Colectivo">Sede de asociación / Colectivo</option>
+                  <option value="Vivero / Reserva comunitaria">Vivero / Reserva comunitaria</option>
+                  <option value="Escuela / Centro educativo rural">Escuela / Centro educativo rural</option>
+                  <option value="Punto de encuentro / Otro">Punto de encuentro / Otro</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label" for="inputContactoLugar">Horario o contacto público (opcional)</label>
+                <input type="text" id="inputContactoLugar" class="text-input" maxlength="110" placeholder="Ej. Sábados 8 a. m. – 12 m. · Tel / enlace" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="inputFotoLugar">Fotografía del lugar o fachada (opcional)</label>
+              <div class="photo-upload-box">
+                <input type="file" id="inputFotoLugar" accept="image/*" style="max-width:100%;font-size:0.82rem;" />
+                <div class="form-hint">Opcional: puedes registrar el punto exacto en el mapa sin foto o añadir una imagen después.</div>
+                <div class="photo-preview-wrap" id="lugarPhotoPreviewWrap">
+                  <img id="lugarPhotoPreviewImg" alt="Vista previa del lugar o sede" />
+                  <span class="exif-badge" id="lugarExifBadge">EXIF limpio · listo</span>
+                </div>
               </div>
             </div>
           </div>
@@ -2001,9 +2041,21 @@
             <textarea id="inputDesc" class="textarea-input" maxlength="900" required placeholder="Describe qué ocurre en este punto o qué aporta este contenido a la defensa y comprensión de la cuenca…"></textarea>
           </div>
 
-          <div class="form-group">
-            <label class="form-label" for="inputProcesoTag">6. Colectivo, acueducto o proceso (opcional)</label>
-            <input type="text" id="inputProcesoTag" class="text-input" maxlength="70" placeholder="Ej. Acueducto San José, EGAC 2026, Veeduría BAMA" />
+          <div class="form-row-2 form-group">
+            <div>
+              <label class="form-label" for="inputProcesoTag">6. Colectivo, acueducto o proceso (opcional)</label>
+              <input type="text" id="inputProcesoTag" class="text-input" maxlength="70" placeholder="Ej. Acueducto San José, EGAC 2026, Veeduría BAMA" />
+            </div>
+            <div id="vigenciaGroup">
+              <label class="form-label" for="inputVigenciaDias">Vigencia en el mapa</label>
+              <select id="inputVigenciaDias" class="basin-select" style="margin-top:0;height:38px;">
+                <option value="0">Permanente (no vence)</option>
+                <option value="15">15 días (aviso o alerta pasajera)</option>
+                <option value="30">30 días (1 mes)</option>
+                <option value="90">90 días (3 meses)</option>
+              </select>
+              <div class="form-hint">Si es pasajero, se ocultará automáticamente al vencer.</div>
+            </div>
           </div>
 
           <div class="privacy-box" id="privacyBox">
@@ -2041,6 +2093,7 @@
       <div class="mod-tabs">
         <button type="button" class="tool-btn active-oscuro" id="tabModPendientes">Pendientes (0)</button>
         <button type="button" class="tool-btn" id="tabModAprobados">Publicados (0)</button>
+        <button type="button" class="tool-btn" id="tabModVencidos">Vencidos / Depurar (0)</button>
         <button type="button" class="tool-btn" id="tabModPush">Notificaciones Push</button>
       </div>
 
@@ -2271,11 +2324,12 @@
     let selectedStreamFilter = '';
     let selectedCreatorFilter = '';
     let selectedReport = null;
-    let activeCommunityTab = 'muro'; // 'muro' | 'agenda' | 'mios'
+    let activeCommunityTab = 'muro'; // 'muro' | 'agenda' | 'lugares' | 'mios'
+    let showPastEventsInAgenda = false;
 
     // Estado del formulario de captura y exploración directa en mapa
     let editingReport = null; // Objeto cuando se edita un aporte existente
-    let formMode = 'foto'; // 'foto' | 'documento' | 'enlace' | 'evento'
+    let formMode = 'foto'; // 'foto' | 'lugar' | 'documento' | 'enlace' | 'evento'
     let formCategory = 'cohabitacion';
     let formPhotoBlob = null;
     let formPhotoMime = 'image/webp';
@@ -2290,7 +2344,7 @@
     let pickerMarker = null;
     let previousFormLocation = null;
 
-    let modTab = 'pendientes'; // 'pendientes' | 'aprobados' | 'push'
+    let modTab = 'pendientes'; // 'pendientes' | 'aprobados' | 'vencidos' | 'push'
     let pushSubscribersList = [];
     let pushHistoryItems = [];
     let deferredInstallPrompt = null;
@@ -3226,11 +3280,15 @@
         const q = query(collection(db, 'aportes_cuencas'), where('estado', '==', 'pendiente'));
         const snap = await getDocs(q);
         pendingReports = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const todayIso = getTodayIsoLocal();
+        const expiredCount = approvedReports.concat(pendingReports).filter(r => isReportExpired(r, todayIso)).length;
         const modBtn = document.getElementById('btnOpenMod');
         modBtn.style.display = 'inline-flex';
         modBtn.textContent = `Moderación (${pendingReports.length})`;
         document.getElementById('tabModPendientes').textContent = `Pendientes (${pendingReports.length})`;
         document.getElementById('tabModAprobados').textContent = `Publicados (${approvedReports.length})`;
+        const tabVenc = document.getElementById('tabModVencidos');
+        if (tabVenc) tabVenc.textContent = `Vencidos / Depurar (${expiredCount})`;
       } catch (err) {
         console.warn('Error cargando pendientes:', err);
       }
@@ -3297,6 +3355,7 @@
 
         map.addSource('aportes-diffuse', { type: 'geojson', data: EMPTY_FC });
         map.addSource('eventos-points', { type: 'geojson', data: EMPTY_FC });
+        map.addSource('lugares-points', { type: 'geojson', data: EMPTY_FC });
         map.addSource('aportes-points', {
           type: 'geojson',
           data: EMPTY_FC,
@@ -3491,6 +3550,19 @@
           }
         });
 
+        // Marcadores distintivos para lugares y sedes comunitarias permanentes
+        map.addLayer({
+          id: 'lugares-markers',
+          type: 'circle',
+          source: 'lugares-points',
+          paint: {
+            'circle-color': '#216C8A',
+            'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 8, 12, 11.5],
+            'circle-stroke-width': 3,
+            'circle-stroke-color': '#FFFFFF'
+          }
+        });
+
         styleReady = true;
         map.resize();
         bindMapInteractions();
@@ -3638,7 +3710,7 @@
         });
       });
 
-      ['aportes-unclustered', 'eventos-markers'].forEach(lyr => {
+      ['aportes-unclustered', 'eventos-markers', 'lugares-markers'].forEach(lyr => {
         map.on('mousemove', lyr, (e) => {
           map.getCanvas().style.cursor = 'pointer';
           const f = e.features && e.features[0];
@@ -3680,13 +3752,21 @@
         if (rep) openPointDossier(rep, false);
       });
 
+      map.on('click', 'lugares-markers', (e) => {
+        if (pickingPinMode) return;
+        const f = e.features && e.features[0];
+        if (!f) return;
+        const rep = approvedReports.find(r => r.id === f.properties.id);
+        if (rep) openPointDossier(rep, false);
+      });
+
       // Clic unificado en el mapa: detecta ríos/quebradas o puntos en terreno y permite mapear directo allí
       map.on('click', async (e) => {
         const touchBbox = [[e.point.x - 10, e.point.y - 10], [e.point.x + 10, e.point.y + 10]];
 
         if (!pickingPinMode) {
           const markerHits = map.queryRenderedFeatures(e.point, {
-            layers: ['aportes-clusters', 'aportes-unclustered', 'eventos-markers']
+            layers: ['aportes-clusters', 'aportes-unclustered', 'eventos-markers', 'lugares-markers']
           });
           if (markerHits.length > 0) return;
 
@@ -3843,8 +3923,36 @@
       });
     }
 
-    function getFilteredReports() {
+    function getTodayIsoLocal() {
+      const d = new Date();
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function addDaysToTodayIso(days) {
+      const n = Number(days || 0);
+      if (!n || n <= 0) return '';
+      const d = new Date();
+      d.setDate(d.getDate() + n);
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function isReportExpired(r, todayIso = getTodayIsoLocal()) {
+      if (!r) return false;
+      if (r.tipoAporte === 'evento' && r.fechaEvento && String(r.fechaEvento) < todayIso) return true;
+      if (r.fechaExpira && String(r.fechaExpira) < todayIso) return true;
+      return false;
+    }
+
+    function getFilteredReports(includeExpired = false) {
+      const todayIso = getTodayIsoLocal();
       return approvedReports.filter(r => {
+        if (!includeExpired && isReportExpired(r, todayIso)) return false;
         const catKey = r.categoria || 'cohabitacion';
         if (!activeCategories.has(catKey)) return false;
         const tipo = r.tipoAporte || 'foto';
@@ -3858,11 +3966,12 @@
 
     function refreshMapPoints() {
       if (!map || !styleReady) return;
-      const filtered = getFilteredReports();
-      const todayIso = new Date().toISOString().slice(0, 10);
+      const filtered = getFilteredReports(false);
+      const todayIso = getTodayIsoLocal();
 
       const pointFeatures = [];
       const eventFeatures = [];
+      const lugarFeatures = [];
       const diffuseFeatures = [];
 
       filtered.forEach(r => {
@@ -3879,14 +3988,23 @@
           });
         }
 
-        const isUpcomingEvent = r.tipoAporte === 'evento' && r.fechaEvento && r.fechaEvento >= todayIso;
-        if (isUpcomingEvent) {
+        if (r.tipoAporte === 'evento' && (!r.fechaEvento || r.fechaEvento >= todayIso)) {
           eventFeatures.push({
             type: 'Feature',
             properties: {
               id: r.id,
               titulo: r.titulo,
-              catLabel: `Encuentro · ${r.fechaEvento}`
+              catLabel: `Encuentro · ${r.fechaEvento || ''}`
+            },
+            geometry: { type: 'Point', coordinates: [lng, lat] }
+          });
+        } else if (r.tipoAporte === 'lugar') {
+          lugarFeatures.push({
+            type: 'Feature',
+            properties: {
+              id: r.id,
+              titulo: r.titulo,
+              catLabel: r.subtipoLugar || 'Lugar / Sede'
             },
             geometry: { type: 'Point', coordinates: [lng, lat] }
           });
@@ -3897,7 +4015,11 @@
               id: r.id,
               titulo: r.titulo,
               categoria: r.categoria,
-              catLabel: r.tipoAporte === 'enlace' ? `${PLATFORM_LABELS[r.plataforma] || 'Enlace'} · ${cat.short}` : cat.short,
+              catLabel: r.tipoAporte === 'documento'
+                ? `Documento · ${r.archivoTipo || cat.short}`
+                : r.tipoAporte === 'enlace'
+                  ? `${PLATFORM_LABELS[r.plataforma] || 'Enlace'} · ${cat.short}`
+                  : cat.short,
               color: cat.color
             },
             geometry: { type: 'Point', coordinates: [lng, lat] }
@@ -3907,6 +4029,9 @@
 
       map.getSource('aportes-points').setData({ type: 'FeatureCollection', features: pointFeatures });
       map.getSource('eventos-points').setData({ type: 'FeatureCollection', features: eventFeatures });
+      if (map.getSource('lugares-points')) {
+        map.getSource('lugares-points').setData({ type: 'FeatureCollection', features: lugarFeatures });
+      }
       map.getSource('aportes-diffuse').setData({ type: 'FeatureCollection', features: diffuseFeatures });
     }
 
@@ -4019,7 +4144,7 @@
         chips.push(`<span class="filter-chip">Creador / Colectivo: ${escapeHtml(cLabel)} <button type="button" data-clear-filter="creator" aria-label="Quitar filtro de creador">×</button></span>`);
       }
       if (selectedTypeFilter) {
-        const tMap = { foto: 'Fotos en campo', documento: 'Documentos y archivos', enlace: 'Videos y enlaces', evento: 'Encuentros y eventos' };
+        const tMap = { foto: 'Fotos en campo', lugar: 'Lugares y sedes', documento: 'Documentos y archivos', enlace: 'Videos y enlaces', evento: 'Encuentros y eventos' };
         chips.push(`<span class="filter-chip">Formato: ${tMap[selectedTypeFilter] || selectedTypeFilter} <button type="button" data-clear-filter="type" aria-label="Quitar filtro de formato">×</button></span>`);
       }
 
@@ -4063,20 +4188,26 @@
 
     function renderCommunitySection() {
       renderActiveFilterChips();
-      const filtered = getFilteredReports();
-      const todayIso = new Date().toISOString().slice(0, 10);
+      const filtered = getFilteredReports(false);
+      const todayIso = getTodayIsoLocal();
 
-      const muroItems = filtered.filter(r => (r.tipoAporte || 'foto') !== 'evento');
+      const muroItems = filtered.filter(r => !['evento', 'lugar'].includes(r.tipoAporte || 'foto'));
+      const lugaresItems = filtered.filter(r => r.tipoAporte === 'lugar');
       const agendaItems = approvedReports
         .filter(r => r.tipoAporte === 'evento' && (!r.fechaEvento || r.fechaEvento >= todayIso))
         .sort((a, b) => String(a.fechaEvento || '').localeCompare(String(b.fechaEvento || '')));
+      const pastEvents = approvedReports
+        .filter(r => r.tipoAporte === 'evento' && r.fechaEvento && r.fechaEvento < todayIso)
+        .sort((a, b) => String(b.fechaEvento || '').localeCompare(String(a.fechaEvento || '')));
 
       document.getElementById('tabFeedMuro').textContent = `Muro de novedades (${muroItems.length})`;
       document.getElementById('tabFeedAgenda').textContent = `Agenda de encuentros (${agendaItems.length})`;
+      document.getElementById('tabFeedLugares').textContent = `Lugares y sedes (${lugaresItems.length})`;
       document.getElementById('tabFeedMios').textContent = `Mis aportes (${myReports.length})`;
 
       document.getElementById('tabFeedMuro').classList.toggle('active', activeCommunityTab === 'muro');
       document.getElementById('tabFeedAgenda').classList.toggle('active', activeCommunityTab === 'agenda');
+      document.getElementById('tabFeedLugares').classList.toggle('active', activeCommunityTab === 'lugares');
       document.getElementById('tabFeedMios').classList.toggle('active', activeCommunityTab === 'mios');
 
       const container = document.getElementById('communityContent');
@@ -4092,15 +4223,38 @@
         container.innerHTML = `<div class="feed-grid">${muroItems.map(r => buildFeedCardHtml(r)).join('')}</div>`;
         bindFeedCardEvents(container);
       } else if (activeCommunityTab === 'agenda') {
-        if (!agendaItems.length) {
-          container.innerHTML = `<div style="padding:2rem 1rem;text-align:center;border:1px dashed var(--gris-linea);border-radius:12px;background:var(--blanco-puro);color:var(--gris-muted);font-size:0.9rem;">
+        const pastToggleHtml = pastEvents.length > 0
+          ? `<div style="display:flex;justify-content:flex-end;margin-bottom:0.75rem;">
+               <button type="button" class="mini-btn" id="btnTogglePastEvents">
+                 ${showPastEventsInAgenda ? 'Ocultar encuentros pasados' : `Ver encuentros pasados (${pastEvents.length})`}
+               </button>
+             </div>`
+          : '';
+
+        if (!agendaItems.length && !showPastEventsInAgenda) {
+          container.innerHTML = `${pastToggleHtml}<div style="padding:2rem 1rem;text-align:center;border:1px dashed var(--gris-linea);border-radius:12px;background:var(--blanco-puro);color:var(--gris-muted);font-size:0.9rem;">
             No hay encuentros o asambleas programadas próximamente. Puedes convocar uno pulsando <strong>«+ Mapear en la cuenca» → «Evento / Encuentro»</strong>.
+          </div>`;
+          const tBtn = document.getElementById('btnTogglePastEvents');
+          if (tBtn) tBtn.addEventListener('click', () => { showPastEventsInAgenda = !showPastEventsInAgenda; renderCommunitySection(); });
+          return;
+        }
+
+        const listToRender = showPastEventsInAgenda ? agendaItems.concat(pastEvents) : agendaItems;
+        container.innerHTML = pastToggleHtml + listToRender.map(ev => buildEventCardHtml(ev, Boolean(ev.fechaEvento && ev.fechaEvento < todayIso))).join('');
+        const tBtn = document.getElementById('btnTogglePastEvents');
+        if (tBtn) tBtn.addEventListener('click', () => { showPastEventsInAgenda = !showPastEventsInAgenda; renderCommunitySection(); });
+        bindEventCardEvents(container);
+      } else if (activeCommunityTab === 'lugares') {
+        if (!lugaresItems.length) {
+          container.innerHTML = `<div style="padding:2rem 1rem;text-align:center;border:1px dashed var(--gris-linea);border-radius:12px;background:var(--blanco-puro);color:var(--gris-muted);font-size:0.9rem;">
+            Aún no hay lugares o sedes comunitarias mapeadas con estos filtros. Pulsa <strong>«+ Mapear en la cuenca» → «Lugar / Sede»</strong> para registrar acueductos, bocatomas, salones comunales o sedes.
           </div>`;
           return;
         }
 
-        container.innerHTML = agendaItems.map(ev => buildEventCardHtml(ev)).join('');
-        bindEventCardEvents(container);
+        container.innerHTML = `<div class="feed-grid">${lugaresItems.map(r => buildFeedCardHtml(r)).join('')}</div>`;
+        bindFeedCardEvents(container);
       } else if (activeCommunityTab === 'mios') {
         if (!currentUser) {
           container.innerHTML = `<div style="padding:2rem 1rem;text-align:center;border:1px solid var(--gris-linea);border-radius:12px;background:var(--blanco-puro);font-size:0.9rem;">
@@ -4129,15 +4283,19 @@
       const isLink = r.tipoAporte === 'enlace';
       const isEvent = r.tipoAporte === 'evento';
       const isDoc = r.tipoAporte === 'documento';
+      const isLugar = r.tipoAporte === 'lugar';
+      const expired = isReportExpired(r);
       const platName = PLATFORM_LABELS[r.plataforma] || 'Enlace';
       const docFmtLabel = r.archivoTipo || (r.archivoUrl ? 'Archivo' : 'Enlace documental');
       const badgeTxt = isEvent
         ? `Evento · ${r.fechaEvento || cat.short}`
-        : isDoc
-          ? `Documento · ${docFmtLabel}`
-          : isLink
-            ? `${platName} · ${cat.short}`
-            : `Foto en campo · ${cat.short}`;
+        : isLugar
+          ? `${r.subtipoLugar || 'Lugar / Sede'}`
+          : isDoc
+            ? `Documento · ${docFmtLabel}`
+            : isLink
+              ? `${platName} · ${cat.short}`
+              : `Foto en campo · ${cat.short}`;
       const shareUrl = `${window.location.origin}/participa.html?punto=${encodeURIComponent(r.id)}`;
       const waMsg = `Mira este registro en la cartografía social de Somos Cuencas: *${r.titulo}* (${r.nomSzh || 'Colombia'}). ${shareUrl}`;
       const reacted = userReactionsSet.has(r.id);
@@ -4153,6 +4311,12 @@
                <div style="font-family:var(--font-display);font-size:1.12rem;font-weight:700;color:var(--negro-pizarra);">${escapeHtml(r.archivoNombre || r.titulo)}</div>
                <span style="font-size:0.76rem;color:var(--gris-muted);">Documento territorial compartido para consulta y descarga</span>
              </div>`
+        : isLugar
+          ? `<div class="feed-media-placeholder" style="background:linear-gradient(135deg, #EAF3F4 0%, #EDF2EA 100%);">
+               <span style="font-family:var(--font-display);font-size:0.74rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--azul-rio-oscuro);">${escapeHtml(r.subtipoLugar || 'Lugar / Sede comunitaria')}</span>
+               <div style="font-family:var(--font-display);font-size:1.15rem;font-weight:700;color:var(--negro-pizarra);">${escapeHtml(r.titulo)}</div>
+               <span style="font-size:0.76rem;color:var(--gris-grafito);">${escapeHtml(r.contactoLugar || r.lugarTexto || r.nomSzh || 'Nodo territorial en el mapa')}</span>
+             </div>`
           : `<div class="feed-media-placeholder">
                <span style="font-family:var(--font-display);font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--verde-bosque-oscuro);">${escapeHtml(platName)}</span>
                <div style="font-family:var(--font-display);font-size:1.15rem;font-weight:700;color:var(--negro-pizarra);">${escapeHtml(r.titulo)}</div>
@@ -4160,8 +4324,8 @@
              </div>`;
 
       const statusBadge = isOwnerView
-        ? `<span class="pill" style="background:${r.estado === 'aprobado' ? 'var(--verde-suave)' : 'var(--ocre-suave)'};color:${r.estado === 'aprobado' ? 'var(--verde-bosque-oscuro)' : 'var(--ocre-oscuro)'};font-size:0.68rem;padding:0.16rem 0.52rem;border-radius:999px;font-family:var(--font-display);font-weight:700;">
-             ${r.estado === 'aprobado' ? 'Publicado' : 'En revisión'}
+        ? `<span class="pill" style="background:${expired ? '#ECEEE9' : r.estado === 'aprobado' ? 'var(--verde-suave)' : 'var(--ocre-suave)'};color:${expired ? 'var(--gris-muted)' : r.estado === 'aprobado' ? 'var(--verde-bosque-oscuro)' : 'var(--ocre-oscuro)'};font-size:0.68rem;padding:0.16rem 0.52rem;border-radius:999px;font-family:var(--font-display);font-weight:700;">
+             ${expired ? 'Vencido / Histórico' : r.estado === 'aprobado' ? 'Publicado' : 'En revisión'}
            </span>`
         : '';
 
@@ -4185,6 +4349,7 @@
                 ${r.procesoTag ? ` · <span>#${escapeHtml(r.procesoTag)}</span>` : ''}
                 ${isEvent && r.fechaEvento ? ` · <strong>Encuentro: ${escapeHtml(r.fechaEvento)}${r.horaEvento ? ` (${escapeHtml(r.horaEvento)})` : ''}</strong>` : (r.fechaTexto ? ` · <span>${escapeHtml(r.fechaTexto)}</span>` : '')}
               </div>
+              ${isLugar && r.contactoLugar ? `<div style="margin-top:0.35rem;font-size:0.78rem;color:var(--azul-rio-oscuro);font-weight:600;">Horario / Contacto: ${escapeHtml(r.contactoLugar)}</div>` : ''}
               <p class="feed-desc">${escapeHtml(r.descripcion || '')}</p>
             </div>
           </div>
@@ -4201,6 +4366,7 @@
 
             <div class="feed-share-group">
               <button type="button" class="mini-btn" data-fly-id="${r.id}">Ver en mapa ↑</button>
+              ${isLugar && Number.isFinite(Number(r.lat)) && Number.isFinite(Number(r.lng)) ? `<a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(r.lat + ',' + r.lng)}" target="_blank" rel="noopener noreferrer" class="mini-btn" style="background:var(--azul-suave);border-color:#C4DCE0;color:var(--azul-rio-oscuro);">Cómo llegar ↗</a>` : ''}
               ${isDoc && r.archivoUrl ? `<a href="${escapeHtml(r.archivoUrl)}" target="_blank" rel="noopener noreferrer" class="mini-btn" style="background:var(--ocre-suave);border-color:#DFC7AE;color:var(--ocre-oscuro);">Descargar ${escapeHtml(r.archivoTipo || 'archivo')} ↓</a>` : ''}
               ${isDoc && !r.archivoUrl && r.enlaceUrl ? `<a href="${escapeHtml(r.enlaceUrl)}" target="_blank" rel="noopener noreferrer" class="mini-btn" style="background:var(--ocre-suave);border-color:#DFC7AE;color:var(--ocre-oscuro);">Abrir documento ↗</a>` : ''}
               ${isLink && r.enlaceUrl ? `<a href="${escapeHtml(r.enlaceUrl)}" target="_blank" rel="noopener noreferrer" class="mini-btn">Abrir ${escapeHtml(platName)} ↗</a>` : ''}
@@ -4215,7 +4381,7 @@
       `;
     }
 
-    function buildEventCardHtml(ev) {
+    function buildEventCardHtml(ev, isPast = false) {
       const parts = String(ev.fechaEvento || '2026-12-01').split('-');
       const months = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
       const day = parts[2] || '01';
@@ -4238,7 +4404,7 @@
             ${evThumbHtml}
             <div>
               <div class="feed-pills-row">
-                <span class="point-cat-pill" style="background:#B17F4D;font-size:0.68rem;">Encuentro comunitario</span>
+                <span class="point-cat-pill" style="background:${isPast ? '#5E6560' : '#B17F4D'};font-size:0.68rem;">${isPast ? 'Encuentro realizado' : 'Encuentro comunitario'}</span>
                 ${ev.codSzh ? `<button type="button" class="geo-tag-btn" data-filter-basin="${ev.codSzh}">Cuenca: ${escapeHtml(ev.nomSzh || ev.codSzh)}</button>` : ''}
                 ${ev.cauceNombre ? `<button type="button" class="geo-tag-btn stream" data-filter-stream="${escapeHtml(getReportStreamKey(ev))}">${escapeHtml(ev.cauceNombre)}</button>` : ''}
               </div>
@@ -4576,6 +4742,8 @@
       const photoBox = document.getElementById('pointPhotoBox');
 
       const isDocRep = rep.tipoAporte === 'documento';
+      const isLugarRep = rep.tipoAporte === 'lugar';
+      const isExpiredRep = isReportExpired(rep);
       photoBox.innerHTML = rep.fotoUrl
         ? `<img src="${escapeHtml(rep.fotoUrl)}" alt="${escapeHtml(rep.titulo)}" loading="lazy" title="Toca para ver en formato completo" />`
         : isDocRep
@@ -4583,22 +4751,31 @@
                <div style="font-family:var(--font-mono);font-size:0.78rem;font-weight:700;color:var(--ocre-oscuro);text-transform:uppercase;">Documento · ${escapeHtml(rep.archivoTipo || 'Archivo')}${rep.archivoTamano ? ` (${escapeHtml(rep.archivoTamano)})` : ''}</div>
                <div style="margin-top:0.4rem;font-family:var(--font-display);font-weight:700;font-size:1rem;color:var(--negro-pizarra);">${escapeHtml(rep.archivoNombre || rep.titulo)}</div>
              </div>`
-          : `<span style="font-size:0.85rem;color:var(--gris-muted);padding:1rem;text-align:center;">${escapeHtml(PLATFORM_LABELS[rep.plataforma] || 'Registro territorial')}</span>`;
+          : isLugarRep
+            ? `<div style="padding:1.25rem;text-align:center;">
+                 <div style="font-family:var(--font-display);font-size:0.8rem;font-weight:700;color:var(--azul-rio-oscuro);text-transform:uppercase;">${escapeHtml(rep.subtipoLugar || 'Lugar / Sede comunitaria')}</div>
+                 <div style="margin-top:0.4rem;font-family:var(--font-display);font-weight:700;font-size:1.05rem;color:var(--negro-pizarra);">${escapeHtml(rep.titulo)}</div>
+                 ${rep.contactoLugar ? `<div style="margin-top:0.35rem;font-size:0.78rem;color:var(--gris-grafito);">${escapeHtml(rep.contactoLugar)}</div>` : ''}
+               </div>`
+            : `<span style="font-size:0.85rem;color:var(--gris-muted);padding:1rem;text-align:center;">${escapeHtml(PLATFORM_LABELS[rep.plataforma] || 'Registro territorial')}</span>`;
       photoBox.onclick = rep.fotoUrl ? () => openPhotoLightbox(rep.fotoUrl, rep.titulo) : null;
 
       const pill = document.getElementById('pointCatPill');
       pill.textContent = rep.tipoAporte === 'evento'
-        ? `Encuentro · ${rep.fechaEvento || ''}`
-        : isDocRep
-          ? `Documento · ${rep.archivoTipo || cat.label}`
-          : cat.label;
-      pill.style.background = rep.tipoAporte === 'evento' ? '#B17F4D' : cat.color;
+        ? `${isExpiredRep ? 'Encuentro realizado' : 'Encuentro'} · ${rep.fechaEvento || ''}`
+        : isLugarRep
+          ? (rep.subtipoLugar || 'Lugar / Sede')
+          : isDocRep
+            ? `Documento · ${rep.archivoTipo || cat.label}`
+            : (isExpiredRep ? `${cat.label} · Vencido` : cat.label);
+      pill.style.background = isExpiredRep ? '#5E6560' : rep.tipoAporte === 'evento' ? '#B17F4D' : isLugarRep ? '#216C8A' : cat.color;
 
       document.getElementById('pointTitle').textContent = rep.titulo;
       const metaParts = [
         rep.nomSzh ? `Cuenca: ${rep.nomSzh}` : '',
         rep.lugarTexto ? `Lugar: ${rep.lugarTexto}` : '',
         rep.cauceNombre ? `Cauce: ${rep.cauceNombre}` : '',
+        rep.contactoLugar ? `Contacto / Horario: ${rep.contactoLugar}` : '',
         rep.autorNombre ? `Por: ${rep.autorNombre}` : '',
         rep.fechaEvento ? `Fecha: ${rep.fechaEvento} ${rep.horaEvento || ''}` : (rep.fechaTexto || '')
       ].filter(Boolean);
@@ -4615,6 +4792,7 @@
       const actionsBar = document.getElementById('pointActionsBar');
       actionsBar.innerHTML = `
         <button type="button" class="tool-btn" id="btnFocusPointMap">Ver en el mapa ↑</button>
+        ${isLugarRep && Number.isFinite(Number(rep.lat)) && Number.isFinite(Number(rep.lng)) ? `<a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(rep.lat + ',' + rep.lng)}" target="_blank" rel="noopener noreferrer" class="tool-btn" style="background:var(--azul-suave);border-color:#C4DCE0;color:var(--azul-rio-oscuro);">Cómo llegar (Google Maps) ↗</a>` : ''}
         ${isDocRep && rep.archivoUrl ? `<a href="${escapeHtml(rep.archivoUrl)}" target="_blank" rel="noopener noreferrer" class="tool-btn is-ocre">Descargar ${escapeHtml(rep.archivoTipo || 'archivo')} ↓</a>` : ''}
         ${isDocRep && !rep.archivoUrl && rep.enlaceUrl ? `<a href="${escapeHtml(rep.enlaceUrl)}" target="_blank" rel="noopener noreferrer" class="tool-btn is-ocre">Abrir documento ↗</a>` : ''}
         ${!isDocRep && rep.enlaceUrl ? `<a href="${escapeHtml(rep.enlaceUrl)}" target="_blank" rel="noopener noreferrer" class="tool-btn is-ocre">Abrir ${escapeHtml(PLATFORM_LABELS[rep.plataforma] || 'enlace')} ↗</a>` : ''}
@@ -4669,10 +4847,13 @@
       });
 
       document.getElementById('blockModeFoto').style.display = nextMode === 'foto' ? 'block' : 'none';
+      document.getElementById('blockModeLugar').style.display = nextMode === 'lugar' ? 'block' : 'none';
       document.getElementById('blockModeDocumento').style.display = nextMode === 'documento' ? 'block' : 'none';
       document.getElementById('blockModeEnlace').style.display = nextMode === 'enlace' ? 'block' : 'none';
       document.getElementById('blockModeEvento').style.display = nextMode === 'evento' ? 'block' : 'none';
-      document.getElementById('privacyBox').style.display = nextMode === 'evento' ? 'none' : 'flex';
+      document.getElementById('privacyBox').style.display = (nextMode === 'evento' || nextMode === 'lugar') ? 'none' : 'flex';
+      const vigGrp = document.getElementById('vigenciaGroup');
+      if (vigGrp) vigGrp.style.display = (nextMode === 'evento' || nextMode === 'lugar') ? 'none' : 'block';
 
       const lblTit = document.getElementById('labelTitulo');
       const inpTit = document.getElementById('inputTitulo');
@@ -4685,6 +4866,10 @@
           document.getElementById('eventPhotoPreviewImg').src = editingReport.fotoUrl;
           document.getElementById('eventExifBadge').textContent = 'Afiche/imagen actual guardada';
           document.getElementById('eventPhotoPreviewWrap').classList.add('visible');
+        } else if (nextMode === 'lugar') {
+          document.getElementById('lugarPhotoPreviewImg').src = editingReport.fotoUrl;
+          document.getElementById('lugarExifBadge').textContent = 'Imagen actual guardada';
+          document.getElementById('lugarPhotoPreviewWrap').classList.add('visible');
         } else if (nextMode === 'foto') {
           document.getElementById('photoPreviewImg').src = editingReport.fotoUrl;
           document.getElementById('exifBadge').textContent = 'Imagen actual guardada';
@@ -4705,6 +4890,15 @@
         inpTit.placeholder = 'Ej. Baño seco y biofiltro familiar · Vereda San José';
         lblDesc.textContent = '5. Relato o contexto territorial *';
         subBtn.textContent = 'Enviar registro';
+      } else if (nextMode === 'lugar') {
+        lblTit.textContent = '3. Nombre del lugar, sede o bocatoma *';
+        inpTit.placeholder = 'Ej. Bocatoma Acueducto San José / Salón Comunal La Estrella';
+        lblDesc.textContent = '5. Qué funciona aquí y cómo se articula con el territorio *';
+        subBtn.textContent = 'Registrar lugar';
+        if (!editingReport) {
+          formCategory = 'cohabitacion';
+          renderCaptureCategoryGrid();
+        }
       } else if (nextMode === 'documento') {
         lblTit.textContent = '3. Título del documento o expediente *';
         inpTit.placeholder = 'Ej. Derecho de petición BAMA Silvania · Acta acueducto';
@@ -4936,9 +5130,15 @@
     function renderModerationList() {
       const listContainer = document.getElementById('modListContainer');
       const pushContainer = document.getElementById('modPushContainer');
+      const todayIso = getTodayIsoLocal();
+
+      const expiredList = approvedReports.concat(pendingReports).filter(r => isReportExpired(r, todayIso));
+      const tabVenc = document.getElementById('tabModVencidos');
+      if (tabVenc) tabVenc.textContent = `Vencidos / Depurar (${expiredList.length})`;
 
       document.getElementById('tabModPendientes').classList.toggle('active-oscuro', modTab === 'pendientes');
       document.getElementById('tabModAprobados').classList.toggle('active-oscuro', modTab === 'aprobados');
+      if (tabVenc) tabVenc.classList.toggle('active-oscuro', modTab === 'vencidos');
       document.getElementById('tabModPush').classList.toggle('active-oscuro', modTab === 'push');
 
       if (modTab === 'push') {
@@ -4951,21 +5151,43 @@
       pushContainer.style.display = 'none';
       listContainer.style.display = 'block';
 
-      const list = modTab === 'pendientes' ? pendingReports : approvedReports;
+      const list = modTab === 'pendientes'
+        ? pendingReports
+        : modTab === 'vencidos'
+          ? expiredList
+          : approvedReports;
+
       if (!list.length) {
-        listContainer.innerHTML = `<p style="font-size:0.85rem;color:var(--gris-muted);padding:1rem 0;">No hay aportes en esta bandeja.</p>`;
+        listContainer.innerHTML = `<p style="font-size:0.85rem;color:var(--gris-muted);padding:1rem 0;">${
+          modTab === 'vencidos'
+            ? 'No hay eventos pasados ni registros vencidos pendientes por depurar.'
+            : 'No hay aportes en esta bandeja.'
+        }</p>`;
         return;
       }
 
-      listContainer.innerHTML = list.map(rep => {
+      const bulkPurgeHeader = modTab === 'vencidos'
+        ? `<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;padding:0.75rem 0.9rem;border-radius:10px;background:var(--ocre-suave);border:1px solid #DFC7AE;margin-bottom:0.85rem;">
+             <div style="font-size:0.8rem;color:#4F3820;">
+               Estos registros ya cumplieron su fecha y están ocultos del mapa activo. Puedes eliminarlos (incluyendo sus archivos en R2) o conservarlos como memoria permanente.
+             </div>
+             <button type="button" class="tool-btn is-terracota" id="btnPurgeAllExpired" style="height:33px;">
+               Depurar todos (${expiredList.length})
+             </button>
+           </div>`
+        : '';
+
+      listContainer.innerHTML = bulkPurgeHeader + list.map(rep => {
         const cat = CATEGORIES[rep.categoria] || CATEGORIES.cohabitacion;
         const tipoTxt = rep.tipoAporte === 'enlace'
           ? `Enlace (${PLATFORM_LABELS[rep.plataforma] || 'Web'})`
-          : rep.tipoAporte === 'documento'
-            ? `Documento (${rep.archivoTipo || 'Archivo'}${rep.archivoTamano ? ` · ${rep.archivoTamano}` : ''})`
-            : rep.tipoAporte === 'evento'
-              ? `Evento (${rep.fechaEvento || ''})`
-              : 'Foto en campo';
+          : rep.tipoAporte === 'lugar'
+            ? `Lugar (${rep.subtipoLugar || 'Sede'})`
+            : rep.tipoAporte === 'documento'
+              ? `Documento (${rep.archivoTipo || 'Archivo'}${rep.archivoTamano ? ` · ${rep.archivoTamano}` : ''})`
+              : rep.tipoAporte === 'evento'
+                ? `Evento (${rep.fechaEvento || ''})`
+                : 'Foto en campo';
 
         const thumbHtml = rep.fotoUrl
           ? `<img class="mod-thumb" src="${escapeHtml(rep.fotoUrl)}" alt="" />`
@@ -4993,6 +5215,9 @@
                 ${modTab === 'pendientes'
                   ? `<button type="button" class="tool-btn is-primary" data-mod-act="approve" data-id="${rep.id}" style="height:32px;">Aprobar y publicar</button>`
                   : ''}
+                ${modTab === 'vencidos'
+                  ? `<button type="button" class="tool-btn is-primary" data-mod-act="archive-memory" data-id="${rep.id}" style="height:32px;">Conservar como memoria</button>`
+                  : ''}
                 <button type="button" class="tool-btn" data-mod-act="edit" data-id="${rep.id}" style="height:32px;">Editar</button>
                 <button type="button" class="tool-btn is-terracota" data-mod-act="delete" data-id="${rep.id}" style="height:32px;">Eliminar</button>
               </div>
@@ -5015,6 +5240,14 @@
               return;
             } else if (act === 'approve') {
               await updateDoc(doc(db, 'aportes_cuencas', id), { estado: 'aprobado' });
+            } else if (act === 'archive-memory') {
+              await updateDoc(doc(db, 'aportes_cuencas', id), {
+                tipoAporte: targetObj && targetObj.enlaceUrl ? 'enlace' : 'foto',
+                categoria: 'memoria',
+                fechaExpira: '',
+                vigenciaDias: 0,
+                estado: 'aprobado'
+              });
             } else if (act === 'delete') {
               await deleteReportCompletely(id, targetObj && targetObj.fotoKey, targetObj && targetObj.archivoKey);
             }
@@ -5026,6 +5259,25 @@
           }
         });
       });
+
+      const purgeAllBtn = document.getElementById('btnPurgeAllExpired');
+      if (purgeAllBtn) {
+        purgeAllBtn.addEventListener('click', async () => {
+          if (!confirm(`¿Eliminar definitivamente los ${expiredList.length} registros vencidos y sus archivos en R2?`)) return;
+          purgeAllBtn.disabled = true;
+          purgeAllBtn.textContent = 'Depurando…';
+          try {
+            for (const item of expiredList) {
+              await deleteReportCompletely(item.id, item.fotoKey, item.archivoKey);
+            }
+            await Promise.all([loadApprovedReports(), loadAdminPending(), loadMyReports()]);
+            renderModerationList();
+          } catch (err) {
+            alert('Error durante la depuración: ' + err.message);
+            purgeAllBtn.disabled = false;
+          }
+        });
+      }
     }
 
     async function loadAdminPushDashboard() {
@@ -5382,6 +5634,38 @@
       }
     });
 
+    // Fotografía opcional en Modo Lugar / Sede
+    document.getElementById('inputFotoLugar').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      const badge = document.getElementById('lugarExifBadge');
+      const wrap = document.getElementById('lugarPhotoPreviewWrap');
+      const img = document.getElementById('lugarPhotoPreviewImg');
+      if (!file) { formPhotoBlob = null; if (wrap) wrap.classList.remove('visible'); return; }
+      badge.textContent = 'Procesando y limpiando metadatos EXIF…';
+      wrap.classList.add('visible');
+
+      try {
+        const [exifGps, res] = await Promise.all([
+          extractExifGps(file),
+          compressAndStripExif(file, 1280, 0.80)
+        ]);
+        formPhotoBlob = res.blob;
+        formPhotoMime = res.mime;
+        img.src = URL.createObjectURL(res.blob);
+        const kb = Math.round(res.blob.size / 1024);
+
+        if (exifGps && !formLocation) {
+          await setFormLocation(exifGps.lng, exifGps.lat, 'GPS detectado en la foto ');
+          badge.textContent = `Ubicación leída · EXIF borrado · ${kb} KB`;
+        } else {
+          badge.textContent = `EXIF limpio · ${res.width}×${res.height} px · ${kb} KB`;
+        }
+      } catch (err) {
+        formPhotoBlob = null;
+        badge.textContent = err.message;
+      }
+    });
+
     // Documento / Archivo en Modo Documento
     document.getElementById('inputDocumento').addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0];
@@ -5634,8 +5918,20 @@
       const cauceNombre = document.getElementById('inputCauceNombre').value.trim();
       const lugarTexto = document.getElementById('inputLugarDetalle').value.trim();
       const procesoTag = document.getElementById('inputProcesoTag').value.trim();
-      const ubicacionDifusa = formMode !== 'evento' && document.getElementById('chkUbicacionDifusa').checked;
-      const anonimo = formMode !== 'evento' && document.getElementById('chkAnonimo').checked;
+      const isNoPrivacyMode = formMode === 'evento' || formMode === 'lugar';
+      const ubicacionDifusa = !isNoPrivacyMode && document.getElementById('chkUbicacionDifusa').checked;
+      const anonimo = !isNoPrivacyMode && document.getElementById('chkAnonimo').checked;
+      const vigenciaDias = isNoPrivacyMode ? 0 : Number(document.getElementById('inputVigenciaDias').value || 0);
+      const fechaExpira = vigenciaDias > 0
+        ? addDaysToTodayIso(vigenciaDias)
+        : (editingReport && editingReport.fechaExpira && vigenciaDias === 0 ? '' : '');
+
+      let subtipoLugar = '';
+      let contactoLugar = '';
+      if (formMode === 'lugar') {
+        subtipoLugar = document.getElementById('inputSubtipoLugar').value;
+        contactoLugar = document.getElementById('inputContactoLugar').value.trim();
+      }
 
       let enlaceUrl = '';
       let plataforma = '';
@@ -5714,6 +6010,10 @@
         cauceKey: buildStreamCompositeKey(formLocation.codSzh, cauceNombre),
         procesoTag,
         procesoNorm: normText(procesoTag),
+        subtipoLugar,
+        contactoLugar,
+        vigenciaDias,
+        fechaExpira,
         ubicacionDifusa,
         anonimo,
         fechaTexto,
@@ -5742,6 +6042,7 @@
         document.getElementById('coverPhotoPreviewWrap').classList.remove('visible');
         document.getElementById('docFilePreviewWrap').classList.remove('visible');
         document.getElementById('docPhotoPreviewWrap').classList.remove('visible');
+        document.getElementById('lugarPhotoPreviewWrap').classList.remove('visible');
         clearExploredSelection(true);
         formPhotoBlob = null;
         formDocFile = null;
@@ -5925,6 +6226,7 @@
       formDocFile = null;
       document.getElementById('docFilePreviewWrap').classList.remove('visible');
       document.getElementById('docPhotoPreviewWrap').classList.remove('visible');
+      document.getElementById('lugarPhotoPreviewWrap').classList.remove('visible');
 
       if (reportToEdit) {
         editingReport = reportToEdit;
@@ -5942,7 +6244,20 @@
         document.getElementById('chkUbicacionDifusa').checked = Boolean(reportToEdit.ubicacionDifusa);
         document.getElementById('chkAnonimo').checked = Boolean(reportToEdit.anonimo);
 
-        if (mode === 'documento') {
+        document.getElementById('inputVigenciaDias').value = String(reportToEdit.vigenciaDias || 0);
+
+        if (mode === 'lugar') {
+          if (reportToEdit.subtipoLugar) document.getElementById('inputSubtipoLugar').value = reportToEdit.subtipoLugar;
+          document.getElementById('inputContactoLugar').value = reportToEdit.contactoLugar || '';
+          const lugWrap = document.getElementById('lugarPhotoPreviewWrap');
+          if (reportToEdit.fotoUrl && lugWrap) {
+            document.getElementById('lugarPhotoPreviewImg').src = reportToEdit.fotoUrl;
+            document.getElementById('lugarExifBadge').textContent = 'Foto actual guardada (elige otra si deseas cambiarla)';
+            lugWrap.classList.add('visible');
+          } else if (lugWrap) {
+            lugWrap.classList.remove('visible');
+          }
+        } else if (mode === 'documento') {
           document.getElementById('inputDocUrl').value = reportToEdit.enlaceUrl || '';
           const docWrap = document.getElementById('docFilePreviewWrap');
           const docBadge = document.getElementById('docFileBadge');
@@ -6015,6 +6330,7 @@
         document.getElementById('coverPhotoPreviewWrap').classList.remove('visible');
         document.getElementById('docFilePreviewWrap').classList.remove('visible');
         document.getElementById('docPhotoPreviewWrap').classList.remove('visible');
+        document.getElementById('lugarPhotoPreviewWrap').classList.remove('visible');
         formAutoThumbUrl = '';
         formCategory = 'cohabitacion';
         renderCaptureCategoryGrid();
@@ -6066,6 +6382,7 @@
     // Pestañas del muro comunitario
     document.getElementById('tabFeedMuro').addEventListener('click', () => { activeCommunityTab = 'muro'; renderCommunitySection(); });
     document.getElementById('tabFeedAgenda').addEventListener('click', () => { activeCommunityTab = 'agenda'; renderCommunitySection(); });
+    document.getElementById('tabFeedLugares').addEventListener('click', () => { activeCommunityTab = 'lugares'; renderCommunitySection(); });
     document.getElementById('tabFeedMios').addEventListener('click', () => { activeCommunityTab = 'mios'; renderCommunitySection(); });
 
     // Suscripción Push del usuario (a 1 clic por GPS o por vereda/municipio)
@@ -6081,6 +6398,7 @@
     document.getElementById('btnCloseMod').addEventListener('click', () => document.getElementById('modModal').classList.remove('open'));
     document.getElementById('tabModPendientes').addEventListener('click', () => { modTab = 'pendientes'; renderModerationList(); });
     document.getElementById('tabModAprobados').addEventListener('click', () => { modTab = 'aprobados'; renderModerationList(); });
+    document.getElementById('tabModVencidos').addEventListener('click', () => { modTab = 'vencidos'; renderModerationList(); });
     document.getElementById('tabModPush').addEventListener('click', () => { modTab = 'push'; renderModerationList(); });
 
     document.getElementById('pushBroadcastForm').addEventListener('submit', async (e) => {
@@ -6262,6 +6580,27 @@
         if (seenQ.size >= 3) break;
       }
 
+      // Buscar lugares y sedes comunitarias mapeadas (acueductos, salones comunales, bocatomas, etc.)
+      let lCount = 0;
+      for (const rep of approvedReports) {
+        if (rep.tipoAporte !== 'lugar') continue;
+        const hay = `${rep.titulo || ''} ${rep.subtipoLugar || ''} ${rep.lugarTexto || ''} ${rep.cauceNombre || ''} ${rep.nomSzh || ''}`;
+        if (normText(hay).includes(q)) {
+          matches.push({
+            kind: 'lugar',
+            tag: 'Lugar / Sede',
+            reportId: rep.id,
+            lng: Number(rep.lng),
+            lat: Number(rep.lat),
+            zoom: 15.2,
+            main: rep.titulo,
+            sub: `${rep.subtipoLugar || 'Sede comunitaria'}${rep.lugarTexto ? ` · ${rep.lugarTexto}` : rep.nomSzh ? ` · ${rep.nomSzh}` : ''}`
+          });
+          lCount++;
+          if (lCount >= 4) break;
+        }
+      }
+
       // Buscar creadores / colectivos con publicaciones aprobadas
       const seenCreators = new Set();
       for (const rep of approvedReports) {
@@ -6330,7 +6669,15 @@
       document.getElementById('searchClear'),
       document.getElementById('searchResults'),
       (picked) => {
-        if (picked.kind === 'creador') {
+        if (picked.kind === 'lugar' && picked.reportId) {
+          const rep = approvedReports.find(r => r.id === picked.reportId);
+          if (rep) {
+            openPointDossier(rep, true);
+          } else if (picked.lng !== null && picked.lat !== null) {
+            map.flyTo({ center: [picked.lng, picked.lat], zoom: 15.2 });
+            loadQuebradasForPoint(picked.lng, picked.lat);
+          }
+        } else if (picked.kind === 'creador') {
           selectedCreatorFilter = picked.creatorNorm;
           refreshMapPoints();
           renderCommunitySection();
@@ -6355,7 +6702,8 @@
       document.getElementById('pinSearchResults'),
       (picked) => {
         if (picked.lng !== null && picked.lat !== null) {
-          setPickerLocation(picked.lng, picked.lat, true, picked.zoom || 13.5);
+          const opts = picked.kind === 'lugar' ? { lugarTexto: picked.main } : null;
+          setPickerLocation(picked.lng, picked.lat, true, picked.zoom || 13.5, opts);
         }
       }
     );
