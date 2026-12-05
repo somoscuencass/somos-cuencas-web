@@ -1189,6 +1189,41 @@
       font-size: 1.15rem; color: var(--gris-grafito);
     }
 
+    .scope-switch-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.45rem;
+      margin-bottom: 0.85rem;
+    }
+    .scope-pill-btn {
+      padding: 0.62rem 0.75rem;
+      border-radius: 10px;
+      border: 1.5px solid var(--gris-linea);
+      background: var(--blanco-puro);
+      text-align: left;
+      transition: all 0.14s ease;
+    }
+    .scope-pill-btn.active {
+      border-color: var(--azul-rio-oscuro);
+      background: var(--azul-suave);
+      color: var(--negro-pizarra);
+    }
+    .scope-pill-btn[data-scope="aporte"].active {
+      border-color: var(--verde-bosque);
+      background: var(--verde-suave);
+    }
+    .scope-pill-title {
+      font-family: var(--font-display);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--negro-pizarra);
+    }
+    .scope-pill-sub {
+      font-size: 0.7rem;
+      color: var(--gris-muted);
+      line-height: 1.25;
+      margin-top: 0.1rem;
+    }
     .mode-switch-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1200,7 +1235,7 @@
     }
     @media (min-width: 560px) {
       .mode-switch-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(4, minmax(0, 1fr));
       }
     }
     .mode-tab-btn {
@@ -1858,18 +1893,29 @@
           </div>
         </div>
 
-        <!-- Selector de 5 tipos de aporte -->
-        <div class="mode-switch-grid" role="tablist" aria-label="Tipo de registro">
+        <!-- Separación entre Lugar / Sede (infraestructura) y Aportes del territorio -->
+        <div class="scope-switch-grid" role="group" aria-label="Tipo de registro territorial">
+          <button type="button" class="scope-pill-btn active" data-scope="aporte" id="btnScopeAporte">
+            <div class="scope-pill-title">Aporte en la cuenca</div>
+            <div class="scope-pill-sub">Foto, documento, enlace o encuentro</div>
+          </button>
+          <button type="button" class="scope-pill-btn" data-scope="lugar" id="btnScopeLugar">
+            <div class="scope-pill-title">Lugar / Sede</div>
+            <div class="scope-pill-sub">Acueducto, bocatoma, salón o sede</div>
+          </button>
+        </div>
+
+        <!-- Selector de formatos para Aportes del territorio -->
+        <div class="mode-switch-grid" id="aporteModeTabs" role="tablist" aria-label="Formato del aporte">
           <button type="button" class="mode-tab-btn active" data-mode="foto">Foto en campo</button>
-          <button type="button" class="mode-tab-btn" data-mode="lugar">Lugar / Sede</button>
           <button type="button" class="mode-tab-btn" data-mode="documento">Documento / Archivo</button>
           <button type="button" class="mode-tab-btn" data-mode="enlace">Contenido externo</button>
           <button type="button" class="mode-tab-btn" data-mode="evento">Evento / Encuentro</button>
         </div>
 
         <form id="captureForm">
-          <div class="form-group">
-            <label class="form-label">1. ¿A qué eje territorial pertenece?</label>
+          <div class="form-group" id="axisGroupBox">
+            <label class="form-label" id="labelAxisStep">1. ¿A qué eje territorial pertenece?</label>
             <div class="cat-select-grid" id="catSelectGrid"></div>
           </div>
 
@@ -4842,18 +4888,34 @@
     // =========================================================================
     function switchFormMode(nextMode) {
       formMode = nextMode;
+      const isLugarMode = nextMode === 'lugar';
+
+      const btnScopeAporte = document.getElementById('btnScopeAporte');
+      const btnScopeLugar = document.getElementById('btnScopeLugar');
+      const aporteTabs = document.getElementById('aporteModeTabs');
+      const axisBox = document.getElementById('axisGroupBox');
+      const modalTitleEl = document.getElementById('captureModalTitle');
+
+      if (btnScopeAporte) btnScopeAporte.classList.toggle('active', !isLugarMode);
+      if (btnScopeLugar) btnScopeLugar.classList.toggle('active', isLugarMode);
+      if (aporteTabs) aporteTabs.style.display = isLugarMode ? 'none' : 'grid';
+      if (axisBox) axisBox.style.display = isLugarMode ? 'none' : 'block';
+      if (modalTitleEl && !editingReport) {
+        modalTitleEl.textContent = isLugarMode ? 'Registrar lugar o sede' : 'Mapear en la cuenca';
+      }
+
       document.querySelectorAll('.mode-tab-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.mode === nextMode);
       });
 
       document.getElementById('blockModeFoto').style.display = nextMode === 'foto' ? 'block' : 'none';
-      document.getElementById('blockModeLugar').style.display = nextMode === 'lugar' ? 'block' : 'none';
+      document.getElementById('blockModeLugar').style.display = isLugarMode ? 'block' : 'none';
       document.getElementById('blockModeDocumento').style.display = nextMode === 'documento' ? 'block' : 'none';
       document.getElementById('blockModeEnlace').style.display = nextMode === 'enlace' ? 'block' : 'none';
       document.getElementById('blockModeEvento').style.display = nextMode === 'evento' ? 'block' : 'none';
-      document.getElementById('privacyBox').style.display = (nextMode === 'evento' || nextMode === 'lugar') ? 'none' : 'flex';
+      document.getElementById('privacyBox').style.display = (nextMode === 'evento' || isLugarMode) ? 'none' : 'flex';
       const vigGrp = document.getElementById('vigenciaGroup');
-      if (vigGrp) vigGrp.style.display = (nextMode === 'evento' || nextMode === 'lugar') ? 'none' : 'block';
+      if (vigGrp) vigGrp.style.display = (nextMode === 'evento' || isLugarMode) ? 'none' : 'block';
 
       const lblTit = document.getElementById('labelTitulo');
       const inpTit = document.getElementById('inputTitulo');
@@ -5596,6 +5658,16 @@
     });
 
     document.getElementById('btnGoogleSignOut').addEventListener('click', () => signOut(auth));
+
+    document.getElementById('btnScopeAporte').addEventListener('click', () => {
+      const fallbackMode = (editingReport && editingReport.tipoAporte && editingReport.tipoAporte !== 'lugar')
+        ? editingReport.tipoAporte
+        : 'foto';
+      switchFormMode(fallbackMode);
+    });
+    document.getElementById('btnScopeLugar').addEventListener('click', () => {
+      switchFormMode('lugar');
+    });
 
     // Cambio de modo en el formulario (Foto / Enlace / Evento)
     document.querySelectorAll('.mode-tab-btn').forEach(btn => {
