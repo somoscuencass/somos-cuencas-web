@@ -621,7 +621,24 @@
     }
     .stream-explore-bar.visible { display: inline-flex; }
     .stream-explore-bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .stream-explore-bar button {
+    .stream-explore-bar .btn-map-here {
+      border: none;
+      background: var(--verde-bosque);
+      color: #FFFFFF;
+      height: 26px;
+      padding: 0 0.68rem;
+      border-radius: 999px;
+      font-family: var(--font-display);
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease;
+    }
+    .stream-explore-bar .btn-map-here:hover {
+      background: var(--verde-bosque-oscuro);
+    }
+    .stream-explore-bar .btn-clear-explore {
       border: none;
       background: rgba(255,255,255,0.16);
       color: #FFFFFF;
@@ -1172,12 +1189,17 @@
 
     .mode-switch-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 0.4rem;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.35rem;
       margin-bottom: 1rem;
       background: #ECEEE9;
       padding: 0.3rem;
       border-radius: 10px;
+    }
+    @media (min-width: 600px) {
+      .mode-switch-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
     }
     .mode-tab-btn {
       padding: 0.5rem 0.4rem;
@@ -1588,6 +1610,7 @@
                 <select id="typeFilterSelect" class="basin-select" aria-label="Filtrar por tipo de contenido">
                   <option value="">Todos los formatos</option>
                   <option value="foto">Fotos en campo</option>
+                  <option value="documento">Documentos y archivos</option>
                   <option value="enlace">Videos, pódcast y enlaces</option>
                   <option value="evento">Encuentros y eventos</option>
                 </select>
@@ -1659,10 +1682,11 @@
                 </div>
               </div>
 
-              <!-- Píldora flotante cuando se subraya un cauce en rojo en modo exploración -->
+              <!-- Píldora flotante al tocar un río, quebrada o punto del territorio en modo exploración -->
               <div class="stream-explore-bar" id="streamExploreBar" role="status">
-                <span id="streamExploreText">Cauce seleccionado</span>
-                <button type="button" id="btnClearExploreStream" aria-label="Quitar selección de cauce">×</button>
+                <span id="streamExploreText">Ubicación seleccionada</span>
+                <button type="button" class="btn-map-here" id="btnMapHereFromExplore">+ Mapear aquí</button>
+                <button type="button" class="btn-clear-explore" id="btnClearExploreStream" aria-label="Quitar selección en el mapa">×</button>
               </div>
 
               <div class="map-hover-tip" id="hoverTip"></div>
@@ -1827,9 +1851,10 @@
           </div>
         </div>
 
-        <!-- Selector de 3 tipos de aporte -->
+        <!-- Selector de 4 tipos de aporte -->
         <div class="mode-switch-grid" role="tablist" aria-label="Tipo de registro">
           <button type="button" class="mode-tab-btn active" data-mode="foto">Foto en campo</button>
+          <button type="button" class="mode-tab-btn" data-mode="documento">Documento / Archivo</button>
           <button type="button" class="mode-tab-btn" data-mode="enlace">Contenido externo</button>
           <button type="button" class="mode-tab-btn" data-mode="evento">Evento / Encuentro</button>
         </div>
@@ -1849,6 +1874,35 @@
               <div class="photo-preview-wrap" id="photoPreviewWrap">
                 <img id="photoPreviewImg" alt="Vista previa de la fotografía comprimida" />
                 <span class="exif-badge" id="exifBadge">EXIF limpio · listo</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- BLOQUE MODO DOCUMENTO / ARCHIVO -->
+          <div id="blockModeDocumento" style="display:none;">
+            <div class="form-group">
+              <label class="form-label" for="inputDocumento">2. Archivo del documento (PDF, Word, Excel o CSV · máx. 20 MB) *</label>
+              <div class="photo-upload-box">
+                <input type="file" id="inputDocumento" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" style="max-width:100%;font-size:0.82rem;" />
+                <div class="form-hint">Ideal para derechos de petición, actas de acueducto, resoluciones ambientales, planillas de monitoreo o cartillas.</div>
+                <div class="photo-preview-wrap" id="docFilePreviewWrap">
+                  <span class="exif-badge" id="docFileBadge">Archivo listo</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row-2 form-group">
+              <div>
+                <label class="form-label" for="inputDocUrl">O enlace externo (Drive / SECOP / CAR si supera 20 MB)</label>
+                <input type="url" id="inputDocUrl" class="text-input" placeholder="https://drive.google.com/..." />
+              </div>
+              <div>
+                <label class="form-label" for="inputFotoDoc">Portada o captura opcional</label>
+                <input type="file" id="inputFotoDoc" accept="image/*" style="max-width:100%;font-size:0.78rem;padding-top:0.35rem;" />
+                <div class="photo-preview-wrap" id="docPhotoPreviewWrap" style="margin-top:0.45rem;">
+                  <img id="docPhotoPreviewImg" alt="Vista previa de portada del documento" style="max-height:110px;" />
+                  <span class="exif-badge" id="docPhotoExifBadge">Portada lista</span>
+                </div>
               </div>
             </div>
           </div>
@@ -1922,15 +1976,23 @@
             <div class="loc-row">
               <button type="button" class="tool-btn is-primary" id="btnFormGps">Usar mi GPS actual</button>
               <button type="button" class="tool-btn" id="btnFormPickMap">Tocar río, quebrada o punto en el mapa</button>
+              <button type="button" class="tool-btn" id="btnClearFormLoc" style="display:none;">Limpiar ubicación</button>
             </div>
             <div class="detected-basin-pill" id="detectedBasinPill">
               Aún sin coordenadas: pulsa «Usar mi GPS actual» o «Tocar río, quebrada o punto en el mapa».
             </div>
 
-            <div style="margin-top:0.55rem;">
-              <label class="form-label" for="inputCauceNombre" style="font-size:0.75rem;">Río o quebrada asociada</label>
-              <input type="text" id="inputCauceNombre" class="text-input" maxlength="90" placeholder="Toca el cauce en el mapa para subrayarlo en rojo o escríbelo aquí" />
-              <div class="form-hint" id="cauceFieldHint">Si el contenido trata sobre un río o quebrada, tócalo en el mapa para subrayarlo en rojo y evitar confusiones con nombres repetidos.</div>
+            <div class="form-row-2" style="margin-top:0.55rem;">
+              <div>
+                <label class="form-label" for="inputLugarDetalle" style="font-size:0.75rem;">Lugar, vereda o sector (opcional)</label>
+                <input type="text" id="inputLugarDetalle" class="text-input" maxlength="110" placeholder="Ej. Vereda San José, sector La Estrella · Silvania" />
+                <div class="form-hint" id="lugarFieldHint">Se sugiere automáticamente al tocar el mapa o usar GPS; ajústalo si conoces el nombre local de la vereda o sector.</div>
+              </div>
+              <div>
+                <label class="form-label" for="inputCauceNombre" style="font-size:0.75rem;">Río o quebrada asociada</label>
+                <input type="text" id="inputCauceNombre" class="text-input" maxlength="90" placeholder="Toca el cauce en el mapa para subrayarlo en rojo o escríbelo aquí" />
+                <div class="form-hint" id="cauceFieldHint">Si trata sobre un río o quebrada, tócalo en el mapa para subrayarlo en rojo.</div>
+              </div>
             </div>
           </div>
 
@@ -2211,14 +2273,18 @@
     let selectedReport = null;
     let activeCommunityTab = 'muro'; // 'muro' | 'agenda' | 'mios'
 
-    // Estado del formulario de captura
+    // Estado del formulario de captura y exploración directa en mapa
     let editingReport = null; // Objeto cuando se edita un aporte existente
-    let formMode = 'foto'; // 'foto' | 'enlace' | 'evento'
+    let formMode = 'foto'; // 'foto' | 'documento' | 'enlace' | 'evento'
     let formCategory = 'cohabitacion';
     let formPhotoBlob = null;
     let formPhotoMime = 'image/webp';
     let formAutoThumbUrl = '';
-    let formLocation = null; // { lat, lng, codSzh, nomSzh, cauceNombre, cauceTipo }
+    let formDocFile = null; // File seleccionado en modo documento
+    let formLocation = null; // { lat, lng, codSzh, nomSzh, cauceNombre, cauceTipo, lugarTexto }
+    let exploredMapSelection = null; // Selección activa al tocar río, quebrada o punto en modo exploración
+    let exploreMarker = null;
+    let reverseGeoSeq = 0;
     let riversSearchList = [];
     let pickingPinMode = false;
     let pickerMarker = null;
@@ -2398,6 +2464,69 @@
       else if (geom.type === 'Polygon') geom.coordinates.forEach(scan);
       else if (geom.type === 'MultiPolygon') geom.coordinates.forEach(p => p.forEach(scan));
       return Number.isFinite(bestD) ? { distance: bestD, point: bestP } : null;
+    }
+
+    function findNearestMunicipality(lng, lat) {
+      if (!Array.isArray(mpiosList) || !mpiosList.length) return '';
+      let best = null;
+      let bestDist = 35000; // 35 km máximo
+      for (const m of mpiosList) {
+        const d = approxDistMeters(lng, lat, Number(m.lng), Number(m.lat));
+        if (d < bestDist) {
+          bestDist = d;
+          best = m;
+        }
+      }
+      return best ? `${best.n}, ${best.d}` : '';
+    }
+
+    async function resolveRuralPlaceName(lng, lat) {
+      const fallbackMpio = findNearestMunicipality(lng, lat);
+      try {
+        const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&zoom=16&addressdetails=1`;
+        const res = await fetch(url, { headers: { 'Accept-Language': 'es' } });
+        if (!res.ok) return fallbackMpio;
+        const data = await res.json();
+        const addr = (data && data.address) || {};
+        const sector = addr.neighbourhood || addr.quarter || addr.isolated_dwelling || '';
+        const vereda = addr.hamlet || addr.suburb || addr.village || addr.locality || '';
+        const mpio = addr.town || addr.city || addr.municipality || addr.county || (fallbackMpio ? fallbackMpio.split(',')[0].trim() : '');
+
+        const parts = [];
+        const pushPart = (val) => {
+          const clean = String(val || '').trim();
+          if (!clean) return;
+          if (!parts.some(existing => normText(existing) === normText(clean))) {
+            parts.push(clean);
+          }
+        };
+        pushPart(sector);
+        pushPart(vereda);
+        pushPart(mpio);
+
+        if (parts.length > 0) return parts.join(', ');
+      } catch (_) {}
+      return fallbackMpio;
+    }
+
+    function formatBytesHuman(bytes) {
+      const b = Number(bytes || 0);
+      if (!b) return '';
+      if (b < 1024 * 1024) return `${Math.max(1, Math.round(b / 1024))} KB`;
+      return `${(b / (1024 * 1024)).toFixed(1)} MB`;
+    }
+
+    function clearExploredSelection(clearStreamToo = true) {
+      exploredMapSelection = null;
+      if (exploreMarker) {
+        exploreMarker.remove();
+        exploreMarker = null;
+      }
+      const expBar = document.getElementById('streamExploreBar');
+      if (expBar) expBar.classList.remove('visible');
+      if (clearStreamToo) {
+        clearHighlightedStream();
+      }
     }
 
     function buildStreamCompositeKey(codSzh, cauceNombre) {
@@ -2814,12 +2943,14 @@
       } catch (_) {}
     }
 
-    async function uploadSingleReport(payload, photoBlob, photoMime) {
+    async function uploadSingleReport(payload, photoBlob, photoMime, docBlob = null, docFileName = '') {
       if (!auth.currentUser) throw new Error('Inicia sesión para sincronizar.');
       const idToken = await auth.currentUser.getIdToken();
 
       let finalFotoUrl = payload.fotoUrl || '';
       let finalFotoKey = '';
+      let finalArchivoUrl = payload.archivoUrl || '';
+      let finalArchivoKey = '';
 
       if (photoBlob) {
         const fd = new FormData();
@@ -2839,6 +2970,23 @@
         finalFotoKey = uploadJson.key || '';
       }
 
+      if (docBlob) {
+        const fdDoc = new FormData();
+        fdDoc.append('file', docBlob, docFileName || payload.archivoNombre || 'documento.pdf');
+
+        const docRes = await fetch('/api/subir-foto', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${idToken}` },
+          body: fdDoc
+        });
+        const docJson = await docRes.json();
+        if (!docRes.ok || !docJson.ok || !docJson.url) {
+          throw new Error(docJson.error || 'No se pudo subir el documento.');
+        }
+        finalArchivoUrl = docJson.url;
+        finalArchivoKey = docJson.key || '';
+      }
+
       const autorPublico = payload.anonimo
         ? 'Aporte comunitario'
         : (payload.creadorNombre || auth.currentUser.displayName || 'Participante');
@@ -2847,6 +2995,8 @@
         ...payload,
         fotoUrl: finalFotoUrl,
         fotoKey: finalFotoKey,
+        archivoUrl: finalArchivoUrl,
+        archivoKey: finalArchivoKey,
         estado: 'pendiente',
         reaccionesCount: 0,
         autorUid: auth.currentUser.uid,
@@ -2882,7 +3032,7 @@
       }
       for (const item of items) {
         try {
-          await uploadSingleReport(item.payload, item.photoBlob, item.photoMime);
+          await uploadSingleReport(item.payload, item.photoBlob, item.photoMime, item.docBlob || null, item.docFileName || "");
           await deleteOfflineReport(item.localId);
         } catch (err) {
           console.warn('Error sincronizando aporte offline:', err);
@@ -3530,7 +3680,7 @@
         if (rep) openPointDossier(rep, false);
       });
 
-      // Clic unificado en el mapa: detecta ríos/quebradas con tolerancia táctil de 10 px
+      // Clic unificado en el mapa: detecta ríos/quebradas o puntos en terreno y permite mapear directo allí
       map.on('click', async (e) => {
         const touchBbox = [[e.point.x - 10, e.point.y - 10], [e.point.x + 10, e.point.y + 10]];
 
@@ -3540,36 +3690,109 @@
           });
           if (markerHits.length > 0) return;
 
-          const streamHits = map.queryRenderedFeatures(touchBbox, {
-            layers: ['quebradas-line', 'main-rivers-fill', 'main-rivers-outline']
-          });
-          if (!streamHits.length) return;
-
           const detected = detectWatershedAt(e.lngLat.lng, e.lngLat.lat);
           if (detected.codSzh && !(detected.codSzh in quebradasCache)) {
             await loadQuebradasForPoint(e.lngLat.lng, e.lngLat.lat);
           }
 
-          const hl = highlightStreamFeatureOnMap(streamHits[0], detected.codSzh);
-          if (!hl) return;
+          const streamHits = map.queryRenderedFeatures(touchBbox, {
+            layers: ['quebradas-line', 'main-rivers-fill', 'main-rivers-outline']
+          });
 
           const expBar = document.getElementById('streamExploreBar');
           const expTxt = document.getElementById('streamExploreText');
 
-          if (hl.rawName !== 'Cauce sin nombre oficial') {
-            const sKey = buildStreamCompositeKey(detected.codSzh, hl.rawName);
-            selectedStreamFilter = sKey;
-            populateTerritorialFilterSelects(hl.rawName, detected.nomSzh, sKey);
-            refreshMapPoints();
-            renderCommunitySection();
+          let snapLng = e.lngLat.lng;
+          let snapLat = e.lngLat.lat;
+          let pickedCauceNombre = '';
+          let pickedCauceTipo = '';
+          let streamPickedFromMap = false;
+          let unnamedStreamPicked = false;
+          let matchSuffix = '';
 
-            const matchCount = approvedReports.filter(r => getReportStreamKey(r) === sKey).length;
-            expTxt.textContent = `${hl.rawName} (${detected.nomSzh}) · ${matchCount} ${matchCount === 1 ? 'contenido' : 'contenidos'}`;
-            expBar.classList.add('visible');
+          if (streamHits.length > 0) {
+            const hl = highlightStreamFeatureOnMap(streamHits[0], detected.codSzh);
+            if (hl && hl.collected.length > 0) {
+              let bestD = Infinity;
+              hl.collected.forEach(f => {
+                const r = nearestPointOnGeom(e.lngLat.lng, e.lngLat.lat, f.geometry);
+                if (r && r.distance < bestD) {
+                  bestD = r.distance;
+                  snapLng = r.point[0];
+                  snapLat = r.point[1];
+                }
+              });
+            }
+            const rawName = hl ? hl.rawName : getStreamName(streamHits[0].properties);
+            streamPickedFromMap = true;
+            if (rawName && rawName !== 'Cauce sin nombre oficial') {
+              pickedCauceNombre = rawName;
+              const sKey = buildStreamCompositeKey(detected.codSzh, rawName);
+              selectedStreamFilter = sKey;
+              populateTerritorialFilterSelects(rawName, detected.nomSzh, sKey);
+              refreshMapPoints();
+              renderCommunitySection();
+              const matchCount = approvedReports.filter(r => getReportStreamKey(r) === sKey).length;
+              matchSuffix = ` · ${matchCount} ${matchCount === 1 ? 'contenido' : 'contenidos'}`;
+            } else {
+              unnamedStreamPicked = true;
+            }
           } else {
-            expTxt.textContent = `Cauce sin nombre oficial (${detected.nomSzh}) · Puedes nombrarlo al mapear`;
-            expBar.classList.add('visible');
+            clearHighlightedStream();
+            if (selectedStreamFilter) {
+              selectedStreamFilter = '';
+              const stSel = document.getElementById('streamFilterSelect');
+              if (stSel) stSel.value = '';
+              refreshMapPoints();
+              renderCommunitySection();
+            }
           }
+
+          // Colocar marcador de exploración sobre el punto o cauce tocado
+          if (!exploreMarker) {
+            exploreMarker = new maplibregl.Marker({ color: '#647759' })
+              .setLngLat([snapLng, snapLat])
+              .addTo(map);
+          } else {
+            exploreMarker.setLngLat([snapLng, snapLat]);
+          }
+
+          const instantMpio = findNearestMunicipality(snapLng, snapLat);
+          const buildExploreLabel = (placeStr) => {
+            const head = pickedCauceNombre
+              ? `${pickedCauceNombre}`
+              : unnamedStreamPicked
+                ? 'Cauce sin nombre oficial'
+                : (placeStr || detected.nomSzh);
+            const sub = (pickedCauceNombre || unnamedStreamPicked)
+              ? [placeStr, detected.nomSzh].filter(Boolean).join(' · ')
+              : (placeStr ? detected.nomSzh : `${snapLat.toFixed(4)}, ${snapLng.toFixed(4)}`);
+            return `${head}${sub ? ` (${sub})` : ''}${matchSuffix}`;
+          };
+
+          exploredMapSelection = {
+            lat: Number(snapLat.toFixed(6)),
+            lng: Number(snapLng.toFixed(6)),
+            codSzh: detected.codSzh,
+            nomSzh: detected.nomSzh,
+            cauceNombre: pickedCauceNombre,
+            cauceKey: buildStreamCompositeKey(detected.codSzh, pickedCauceNombre),
+            cauceTipo: pickedCauceTipo,
+            streamPickedFromMap,
+            unnamedStreamPicked,
+            lugarTexto: instantMpio
+          };
+
+          expTxt.textContent = buildExploreLabel(instantMpio);
+          expBar.classList.add('visible');
+
+          // Resolver vereda / sector / municipio en segundo plano y actualizar en vivo
+          const mySeq = ++reverseGeoSeq;
+          resolveRuralPlaceName(snapLng, snapLat).then((resolvedPlace) => {
+            if (mySeq !== reverseGeoSeq || !exploredMapSelection) return;
+            exploredMapSelection.lugarTexto = resolvedPlace;
+            expTxt.textContent = buildExploreLabel(resolvedPlace);
+          });
           return;
         }
 
@@ -3796,7 +4019,7 @@
         chips.push(`<span class="filter-chip">Creador / Colectivo: ${escapeHtml(cLabel)} <button type="button" data-clear-filter="creator" aria-label="Quitar filtro de creador">×</button></span>`);
       }
       if (selectedTypeFilter) {
-        const tMap = { foto: 'Fotos en campo', enlace: 'Videos y enlaces', evento: 'Encuentros y eventos' };
+        const tMap = { foto: 'Fotos en campo', documento: 'Documentos y archivos', enlace: 'Videos y enlaces', evento: 'Encuentros y eventos' };
         chips.push(`<span class="filter-chip">Formato: ${tMap[selectedTypeFilter] || selectedTypeFilter} <button type="button" data-clear-filter="type" aria-label="Quitar filtro de formato">×</button></span>`);
       }
 
@@ -3905,12 +4128,16 @@
       const cat = CATEGORIES[r.categoria] || CATEGORIES.cohabitacion;
       const isLink = r.tipoAporte === 'enlace';
       const isEvent = r.tipoAporte === 'evento';
+      const isDoc = r.tipoAporte === 'documento';
       const platName = PLATFORM_LABELS[r.plataforma] || 'Enlace';
+      const docFmtLabel = r.archivoTipo || (r.archivoUrl ? 'Archivo' : 'Enlace documental');
       const badgeTxt = isEvent
         ? `Evento · ${r.fechaEvento || cat.short}`
-        : isLink
-          ? `${platName} · ${cat.short}`
-          : `Foto en campo · ${cat.short}`;
+        : isDoc
+          ? `Documento · ${docFmtLabel}`
+          : isLink
+            ? `${platName} · ${cat.short}`
+            : `Foto en campo · ${cat.short}`;
       const shareUrl = `${window.location.origin}/participa.html?punto=${encodeURIComponent(r.id)}`;
       const waMsg = `Mira este registro en la cartografía social de Somos Cuencas: *${r.titulo}* (${r.nomSzh || 'Colombia'}). ${shareUrl}`;
       const reacted = userReactionsSet.has(r.id);
@@ -3918,11 +4145,19 @@
 
       const mediaHtml = r.fotoUrl
         ? `<img src="${escapeHtml(r.fotoUrl)}" alt="${escapeHtml(r.titulo)}" loading="lazy" />`
-        : `<div class="feed-media-placeholder">
-             <span style="font-family:var(--font-display);font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--verde-bosque-oscuro);">${escapeHtml(platName)}</span>
-             <div style="font-family:var(--font-display);font-size:1.15rem;font-weight:700;color:var(--negro-pizarra);">${escapeHtml(r.titulo)}</div>
-             <span style="font-size:0.76rem;color:var(--gris-muted);">Contenido externo vinculado al territorio</span>
-           </div>`;
+        : isDoc
+          ? `<div class="feed-media-placeholder" style="background:linear-gradient(135deg, #FBF4EC 0%, #EDF2EA 100%);">
+               <span style="font-family:var(--font-mono);font-size:0.74rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;color:var(--ocre-oscuro);">
+                 ARCHIVO · ${escapeHtml(docFmtLabel)}${r.archivoTamano ? ` · ${escapeHtml(r.archivoTamano)}` : ''}
+               </span>
+               <div style="font-family:var(--font-display);font-size:1.12rem;font-weight:700;color:var(--negro-pizarra);">${escapeHtml(r.archivoNombre || r.titulo)}</div>
+               <span style="font-size:0.76rem;color:var(--gris-muted);">Documento territorial compartido para consulta y descarga</span>
+             </div>`
+          : `<div class="feed-media-placeholder">
+               <span style="font-family:var(--font-display);font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--verde-bosque-oscuro);">${escapeHtml(platName)}</span>
+               <div style="font-family:var(--font-display);font-size:1.15rem;font-weight:700;color:var(--negro-pizarra);">${escapeHtml(r.titulo)}</div>
+               <span style="font-size:0.76rem;color:var(--gris-muted);">Contenido externo vinculado al territorio</span>
+             </div>`;
 
       const statusBadge = isOwnerView
         ? `<span class="pill" style="background:${r.estado === 'aprobado' ? 'var(--verde-suave)' : 'var(--ocre-suave)'};color:${r.estado === 'aprobado' ? 'var(--verde-bosque-oscuro)' : 'var(--ocre-oscuro)'};font-size:0.68rem;padding:0.16rem 0.52rem;border-radius:999px;font-family:var(--font-display);font-weight:700;">
@@ -3946,6 +4181,7 @@
               <h3 class="feed-title">${escapeHtml(r.titulo)}</h3>
               <div class="feed-author">
                 Por <button type="button" data-filter-creator="${normText(r.autorNombre)}">${escapeHtml(r.autorNombre || 'Comunidad')}</button>
+                ${r.lugarTexto ? ` · <span>${escapeHtml(r.lugarTexto)}</span>` : ''}
                 ${r.procesoTag ? ` · <span>#${escapeHtml(r.procesoTag)}</span>` : ''}
                 ${isEvent && r.fechaEvento ? ` · <strong>Encuentro: ${escapeHtml(r.fechaEvento)}${r.horaEvento ? ` (${escapeHtml(r.horaEvento)})` : ''}</strong>` : (r.fechaTexto ? ` · <span>${escapeHtml(r.fechaTexto)}</span>` : '')}
               </div>
@@ -3965,6 +4201,8 @@
 
             <div class="feed-share-group">
               <button type="button" class="mini-btn" data-fly-id="${r.id}">Ver en mapa ↑</button>
+              ${isDoc && r.archivoUrl ? `<a href="${escapeHtml(r.archivoUrl)}" target="_blank" rel="noopener noreferrer" class="mini-btn" style="background:var(--ocre-suave);border-color:#DFC7AE;color:var(--ocre-oscuro);">Descargar ${escapeHtml(r.archivoTipo || 'archivo')} ↓</a>` : ''}
+              ${isDoc && !r.archivoUrl && r.enlaceUrl ? `<a href="${escapeHtml(r.enlaceUrl)}" target="_blank" rel="noopener noreferrer" class="mini-btn" style="background:var(--ocre-suave);border-color:#DFC7AE;color:var(--ocre-oscuro);">Abrir documento ↗</a>` : ''}
               ${isLink && r.enlaceUrl ? `<a href="${escapeHtml(r.enlaceUrl)}" target="_blank" rel="noopener noreferrer" class="mini-btn">Abrir ${escapeHtml(platName)} ↗</a>` : ''}
               ${r.estado === 'aprobado' ? `<a href="https://wa.me/?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener noreferrer" class="mini-btn wa">WhatsApp</a>` : ''}
               ${r.estado === 'aprobado' ? `<button type="button" class="mini-btn" data-copy-url="${escapeHtml(shareUrl)}">Copiar</button>` : ''}
@@ -4103,7 +4341,7 @@
           const rep = myReports.find(r => r.id === id);
           btn.disabled = true;
           try {
-            await deleteReportCompletely(id, rep && rep.fotoKey);
+            await deleteReportCompletely(id, rep && rep.fotoKey, rep && rep.archivoKey);
             await Promise.all([loadApprovedReports(), loadMyReports()]);
           } catch (err) {
             alert('No se pudo eliminar: ' + err.message);
@@ -4337,18 +4575,29 @@
       const box = document.getElementById('pointDossier');
       const photoBox = document.getElementById('pointPhotoBox');
 
+      const isDocRep = rep.tipoAporte === 'documento';
       photoBox.innerHTML = rep.fotoUrl
         ? `<img src="${escapeHtml(rep.fotoUrl)}" alt="${escapeHtml(rep.titulo)}" loading="lazy" title="Toca para ver en formato completo" />`
-        : `<span style="font-size:0.85rem;color:var(--gris-muted);padding:1rem;text-align:center;">${escapeHtml(PLATFORM_LABELS[rep.plataforma] || 'Registro territorial')}</span>`;
+        : isDocRep
+          ? `<div style="padding:1.25rem;text-align:center;">
+               <div style="font-family:var(--font-mono);font-size:0.78rem;font-weight:700;color:var(--ocre-oscuro);text-transform:uppercase;">Documento · ${escapeHtml(rep.archivoTipo || 'Archivo')}${rep.archivoTamano ? ` (${escapeHtml(rep.archivoTamano)})` : ''}</div>
+               <div style="margin-top:0.4rem;font-family:var(--font-display);font-weight:700;font-size:1rem;color:var(--negro-pizarra);">${escapeHtml(rep.archivoNombre || rep.titulo)}</div>
+             </div>`
+          : `<span style="font-size:0.85rem;color:var(--gris-muted);padding:1rem;text-align:center;">${escapeHtml(PLATFORM_LABELS[rep.plataforma] || 'Registro territorial')}</span>`;
       photoBox.onclick = rep.fotoUrl ? () => openPhotoLightbox(rep.fotoUrl, rep.titulo) : null;
 
       const pill = document.getElementById('pointCatPill');
-      pill.textContent = rep.tipoAporte === 'evento' ? `Encuentro · ${rep.fechaEvento || ''}` : cat.label;
+      pill.textContent = rep.tipoAporte === 'evento'
+        ? `Encuentro · ${rep.fechaEvento || ''}`
+        : isDocRep
+          ? `Documento · ${rep.archivoTipo || cat.label}`
+          : cat.label;
       pill.style.background = rep.tipoAporte === 'evento' ? '#B17F4D' : cat.color;
 
       document.getElementById('pointTitle').textContent = rep.titulo;
       const metaParts = [
         rep.nomSzh ? `Cuenca: ${rep.nomSzh}` : '',
+        rep.lugarTexto ? `Lugar: ${rep.lugarTexto}` : '',
         rep.cauceNombre ? `Cauce: ${rep.cauceNombre}` : '',
         rep.autorNombre ? `Por: ${rep.autorNombre}` : '',
         rep.fechaEvento ? `Fecha: ${rep.fechaEvento} ${rep.horaEvento || ''}` : (rep.fechaTexto || '')
@@ -4366,7 +4615,9 @@
       const actionsBar = document.getElementById('pointActionsBar');
       actionsBar.innerHTML = `
         <button type="button" class="tool-btn" id="btnFocusPointMap">Ver en el mapa ↑</button>
-        ${rep.enlaceUrl ? `<a href="${escapeHtml(rep.enlaceUrl)}" target="_blank" rel="noopener noreferrer" class="tool-btn is-ocre">Abrir ${escapeHtml(PLATFORM_LABELS[rep.plataforma] || 'enlace')} ↗</a>` : ''}
+        ${isDocRep && rep.archivoUrl ? `<a href="${escapeHtml(rep.archivoUrl)}" target="_blank" rel="noopener noreferrer" class="tool-btn is-ocre">Descargar ${escapeHtml(rep.archivoTipo || 'archivo')} ↓</a>` : ''}
+        ${isDocRep && !rep.archivoUrl && rep.enlaceUrl ? `<a href="${escapeHtml(rep.enlaceUrl)}" target="_blank" rel="noopener noreferrer" class="tool-btn is-ocre">Abrir documento ↗</a>` : ''}
+        ${!isDocRep && rep.enlaceUrl ? `<a href="${escapeHtml(rep.enlaceUrl)}" target="_blank" rel="noopener noreferrer" class="tool-btn is-ocre">Abrir ${escapeHtml(PLATFORM_LABELS[rep.plataforma] || 'enlace')} ↗</a>` : ''}
         ${rep.tipoAporte === 'evento' ? `<button type="button" class="tool-btn" id="btnDossierIcs">Agendar (.ics)</button>` : ''}
         ${canEditPoint ? `<button type="button" class="tool-btn" id="btnEditPointDossier" style="border-color:var(--negro-pizarra);">Editar aporte</button>` : ''}
         <a href="https://wa.me/?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener noreferrer" class="tool-btn is-primary">Compartir por WhatsApp</a>
@@ -4418,6 +4669,7 @@
       });
 
       document.getElementById('blockModeFoto').style.display = nextMode === 'foto' ? 'block' : 'none';
+      document.getElementById('blockModeDocumento').style.display = nextMode === 'documento' ? 'block' : 'none';
       document.getElementById('blockModeEnlace').style.display = nextMode === 'enlace' ? 'block' : 'none';
       document.getElementById('blockModeEvento').style.display = nextMode === 'evento' ? 'block' : 'none';
       document.getElementById('privacyBox').style.display = nextMode === 'evento' ? 'none' : 'flex';
@@ -4441,6 +4693,10 @@
           document.getElementById('coverPhotoPreviewImg').src = editingReport.fotoUrl;
           document.getElementById('coverExifBadge').textContent = 'Portada actual guardada';
           document.getElementById('coverPhotoPreviewWrap').classList.add('visible');
+        } else if (nextMode === 'documento') {
+          document.getElementById('docPhotoPreviewImg').src = editingReport.fotoUrl;
+          document.getElementById('docPhotoExifBadge').textContent = 'Portada actual guardada';
+          document.getElementById('docPhotoPreviewWrap').classList.add('visible');
         }
       }
 
@@ -4449,6 +4705,11 @@
         inpTit.placeholder = 'Ej. Baño seco y biofiltro familiar · Vereda San José';
         lblDesc.textContent = '5. Relato o contexto territorial *';
         subBtn.textContent = 'Enviar registro';
+      } else if (nextMode === 'documento') {
+        lblTit.textContent = '3. Título del documento o expediente *';
+        inpTit.placeholder = 'Ej. Derecho de petición BAMA Silvania · Acta acueducto';
+        lblDesc.textContent = '5. Resumen y utilidad de este documento para la comunidad *';
+        subBtn.textContent = 'Publicar documento';
       } else if (nextMode === 'enlace') {
         lblTit.textContent = '3. Título del video, pódcast o crónica *';
         inpTit.placeholder = 'Ej. El ABC de la amenaza minera en Silvania';
@@ -4515,6 +4776,8 @@
 
       const finalCauceKey = buildStreamCompositeKey(detected.codSzh, finalCauceNombre);
 
+      const initialPlace = (streamOpts && streamOpts.lugarTexto) || findNearestMunicipality(lng, lat);
+
       formLocation = {
         lat: Number(lat.toFixed(6)),
         lng: Number(lng.toFixed(6)),
@@ -4524,8 +4787,27 @@
         cauceKey: finalCauceKey,
         cauceTipo: finalCauceTipo,
         streamPickedFromMap: pickedFromMap,
-        unnamedStreamPicked: unnamedStream
+        unnamedStreamPicked: unnamedStream,
+        lugarTexto: initialPlace
       };
+
+      const clearLocBtn = document.getElementById('btnClearFormLoc');
+      if (clearLocBtn) clearLocBtn.style.display = 'inline-flex';
+
+      const lugarInp = document.getElementById('inputLugarDetalle');
+      if (lugarInp && initialPlace) {
+        lugarInp.value = initialPlace;
+      }
+
+      if (!(streamOpts && streamOpts.lugarTexto)) {
+        resolveRuralPlaceName(lng, lat).then((resolved) => {
+          if (!formLocation || !resolved) return;
+          formLocation.lugarTexto = resolved;
+          if (lugarInp && (!lugarInp.value.trim() || lugarInp.value.trim() === initialPlace)) {
+            lugarInp.value = resolved;
+          }
+        });
+      }
 
       const cauceInput = document.getElementById('inputCauceNombre');
       const cauceHint = document.getElementById('cauceFieldHint');
@@ -4631,19 +4913,22 @@
     // =========================================================================
     // 11. ELIMINACIÓN COMPLETA (FIRESTORE + R2) Y MODERACIÓN + PUSH ADMIN
     // =========================================================================
-    async function deleteReportCompletely(reportId, fotoKey) {
+    async function deleteReportCompletely(reportId, fotoKey, archivoKey = '') {
       await deleteDoc(doc(db, 'aportes_cuencas', reportId));
-      if (fotoKey && auth.currentUser) {
+      const keysToDelete = [fotoKey, archivoKey].filter(Boolean);
+      if (keysToDelete.length && auth.currentUser) {
         try {
           const idToken = await auth.currentUser.getIdToken();
-          await fetch('/api/subir-foto', {
-            method: 'DELETE',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${idToken}`
-            },
-            body: JSON.stringify({ key: fotoKey })
-          });
+          await Promise.all(keysToDelete.map(k =>
+            fetch('/api/subir-foto', {
+              method: 'DELETE',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${idToken}`
+              },
+              body: JSON.stringify({ key: k })
+            }).catch(() => {})
+          ));
         } catch (_) {}
       }
     }
@@ -4676,9 +4961,11 @@
         const cat = CATEGORIES[rep.categoria] || CATEGORIES.cohabitacion;
         const tipoTxt = rep.tipoAporte === 'enlace'
           ? `Enlace (${PLATFORM_LABELS[rep.plataforma] || 'Web'})`
-          : rep.tipoAporte === 'evento'
-            ? `Evento (${rep.fechaEvento || ''})`
-            : 'Foto en campo';
+          : rep.tipoAporte === 'documento'
+            ? `Documento (${rep.archivoTipo || 'Archivo'}${rep.archivoTamano ? ` · ${rep.archivoTamano}` : ''})`
+            : rep.tipoAporte === 'evento'
+              ? `Evento (${rep.fechaEvento || ''})`
+              : 'Foto en campo';
 
         const thumbHtml = rep.fotoUrl
           ? `<img class="mod-thumb" src="${escapeHtml(rep.fotoUrl)}" alt="" />`
@@ -4699,6 +4986,7 @@
               <div style="font-size:0.74rem;color:var(--gris-muted);">
                 Autor: ${escapeHtml(rep.autorNombre || '')} (${escapeHtml(rep.autorEmail || '')})
               </div>
+              ${rep.archivoUrl ? `<div style="font-size:0.74rem;margin-top:0.15rem;"><a href="${escapeHtml(rep.archivoUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--ocre-oscuro);font-weight:600;text-decoration:underline;">Abrir archivo adjunto (${escapeHtml(rep.archivoNombre || rep.archivoTipo || 'Documento')}) ↗</a></div>` : ''}
               ${rep.enlaceUrl ? `<div style="font-size:0.74rem;margin-top:0.15rem;"><a href="${escapeHtml(rep.enlaceUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--azul-rio-oscuro);text-decoration:underline;">${escapeHtml(rep.enlaceUrl)}</a></div>` : ''}
               <p style="font-size:0.8rem;color:var(--gris-grafito);margin-top:0.35rem;">${escapeHtml(rep.descripcion || '')}</p>
               <div class="mod-actions">
@@ -4728,7 +5016,7 @@
             } else if (act === 'approve') {
               await updateDoc(doc(db, 'aportes_cuencas', id), { estado: 'aprobado' });
             } else if (act === 'delete') {
-              await deleteReportCompletely(id, targetObj && targetObj.fotoKey);
+              await deleteReportCompletely(id, targetObj && targetObj.fotoKey, targetObj && targetObj.archivoKey);
             }
             await Promise.all([loadApprovedReports(), loadAdminPending(), loadMyReports()]);
             renderModerationList();
@@ -5094,6 +5382,78 @@
       }
     });
 
+    // Documento / Archivo en Modo Documento
+    document.getElementById('inputDocumento').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      const wrap = document.getElementById('docFilePreviewWrap');
+      const badge = document.getElementById('docFileBadge');
+      if (!file) {
+        formDocFile = null;
+        if (wrap) wrap.classList.remove('visible');
+        return;
+      }
+      if (file.size > 20 * 1024 * 1024) {
+        formDocFile = null;
+        e.target.value = '';
+        if (badge && wrap) {
+          badge.style.background = 'var(--terracota-suave)';
+          badge.style.color = '#8A232D';
+          badge.textContent = 'El archivo supera 20 MB. Súbelo a Drive y pega el enlace al lado.';
+          wrap.classList.add('visible');
+        }
+        return;
+      }
+      formDocFile = file;
+      const ext = file.name.includes('.') ? file.name.split('.').pop().toUpperCase() : 'ARCHIVO';
+      if (badge && wrap) {
+        badge.style.background = 'var(--verde-suave)';
+        badge.style.color = 'var(--verde-bosque-oscuro)';
+        badge.textContent = `✓ ${file.name} (${ext} · ${formatBytesHuman(file.size)})`;
+        wrap.classList.add('visible');
+      }
+      const titleInp = document.getElementById('inputTitulo');
+      if (titleInp && !titleInp.value.trim()) {
+        titleInp.value = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 110);
+      }
+    });
+
+    // Portada opcional en Modo Documento
+    document.getElementById('inputFotoDoc').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      const wrap = document.getElementById('docPhotoPreviewWrap');
+      const img = document.getElementById('docPhotoPreviewImg');
+      const badge = document.getElementById('docPhotoExifBadge');
+      if (!file) { formPhotoBlob = null; if (wrap) wrap.classList.remove('visible'); return; }
+      try {
+        const res = await compressAndStripExif(file, 1280, 0.80);
+        formPhotoBlob = res.blob;
+        formPhotoMime = res.mime;
+        if (img && wrap && badge) {
+          img.src = URL.createObjectURL(res.blob);
+          badge.textContent = `EXIF limpio · ${Math.round(res.blob.size / 1024)} KB`;
+          wrap.classList.add('visible');
+        }
+      } catch (_) {
+        formPhotoBlob = null;
+      }
+    });
+
+    // Botón "+ Mapear aquí" desde la píldora flotante del mapa
+    document.getElementById('btnMapHereFromExplore').addEventListener('click', () => {
+      openCaptureModal(null);
+    });
+
+    // Botón "Limpiar ubicación" dentro del modal
+    document.getElementById('btnClearFormLoc').addEventListener('click', () => {
+      formLocation = null;
+      clearExploredSelection(true);
+      document.getElementById('inputLugarDetalle').value = '';
+      document.getElementById('inputCauceNombre').value = '';
+      document.getElementById('btnClearFormLoc').style.display = 'none';
+      document.getElementById('detectedBasinPill').textContent =
+        'Ubicación borrada: pulsa «Usar mi GPS actual» o «Tocar río, quebrada o punto en el mapa».';
+    });
+
     // Detección de plataforma y portada automática en Modo Enlace Externo
     document.getElementById('inputEnlaceUrl').addEventListener('input', (e) => {
       const parsed = parseExternalContentUrl(e.target.value);
@@ -5238,7 +5598,7 @@
       }
     });
     document.getElementById('btnClearExploreStream').addEventListener('click', () => {
-      clearHighlightedStream();
+      clearExploredSelection(true);
       selectedStreamFilter = '';
       document.getElementById('streamFilterSelect').value = '';
       refreshMapPoints();
@@ -5259,6 +5619,7 @@
         return;
       }
       const hasExistingPhoto = Boolean(editingReport && editingReport.fotoUrl);
+      const hasExistingDoc = Boolean(editingReport && (editingReport.archivoUrl || editingReport.enlaceUrl));
       if (formMode === 'foto' && !formPhotoBlob && !hasExistingPhoto) {
         fb.textContent = 'Adjunta o toma una fotografía antes de enviar.';
         return;
@@ -5271,6 +5632,7 @@
       const titulo = document.getElementById('inputTitulo').value.trim();
       const descripcion = document.getElementById('inputDesc').value.trim();
       const cauceNombre = document.getElementById('inputCauceNombre').value.trim();
+      const lugarTexto = document.getElementById('inputLugarDetalle').value.trim();
       const procesoTag = document.getElementById('inputProcesoTag').value.trim();
       const ubicacionDifusa = formMode !== 'evento' && document.getElementById('chkUbicacionDifusa').checked;
       const anonimo = formMode !== 'evento' && document.getElementById('chkAnonimo').checked;
@@ -5282,8 +5644,27 @@
       let horaEvento = '';
       let lugarEvento = '';
       let enlaceEvento = '';
+      let archivoNombre = editingReport ? (editingReport.archivoNombre || '') : '';
+      let archivoTipo = editingReport ? (editingReport.archivoTipo || '') : '';
+      let archivoTamano = editingReport ? (editingReport.archivoTamano || '') : '';
 
-      if (formMode === 'enlace') {
+      if (formMode === 'documento') {
+        const docLinkVal = document.getElementById('inputDocUrl').value.trim();
+        if (!formDocFile && !docLinkVal && !hasExistingDoc) {
+          fb.textContent = 'Selecciona un archivo (PDF, Word, Excel, CSV) o pega un enlace externo al documento.';
+          return;
+        }
+        if (formDocFile) {
+          archivoNombre = formDocFile.name;
+          archivoTipo = formDocFile.name.includes('.') ? formDocFile.name.split('.').pop().toUpperCase() : 'ARCHIVO';
+          archivoTamano = formatBytesHuman(formDocFile.size);
+        } else if (docLinkVal) {
+          enlaceUrl = docLinkVal;
+          if (!archivoTipo) archivoTipo = 'Enlace';
+        } else if (editingReport && editingReport.enlaceUrl) {
+          enlaceUrl = editingReport.enlaceUrl;
+        }
+      } else if (formMode === 'enlace') {
         enlaceUrl = document.getElementById('inputEnlaceUrl').value.trim();
         creadorNombre = document.getElementById('inputCreador').value.trim();
         if (!enlaceUrl) {
@@ -5327,6 +5708,7 @@
         lng: saveLng,
         codSzh: formLocation.codSzh,
         nomSzh: formLocation.nomSzh,
+        lugarTexto,
         cauceNombre,
         cauceNorm: normText(cauceNombre),
         cauceKey: buildStreamCompositeKey(formLocation.codSzh, cauceNombre),
@@ -5336,6 +5718,10 @@
         anonimo,
         fechaTexto,
         fotoUrl: formMode === 'enlace' && !formPhotoBlob ? formAutoThumbUrl : (editingReport ? (editingReport.fotoUrl || '') : ''),
+        archivoUrl: formMode === 'documento' && !formDocFile ? (editingReport ? (editingReport.archivoUrl || '') : '') : '',
+        archivoNombre: formMode === 'documento' ? archivoNombre : '',
+        archivoTipo: formMode === 'documento' ? archivoTipo : '',
+        archivoTamano: formMode === 'documento' ? archivoTamano : '',
         enlaceUrl,
         plataforma,
         creadorNombre,
@@ -5354,8 +5740,11 @@
         document.getElementById('photoPreviewWrap').classList.remove('visible');
         document.getElementById('eventPhotoPreviewWrap').classList.remove('visible');
         document.getElementById('coverPhotoPreviewWrap').classList.remove('visible');
-        clearHighlightedStream();
+        document.getElementById('docFilePreviewWrap').classList.remove('visible');
+        document.getElementById('docPhotoPreviewWrap').classList.remove('visible');
+        clearExploredSelection(true);
         formPhotoBlob = null;
+        formDocFile = null;
         formAutoThumbUrl = '';
         fb.textContent = '';
       };
@@ -5373,6 +5762,34 @@
           const idToken = await auth.currentUser.getIdToken();
           let finalFotoUrl = payload.fotoUrl;
           let finalFotoKey = editingReport.fotoKey || '';
+          let finalArchivoUrl = payload.archivoUrl;
+          let finalArchivoKey = editingReport.archivoKey || '';
+
+          if (formDocFile) {
+            const fdDoc = new FormData();
+            fdDoc.append('file', formDocFile, formDocFile.name);
+            const docRes = await fetch('/api/subir-foto', {
+              method: 'POST',
+              headers: { Authorization: `Bearer ${idToken}` },
+              body: fdDoc
+            });
+            const docJson = await docRes.json();
+            if (!docRes.ok || !docJson.ok || !docJson.url) {
+              throw new Error(docJson.error || 'No se pudo subir el nuevo documento.');
+            }
+            if (editingReport.archivoKey && editingReport.archivoKey !== docJson.key) {
+              fetch('/api/subir-foto', {
+                method: 'DELETE',
+                headers: {
+                  'Content-Type': 'application/json',
+                  Authorization: `Bearer ${idToken}`
+                },
+                body: JSON.stringify({ key: editingReport.archivoKey })
+              }).catch(() => {});
+            }
+            finalArchivoUrl = docJson.url;
+            finalArchivoKey = docJson.key || '';
+          }
 
           if (formPhotoBlob) {
             const fd = new FormData();
@@ -5416,6 +5833,8 @@
             ...payload,
             fotoUrl: finalFotoUrl,
             fotoKey: finalFotoKey,
+            archivoUrl: finalArchivoUrl,
+            archivoKey: finalArchivoKey,
             autorNombre: autorPublico,
             estado: nextEstado,
             actualizadoEn: serverTimestamp()
@@ -5477,7 +5896,7 @@
 
       try {
         if (!navigator.onLine) throw new Error('offline');
-        await uploadSingleReport(payload, formPhotoBlob, formPhotoMime);
+        await uploadSingleReport(payload, formPhotoBlob, formPhotoMime, formDocFile, formDocFile ? formDocFile.name : '');
         await loadMyReports();
         if (isAdminUser) await loadAdminPending();
         showExplicitSuccess(false);
@@ -5486,6 +5905,8 @@
           payload,
           photoBlob: formPhotoBlob,
           photoMime: formPhotoMime,
+          docBlob: formDocFile || null,
+          docFileName: formDocFile ? formDocFile.name : '',
           savedAt: now.toISOString()
         });
         await updateOfflineBanner();
@@ -5501,6 +5922,9 @@
       document.getElementById('captureFormView').style.display = 'block';
       document.getElementById('formFeedback').textContent = '';
       formPhotoBlob = null;
+      formDocFile = null;
+      document.getElementById('docFilePreviewWrap').classList.remove('visible');
+      document.getElementById('docPhotoPreviewWrap').classList.remove('visible');
 
       if (reportToEdit) {
         editingReport = reportToEdit;
@@ -5512,12 +5936,27 @@
 
         document.getElementById('inputTitulo').value = reportToEdit.titulo || '';
         document.getElementById('inputDesc').value = reportToEdit.descripcion || '';
+        document.getElementById('inputLugarDetalle').value = reportToEdit.lugarTexto || '';
         document.getElementById('inputCauceNombre').value = reportToEdit.cauceNombre || '';
         document.getElementById('inputProcesoTag').value = reportToEdit.procesoTag || '';
         document.getElementById('chkUbicacionDifusa').checked = Boolean(reportToEdit.ubicacionDifusa);
         document.getElementById('chkAnonimo').checked = Boolean(reportToEdit.anonimo);
 
-        if (mode === 'enlace') {
+        if (mode === 'documento') {
+          document.getElementById('inputDocUrl').value = reportToEdit.enlaceUrl || '';
+          const docWrap = document.getElementById('docFilePreviewWrap');
+          const docBadge = document.getElementById('docFileBadge');
+          if (reportToEdit.archivoUrl && docWrap && docBadge) {
+            docBadge.textContent = `Archivo actual: ${reportToEdit.archivoNombre || reportToEdit.archivoTipo || 'Documento'} (elige otro si deseas reemplazarlo)`;
+            docWrap.classList.add('visible');
+          }
+          const docPhWrap = document.getElementById('docPhotoPreviewWrap');
+          if (reportToEdit.fotoUrl && docPhWrap) {
+            document.getElementById('docPhotoPreviewImg').src = reportToEdit.fotoUrl;
+            document.getElementById('docPhotoExifBadge').textContent = 'Portada actual guardada';
+            docPhWrap.classList.add('visible');
+          }
+        } else if (mode === 'enlace') {
           document.getElementById('inputEnlaceUrl').value = reportToEdit.enlaceUrl || '';
           document.getElementById('inputCreador').value = reportToEdit.creadorNombre || '';
           formAutoThumbUrl = reportToEdit.fotoUrl || '';
@@ -5574,14 +6013,39 @@
         document.getElementById('photoPreviewWrap').classList.remove('visible');
         document.getElementById('eventPhotoPreviewWrap').classList.remove('visible');
         document.getElementById('coverPhotoPreviewWrap').classList.remove('visible');
-        clearHighlightedStream();
-        formLocation = null;
+        document.getElementById('docFilePreviewWrap').classList.remove('visible');
+        document.getElementById('docPhotoPreviewWrap').classList.remove('visible');
         formAutoThumbUrl = '';
         formCategory = 'cohabitacion';
         renderCaptureCategoryGrid();
         switchFormMode('foto');
-        document.getElementById('detectedBasinPill').textContent =
-          'Aún sin coordenadas: pulsa «Usar mi GPS actual» o «Tocar río, quebrada o punto en el mapa».';
+
+        if (exploredMapSelection) {
+          formLocation = { ...exploredMapSelection };
+          document.getElementById('inputLugarDetalle').value = formLocation.lugarTexto || '';
+          document.getElementById('inputCauceNombre').value = formLocation.cauceNombre || '';
+          document.getElementById('btnClearFormLoc').style.display = 'inline-flex';
+          const cauceHint = document.getElementById('cauceFieldHint');
+          if (formLocation.unnamedStreamPicked && cauceHint) {
+            cauceHint.style.color = '#8E6133';
+            cauceHint.textContent = '✓ Tramo seleccionado en rojo en el mapa: escribe arriba el nombre local de esta quebrada.';
+          } else if (formLocation.cauceNombre && cauceHint) {
+            cauceHint.style.color = '#4F6045';
+            cauceHint.textContent = `✓ Cauce tomado de tu selección en el mapa (${formLocation.nomSzh}).`;
+          }
+          const extraParts = [
+            formLocation.lugarTexto ? `Lugar: ${formLocation.lugarTexto}` : '',
+            formLocation.cauceNombre ? `Cauce: ${formLocation.cauceNombre}` : ''
+          ].filter(Boolean).join(' · ');
+          document.getElementById('detectedBasinPill').textContent =
+            `✓ Ubicación tomada del mapa (${formLocation.lat}, ${formLocation.lng}) · Cuenca: ${formLocation.nomSzh}${extraParts ? ` · ${extraParts}` : ''}`;
+        } else {
+          clearHighlightedStream();
+          formLocation = null;
+          document.getElementById('btnClearFormLoc').style.display = 'none';
+          document.getElementById('detectedBasinPill').textContent =
+            'Aún sin coordenadas: pulsa «Usar mi GPS actual» o «Tocar río, quebrada o punto en el mapa».';
+        }
       }
 
       document.getElementById('captureModal').classList.add('open');
